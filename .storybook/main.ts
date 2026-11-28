@@ -4,7 +4,7 @@ import { type StorybookConfig } from '@storybook/react-native-web-vite';
 const require = createRequire(import.meta.url);
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: ['./*.mdx', '../src/**/*.stories.@(ts|tsx)'],
   // preview.tsx의 LoadSkiaWeb 요청 경로 `/canvaskit.wasm`으로 제공
   staticDirs: [{ from: '../node_modules/canvaskit-wasm/bin/full', to: '/' }],
   typescript: {
@@ -16,7 +16,7 @@ const config: StorybookConfig = {
       propFilter: (prop) => (prop.parent ? !prop.parent.fileName.includes('node_modules') : true),
     },
   },
-  addons: ['@storybook/addon-designs'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-designs'],
   framework: {
     name: '@storybook/react-native-web-vite',
     options: {

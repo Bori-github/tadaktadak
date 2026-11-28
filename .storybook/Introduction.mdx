@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# 타닥타닥 Storybook
+
+타닥타닥 앱의 공통 UI 컴포넌트(`src/shared/ui`)를 웹에서 확인하는 스토리 모음이다.
+
+## 구성
+
+- 사이드바: `shared/ui` 아래 컴포넌트 폴더별 스토리
+- 스토리: 컴포넌트 상태별 화면
+
+## 실행
+
+- 개발 서버: `pnpm storybook:dev`(포트 6006)
+- 정적 빌드: `pnpm build-storybook`
+
+## 패널
+
+- 도구 막대 「테마」: `campfire`(모닥불), `winter`(겨울) 팔레트 전환
+- Controls: 스토리 인자 변경
+- Design: 스토리에 연결한 피그마 노드. 두 테마의 색이 같은 스토리는 「모닥불」 탭만 표시
+
+## 시각 테스트
+
+- Chromatic: `src/**`, `.storybook/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/chromatic.yml` 변경을 push하면 변경과 관련된 스토리를 캡처해 기준 이미지와 비교
