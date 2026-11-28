@@ -58,6 +58,11 @@ const campfire = (grid: readonly string[], nodeId: string): SpriteStory => ({
   parameters: { design: [figmaDesign('모닥불', nodeId)] },
 });
 
+const spark = (grid: readonly string[], nodeId: string): SpriteStory => ({
+  args: { grid },
+  parameters: { design: [figmaDesign('모닥불', nodeId)] },
+});
+
 const winter = (grid: readonly string[], nodeId: string): SpriteStory => ({
   args: { grid, colors: WINTER_SPRITE_COLORS },
   parameters: { design: [figmaDesign('겨울', nodeId)] },
@@ -72,9 +77,9 @@ export const BonfireHotB9 = campfire(BONFIRE_HOT_B_9, '1:4293');
 export const BonfireCold7 = campfire(BONFIRE_COLD_7, '1:4294');
 export const BonfireHotA7 = campfire(BONFIRE_HOT_A_7, '1:4295');
 export const BonfireHotB7 = campfire(BONFIRE_HOT_B_7, '1:4296');
-export const SparkA = campfire(SPARK_A, '1:4297');
-export const SparkB = campfire(SPARK_B, '3:2685');
-export const SparkRest = campfire(SPARK_REST, '1:4298');
+export const SparkA = spark(SPARK_A, '1:4297');
+export const SparkB = spark(SPARK_B, '3:2685');
+export const SparkRest = spark(SPARK_REST, '1:4298');
 export const BulbOff = winter(BULB_OFF, '691:65791');
 export const BulbOn = winter(BULB_ON, '691:65982');
 export const BulbBlink = winter(BULB_BLINK, '855:101739');
