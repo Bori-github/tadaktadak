@@ -47,5 +47,5 @@ export const RestClock: StoryObj<typeof DotNumberPreview> = {
 };
 export const Numeral: StoryObj<typeof DotNumberPreview> = {
   args: { text: '55', usage: 'numeral' },
-  parameters: { design: [figmaDesign('모닥불', '1:4323')] },
+  parameters: { design: [figmaDesign('모닥불', '1:4323'), figmaDesign('겨울', '855:102238')] },
 };
