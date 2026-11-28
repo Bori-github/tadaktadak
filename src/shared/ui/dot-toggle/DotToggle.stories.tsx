@@ -1,24 +1,27 @@
-import { useState, type JSX } from 'react';
+import { type JSX } from 'react';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
+import { useArgs } from 'storybook/preview-api';
 
-import { DotToggle } from './DotToggle';
 import { figmaDesign } from '@/shared/lib';
 
-const ToggleWithState = ({ dotSize }: { dotSize: number }): JSX.Element => {
-  const [value, setValue] = useState(false);
+import { DotToggle } from './DotToggle';
 
-  return <DotToggle dotSize={dotSize} value={value} onValueChange={setValue} />;
-};
+const meta: Meta<typeof DotToggle> = {
+  component: DotToggle,
+  args: { dotSize: 2, value: true },
+  render: function Render(args): JSX.Element {
+    const [, updateArgs] = useArgs();
 
-const meta: Meta<typeof ToggleWithState> = {
-  component: ToggleWithState,
-  args: { dotSize: 2 },
+    return <DotToggle {...args} onValueChange={(value) => updateArgs({ value })} />;
+  },
 };
 
 export default meta;
 
-export const Interactive: StoryObj<typeof ToggleWithState> = {
-  parameters: {
-    design: [figmaDesign('모닥불 켜짐', '143:660'), figmaDesign('모닥불 꺼짐', '143:661'), figmaDesign('겨울 켜짐', '735:144156'), figmaDesign('겨울 꺼짐', '735:144157')],
-  },
+export const On: StoryObj<typeof DotToggle> = {
+  parameters: { design: [figmaDesign('모닥불', '143:660'), figmaDesign('겨울', '735:144156')] },
+};
+export const Off: StoryObj<typeof DotToggle> = {
+  args: { value: false },
+  parameters: { design: [figmaDesign('모닥불', '143:661'), figmaDesign('겨울', '735:144157')] },
 };
