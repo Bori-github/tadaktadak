@@ -2,7 +2,7 @@ import { type JSX } from 'react';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 import { Canvas } from '@shopify/react-native-skia';
 
-import { usePalette } from '@/shared/lib';
+import { figmaDesign, usePalette } from '@/shared/lib';
 
 import { DotNumber } from './DotNumber';
 import { dotNumberSize } from './glyph';
@@ -25,6 +25,7 @@ const DotNumberPreview = ({ text, dotSize, glyphScale }: DotNumberPreviewProps):
 const meta: Meta<typeof DotNumberPreview> = {
   component: DotNumberPreview,
   args: { dotSize: 2, text: '25:00', glyphScale: 1 },
+  parameters: { design: [figmaDesign('글자', '148:11890')] },
 };
 
 export default meta;
