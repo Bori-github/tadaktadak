@@ -3,6 +3,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { type Decorator, type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
+import { figmaDesign } from '@/shared/lib';
+
 import { RoundDotButton } from '@/shared/ui/dot-button';
 import { SOUND_ICON } from '@/shared/ui/dot-icon';
 import { PortalHost } from '@/shared/ui/portal';
@@ -41,11 +43,25 @@ const meta: Meta<typeof DotTooltip> = {
 
 export default meta;
 
-export const ArrowUp: StoryObj<typeof DotTooltip> = {};
-export const ArrowDown: StoryObj<typeof DotTooltip> = { args: { arrowDirection: 'down' } };
-export const ArrowLeft: StoryObj<typeof DotTooltip> = { args: { arrowDirection: 'left' } };
-export const ArrowRight: StoryObj<typeof DotTooltip> = { args: { arrowDirection: 'right' } };
-export const ArrowStart: StoryObj<typeof DotTooltip> = { args: { arrowAlign: 'start' } };
+export const ArrowUp: StoryObj<typeof DotTooltip> = {
+  parameters: { design: [figmaDesign('모닥불', '439:21761'), figmaDesign('겨울', '735:145188')] },
+};
+export const ArrowDown: StoryObj<typeof DotTooltip> = {
+  args: { arrowDirection: 'down' },
+  parameters: { design: [figmaDesign('모닥불', '439:21764'), figmaDesign('겨울', '735:145279')] },
+};
+export const ArrowLeft: StoryObj<typeof DotTooltip> = {
+  args: { arrowDirection: 'left' },
+  parameters: { design: [figmaDesign('모닥불', '439:21767'), figmaDesign('겨울', '735:145378')] },
+};
+export const ArrowRight: StoryObj<typeof DotTooltip> = {
+  args: { arrowDirection: 'right' },
+  parameters: { design: [figmaDesign('모닥불', '439:21770'), figmaDesign('겨울', '735:145474')] },
+};
+export const ArrowStart: StoryObj<typeof DotTooltip> = {
+  args: { arrowAlign: 'start' },
+  parameters: { design: [figmaDesign('모닥불', '439:20243'), figmaDesign('겨울', '735:145159')] },
+};
 
 const styles = StyleSheet.create({
   frame: {
