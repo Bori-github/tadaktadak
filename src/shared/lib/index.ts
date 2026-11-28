@@ -9,3 +9,4 @@ export { useIsScreenVisible } from './screen';
 export { SplashVisibleContext } from './splash';
 export { useDismissibleNotice } from './notice';
 export { createStoredSetting } from './storedSetting';
+export { figmaDesign } from './figma';
