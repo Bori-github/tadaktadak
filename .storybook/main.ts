@@ -26,7 +26,7 @@ const config: StorybookConfig = {
   },
   viteFinal: async (viteConfig) => {
     const assetRegistry = require.resolve('react-native-web/dist/modules/AssetRegistry');
-    // Skia 웹 코드의 AssetRegistry require를 react-native-web 모듈 절대 경로로 resolve. 프레임워크 alias보다 우선 적용
+    // 개발 서버 사전 번들에서 Skia 웹 코드의 AssetRegistry require를 react-native-web 모듈 절대 경로로 resolve
     const resolveAssetRegistry = {
       name: 'skia-asset-registry',
       resolveId: (id: string) => (id === 'react-native/Libraries/Image/AssetRegistry' ? assetRegistry : undefined),
@@ -55,7 +55,7 @@ const config: StorybookConfig = {
 
     return {
       ...viteConfig,
-      plugins: [{ ...resolveAssetRegistry, enforce: 'pre' as const }, { ...flattenSkiaStyle, enforce: 'pre' as const }, ...(viteConfig.plugins ?? []), aliasAssetRegistry],
+      plugins: [{ ...flattenSkiaStyle, enforce: 'pre' as const }, ...(viteConfig.plugins ?? []), aliasAssetRegistry],
       optimizeDeps: {
         ...viteConfig.optimizeDeps,
         rolldownOptions: { ...rolldownOptions, plugins: [resolveAssetRegistry, flattenSkiaStyle, ...[rolldownOptions.plugins ?? []].flat()] },
