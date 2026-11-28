@@ -16,6 +16,7 @@ const config: StorybookConfig = {
       propFilter: (prop) => (prop.parent ? !prop.parent.fileName.includes('node_modules') : true),
     },
   },
+  addons: ['@storybook/addon-designs'],
   framework: {
     name: '@storybook/react-native-web-vite',
     options: {
