@@ -16,6 +16,7 @@ const preview: Preview = {
     },
   },
   initialGlobals: { theme: 'campfire' },
+  parameters: { options: { storySort: { order: ['Introduction'] } } },
   decorators: [
     (Story, { globals }) => {
       const { palette } = THEMES[globals.theme as 'campfire' | 'winter'];

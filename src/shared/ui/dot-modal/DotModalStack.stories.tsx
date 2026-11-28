@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
 import { DOT_SIZE } from '@/shared/constants';
-import { usePalette } from '@/shared/lib';
+import { figmaDesign, usePalette } from '@/shared/lib';
 
 import { ChevronIcon, LANGUAGE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';
 import { DotToggle } from '@/shared/ui/dot-toggle';
@@ -88,7 +88,11 @@ const meta: Meta<typeof ModalStackPreview> = {
 
 export default meta;
 
-export const Interactive: StoryObj<typeof ModalStackPreview> = {};
+export const Interactive: StoryObj<typeof ModalStackPreview> = {
+  parameters: {
+    design: [figmaDesign('모닥불 설정', '340:9308'), figmaDesign('모닥불 언어', '340:9312'), figmaDesign('겨울 설정', '735:144159'), figmaDesign('겨울 언어', '735:144223')],
+  },
+};
 
 const styles = StyleSheet.create({
   frame: {

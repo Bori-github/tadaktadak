@@ -2,6 +2,8 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { type Decorator, type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
+import { figmaDesign } from '@/shared/lib';
+
 import { WARNING_ICON } from '@/shared/ui/dot-icon';
 import { PortalHost } from '@/shared/ui/portal';
 
@@ -25,7 +27,9 @@ const meta: Meta<typeof DotToast> = {
 
 export default meta;
 
-export const Visible: StoryObj<typeof DotToast> = {};
+export const Visible: StoryObj<typeof DotToast> = {
+  parameters: { design: [figmaDesign('모닥불', '679:60178'), figmaDesign('겨울', '855:101677')] },
+};
 
 const styles = StyleSheet.create({
   frame: {

@@ -5,7 +5,7 @@ import { Canvas } from '@shopify/react-native-skia';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
 import { DOT_SIZE } from '@/shared/constants';
-import { type Palette, usePalette } from '@/shared/lib';
+import { figmaDesign, type Palette, usePalette } from '@/shared/lib';
 
 import { DotSprite } from '@/shared/ui/dot-sprite';
 
@@ -83,7 +83,9 @@ const meta: Meta<typeof IconGallery> = {
 
 export default meta;
 
-export const All: StoryObj<typeof IconGallery> = {};
+export const All: StoryObj<typeof IconGallery> = {
+  parameters: { design: [figmaDesign('아이콘', '148:11891')] },
+};
 
 const styles = StyleSheet.create({
   gallery: {

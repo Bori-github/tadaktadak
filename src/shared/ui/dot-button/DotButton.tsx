@@ -21,7 +21,7 @@ type DotButtonFaceProps = {
   active: boolean;
 };
 
-const DotButtonFace = memo(({ dotSize, icon, disabled, active }: DotButtonFaceProps) => {
+export const DotButtonFace = memo(({ dotSize, icon, disabled, active }: DotButtonFaceProps) => {
   const palette = usePalette();
   const size = BUTTON_SIZE_IN_DOTS * dotSize;
   const offsetY = active ? dotSize : 0;
