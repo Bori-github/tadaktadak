@@ -132,6 +132,30 @@ final class ShortcutUITests: XCTestCase {
         return springboardText(FOCUS_DONE_TEXT).waitForExistence(timeout: 10)
     }
 
+    /// - Returns: 스위치 값 적용 여부
+    @discardableResult
+    private func setNotificationsAllowed(_ allowed: Bool) -> Bool {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.terminate()
+        settings.launch()
+        let search = settings.searchFields.firstMatch
+        _ = search.waitForExistence(timeout: 5)
+        search.tap()
+        search.typeText(APP_NAME)
+        let appSettings = settings.buttons.matching(NSPredicate(format: "identifier CONTAINS 'com.boriguri.tadaktadak'")).firstMatch
+        _ = appSettings.waitForExistence(timeout: 5)
+        appSettings.tap()
+        settings.buttons["NOTIFICATIONS"].tap()
+        let toggle = settings.switches["ALLOW_NOTIFICATIONS_ID"]
+        _ = toggle.waitForExistence(timeout: 5)
+        // 스위치 요소가 행 전체 너비라 토글이 있는 오른쪽 끝 터치
+        if (toggle.value as? String == "1") != allowed { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap() }
+        sleep(1)
+        let applied = (toggle.value as? String == "1") == allowed
+        settings.terminate()
+        return applied
+    }
+
     /// 알림 센터를 열어 `target` 표시 여부 확인 후 닫기
     /// 드래그 후 알림 센터가 열리지 않는 경우가 있어 최대 3회 시도
     private func inNotificationCenter(_ target: XCUIElement) -> Bool {
@@ -250,6 +274,52 @@ final class ShortcutUITests: XCTestCase {
         let stopEnabled = isStopEnabled(timeout: 1)
         let paused = 0 <= pausedSeconds && afterSeconds == pausedSeconds && stopEnabled
         report("TC-TIMER-026", shown && paused, "일시정지 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(afterSeconds)초(실행 전 \(pausedSeconds)초), 정지 버튼 \(stopEnabled ? "활성" : "비활성")")
+        element("controls-stop").tap()
+    }
+
+    func test4ShortcutDuringFocusCompletion() {
+        requestSeed("rest-zero")
+        launchIdle()
+        element("controls-play").tap()
+        let started = Date()
+        XCUIDevice.shared.press(.home)
+        // 완료 연출 3.5초 안에 실행하도록 단축어 앱을 미리 표시
+        wait(until: Double(TIMER_SECONDS - 5), from: started)
+        let tile = shortcutTile()
+        wait(until: Double(TIMER_SECONDS + 1), from: started)
+        let tapped = Int(Date().timeIntervalSince(started)) - TIMER_SECONDS
+        tile.tap()
+        let shown = toast.waitForExistence(timeout: 4)
+        let running = isStopEnabled()
+        // 새로 시작한 집중 타이머 판정. 실행 지연 10초 허용
+        let seconds = remainingSeconds()
+        report("TC-TIMER-028", tapped <= 3 && !shown && running && seconds >= TIMER_SECONDS - 10, "휴식 타이머 0분, 집중 타이머 완료 \(tapped)초 뒤 실행 후 토스트 \(shown ? "표시" : "없음"), 정지 버튼 \(running ? "활성" : "비활성"), 남은 시간 \(seconds)초")
+        element("controls-stop").tap()
+    }
+
+    func test5ShortcutWithNotificationsDenied() {
+        addTeardownBlock { self.setNotificationsAllowed(true) }
+        guard setNotificationsAllowed(false) else {
+            print("REPORT\tTC-TIMER-030\t전제 조건 미충족\t설정 앱 알림 허용 끄기 실패")
+            return
+        }
+        launchIdle()
+        app.terminate()
+        runShortcut()
+        let started = Date()
+        let running = isStopEnabled(timeout: 30)
+        let completion = completionBannerShown(startedAt: started)
+        report("TC-TIMER-030", running && !completion, "알림 권한 거부 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 완료 알림 \(completion ? "표시" : "없음")")
+    }
+
+    func test6ShortcutWithoutSavedMinutes() {
+        requestSeed("no-minutes")
+        app.terminate()
+        runShortcut()
+        let running = isStopEnabled(timeout: 30)
+        let seconds = remainingSeconds()
+        // 집중 타이머 기본값 25분
+        report("TC-TIMER-024", running && seconds > 24 * 60, "저장값 삭제 후 실행, 정지 버튼 \(running ? "활성" : "비활성"), 남은 시간 \(seconds)초")
         element("controls-stop").tap()
     }
 }

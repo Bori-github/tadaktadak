@@ -1,9 +1,10 @@
 #!/bin/sh
-# Test Cases: TC-TIMER-018, TC-TIMER-020
+# Test Cases: TC-TIMER-018, TC-TIMER-020, TC-TIMER-022, TC-TIMER-024, TC-TIMER-025, TC-TIMER-026, TC-TIMER-027, TC-TIMER-028, TC-TIMER-029, TC-TIMER-030
 # 전제 조건: 개발 빌드 설치본, 알림 권한 허용, 시스템 언어 한국어, 기기 잠금 해제 상태
 # 주의사항:
-# - 테스트 전에 집중/휴식 타이머를 1분으로 저장
+# - 테스트 전에 집중/휴식 타이머를 1분으로 저장. TC-TIMER-028은 휴식 타이머 0분, TC-TIMER-024는 타이머 시간 저장값 삭제 후 실행하고 끝나면 1분으로 복원
 # - 실행 시작 시 기기에서 UI 자동화용 암호 입력 1회
+# - TC-TIMER-030은 설정 앱에서 타닥타닥 알림을 끄고 끝나면 다시 켬
 # - `REINSTALL=1`이면 앱 데이터를 삭제하고 `APP`(.app 경로, 기본은 마지막 개발 빌드)을 다시 설치한 뒤 TC-TIMER-018만 실행
 #   재설치 후 첫 실행에 알림 권한 요청이 표시되어 TC-TIMER-020은 제외
 set -eu
