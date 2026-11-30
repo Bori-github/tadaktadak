@@ -10,7 +10,7 @@ private let SHORTCUT_LABEL_EN = "Start Tadak Tadak"
 private let APP_NAME = "타닥타닥"
 private let APP_NAME_EN = "Tadak Tadak"
 private let FOCUS_DONE_TEXT = "집중 끝!"
-// 집중 타이머 1분 전제에 완료 처리 여유 5초
+// 전제 조건이 집중 타이머 1분이므로 완료 처리 여유 5초를 더함
 private let FOCUS_DONE_SECONDS: UInt32 = 65
 // 전제 조건이 집중/휴식 타이머 1분이므로 60초
 private let TIMER_SECONDS = 60
@@ -172,7 +172,7 @@ final class ShortcutUITests: XCTestCase {
         launchIdle()
         // 권한이 승인되지 않으면 알림 설정 버튼 표시. 백그라운드 완료 알림이 오지 않아 판정 불가
         if element("notification-settings").exists {
-            print("REPORT\tTC-TIMER-020\t전제 미충족\t알림 권한 없음")
+            print("REPORT\tTC-TIMER-020\t전제 조건 미충족\t알림 권한 없음")
             return
         }
         runShortcut()

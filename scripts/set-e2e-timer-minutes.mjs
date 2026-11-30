@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 
 const BUNDLE_IDENTIFIER = 'com.boriguri.tadaktadak';
 
-/** 플로우가 전제하는 타이머 시간(분). `.maestro/*.yaml` 첫 주석 */
+/** 플로우 전제 조건이 `.maestro/*.yaml` 첫 주석의 타이머 시간(분)이므로 같은 값으로 저장 */
 const E2E_MINUTES = { 'timer.minutes.focus': '1', 'timer.minutes.rest': '1' };
 
 /** 배경음 안내 툴팁의 `DismissLayer`가 첫 탭을 소비하지 않도록 닫힘 상태로 저장. 키는 `AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY` */
@@ -111,7 +111,7 @@ const seedIosDevice = (values, removedKeys) => {
     const container = ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
 
     // `copy from` 실패는 파일 없음과 연결 오류를 구분할 수 없어 목록으로 파일 존재 확인
-    // 연결 오류를 파일 없음으로 처리하면 기존 저장값이 타이머 값만 남기고 지워짐
+    // 연결 오류를 파일 없음으로 처리하면 타이머 값 외의 기존 저장값이 삭제됨
     const filesPath = join(workDirectory, 'files.json');
     devicectl('device', 'info', 'files', ...container, '--json-output', filesPath);
     const hasManifest = JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
