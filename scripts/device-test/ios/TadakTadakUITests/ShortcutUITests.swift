@@ -12,6 +12,12 @@ private let APP_NAME_EN = "Tadak Tadak"
 private let FOCUS_DONE_TEXT = "집중 끝!"
 // 집중 타이머 1분 전제에 완료 처리 여유 5초
 private let FOCUS_DONE_SECONDS: UInt32 = 65
+// 전제 조건이 집중/휴식 타이머 1분이므로 60초
+private let TIMER_SECONDS = 60
+// 토스트 표시 3.5초에 여유 0.5초
+private let TOAST_CHECK_SECONDS: UInt32 = 4
+// 단축어 실행부터 남은 시간을 읽기까지의 지연 허용
+private let READ_DELAY_SECONDS = 3
 
 final class ShortcutUITests: XCTestCase {
     private let app = XCUIApplication(bundleIdentifier: "com.boriguri.tadaktadak")
@@ -71,6 +77,8 @@ final class ShortcutUITests: XCTestCase {
         return name.exists ? shortcuts.buttons["play.fill"].firstMatch : name
     }
 
+    private var toast: XCUIElement { element("start-rejected-toast") }
+
     // Live Activity 정지 버튼 라벨은 `targets/widget/TimerLiveActivity.swift`의 이미지 이름
     private var liveActivityStop: XCUIElement {
         springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'icon-stop'")).firstMatch
@@ -85,8 +93,34 @@ final class ShortcutUITests: XCTestCase {
 
     /// 진행/일시정지 상태라 정지 버튼이 활성인지. 단축어 실행 직후는 앱 전환과 스플래시를 지날 때까지 대기
     private func isStopEnabled(timeout: TimeInterval = 10) -> Bool {
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isEnabled == true"), object: element("controls-stop"))
+        let stop = element("controls-stop")
+        // `XCTNSPredicateExpectation`은 약 1초 간격으로 확인해 1초 제한 시간에서 실패하므로 현재 상태 먼저 확인
+        if stop.exists && stop.isEnabled { return true }
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isEnabled == true"), object: stop)
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
+    }
+
+    /// 개발 패널의 남은 시간(초). 값이 없으면 -1
+    private func remainingSeconds() -> Int {
+        Int(element("remaining-seconds").label) ?? -1
+    }
+
+    private func isRemainingKept(startedAt: Date) -> Bool {
+        let expected = TIMER_SECONDS - Int(Date().timeIntervalSince(startedAt))
+        let seconds = remainingSeconds()
+        return 0 <= seconds && seconds <= expected + READ_DELAY_SECONDS
+    }
+
+    private func wait(until seconds: Double, from start: Date) {
+        let left = seconds - Date().timeIntervalSince(start)
+        if left > 0 { usleep(UInt32(left * 1_000_000)) }
+    }
+
+    /// 알림 센터의 이전 완료 알림과 구분하도록 완료 시점의 홈 화면 배너로 확인
+    private func completionBannerShown(startedAt: Date) -> Bool {
+        XCUIDevice.shared.press(.home)
+        wait(until: Double(TIMER_SECONDS - 2), from: startedAt)
+        return springboardText(FOCUS_DONE_TEXT).waitForExistence(timeout: 10)
     }
 
     /// 알림 센터를 열어 `target` 표시 여부 확인 후 닫기
@@ -152,5 +186,61 @@ final class ShortcutUITests: XCTestCase {
         sleep(remaining)
         let completion = inNotificationCenter(springboardText(FOCUS_DONE_TEXT))
         report("TC-TIMER-020", running && liveActivity && completion, "실행 후 정지 버튼 \(running ? "활성" : "비활성"), 알림 센터 타이머 \(liveActivity ? "표시" : "없음"), 완료 알림 \(completion ? "표시" : "없음")")
+    }
+
+    /// TC-TIMER-022에서 시작한 집중 타이머로 025, 029, 이어지는 휴식 타이머로 027, 일시정지로 026 확인
+    func test3ShortcutWhileTimerActive() {
+        launchIdle()
+        app.terminate()
+        runShortcut()
+        // 앱 종료 상태라 스플래시를 지나 진행 상태가 될 때까지 대기
+        let running = isStopEnabled(timeout: 30)
+        // 타이머는 실행 버튼 터치보다 앱 실행, 스플래시 시간만큼 늦게 시작되어 남은 시간으로 시작 시각 계산
+        let focusStarted = Date().addingTimeInterval(-Double(TIMER_SECONDS - max(0, remainingSeconds())))
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        let liveActivity = inNotificationCenter(liveActivityStop)
+
+        runShortcut()
+        var shown = toast.waitForExistence(timeout: 5)
+        var kept = isRemainingKept(startedAt: focusStarted)
+        sleep(TOAST_CHECK_SECONDS)
+        var gone = !toast.exists
+        report("TC-TIMER-025", shown && gone && kept && isStopEnabled(timeout: 1), "집중 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 4초 뒤 \(gone ? "없음" : "표시"), 남은 시간 \(remainingSeconds())초 \(kept ? "유지" : "초기화")")
+
+        runShortcut()
+        shown = toast.waitForExistence(timeout: 5)
+        element("controls-stop").tap()
+        sleep(1)
+        gone = !toast.exists
+        let stillRunning = isStopEnabled(timeout: 1)
+        report("TC-TIMER-029", shown && gone && stillRunning, "토스트 \(shown ? "표시" : "없음") 상태에서 정지 버튼 터치 후 토스트 \(gone ? "없음" : "표시"), 정지 버튼 \(stillRunning ? "활성" : "비활성")")
+
+        let completion = completionBannerShown(startedAt: focusStarted)
+        report("TC-TIMER-022", running && liveActivity && completion, "앱 종료 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 알림 센터 타이머 \(liveActivity ? "표시" : "없음"), 완료 알림 \(completion ? "표시" : "없음")")
+
+        // 집중 타이머 완료 직후 휴식 타이머 진행
+        let restStarted = focusStarted.addingTimeInterval(Double(TIMER_SECONDS))
+        runShortcut()
+        shown = toast.waitForExistence(timeout: 5)
+        kept = isRemainingKept(startedAt: restStarted)
+        report("TC-TIMER-027", shown && kept, "휴식 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(remainingSeconds())초 \(kept ? "유지" : "초기화")")
+        sleep(TOAST_CHECK_SECONDS)
+        element("controls-stop").tap()
+        sleep(1)
+
+        element("controls-play").tap()
+        sleep(2)
+        element("controls-play").tap()
+        sleep(1)
+        let pausedSeconds = remainingSeconds()
+        runShortcut()
+        shown = toast.waitForExistence(timeout: 5)
+        sleep(TOAST_CHECK_SECONDS)
+        let afterSeconds = remainingSeconds()
+        let stopEnabled = isStopEnabled(timeout: 1)
+        let paused = 0 <= pausedSeconds && afterSeconds == pausedSeconds && stopEnabled
+        report("TC-TIMER-026", shown && paused, "일시정지 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(afterSeconds)초(실행 전 \(pausedSeconds)초), 정지 버튼 \(stopEnabled ? "활성" : "비활성")")
+        element("controls-stop").tap()
     }
 }
