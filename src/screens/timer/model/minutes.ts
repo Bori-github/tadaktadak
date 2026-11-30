@@ -4,6 +4,8 @@ import { loadMinutes, saveMinutes, TIMER_DEFAULT, type TimerMode } from '@/entit
 
 interface StoredMinutes {
   minutes: Record<TimerMode, number>;
+  /** 저장값 읽기 완료 여부. 읽기 실패 시 기본값으로 확정되어 true */
+  isSettled: boolean;
   changeMinutes: (mode: TimerMode, value: number) => void;
   storeMinutes: (mode: TimerMode, value: number) => void;
 }
@@ -15,6 +17,7 @@ interface StoredMinutes {
  */
 export const useStoredMinutes = (): StoredMinutes => {
   const [minutes, setMinutes] = useState(TIMER_DEFAULT);
+  const [isSettled, setIsSettled] = useState(false);
 
   // 저장값을 읽거나 사용자가 바꾸면 true. 늦게 끝난 읽기가 그 사이의 조작을 덮는 것 방지
   const settled = useRef(false);
@@ -28,7 +31,8 @@ export const useStoredMinutes = (): StoredMinutes => {
         settled.current = true;
         setMinutes(stored);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setIsSettled(true));
   }, []);
 
   const changeMinutes = useCallback((mode: TimerMode, value: number) => {
@@ -42,5 +46,5 @@ export const useStoredMinutes = (): StoredMinutes => {
     saveMinutes(mode, value).catch(() => {});
   }, []);
 
-  return { minutes, changeMinutes, storeMinutes };
+  return { minutes, isSettled, changeMinutes, storeMinutes };
 };

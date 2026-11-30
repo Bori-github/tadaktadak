@@ -53,6 +53,26 @@ describe('기기에 남는 타이머 시간(분)', () => {
     expect(result.current.minutes).toEqual({ focus: 40, rest: 10 });
   });
 
+  it('저장값 읽기가 끝나면 isSettled가 true다', async () => {
+    const { result } = await renderBeforeRead();
+
+    expect(result.current.isSettled).toBe(false);
+
+    await act(async () => mockRelease());
+
+    expect(result.current.isSettled).toBe(true);
+  });
+
+  it('저장값 읽기에 실패해도 isSettled가 true다', async () => {
+    mockGate = Promise.reject(new Error('읽기 실패'));
+
+    const { result } = await renderBeforeRead();
+
+    await act(async () => {});
+
+    expect(result.current.isSettled).toBe(true);
+  });
+
   it('바꾼 타이머 시간을 기기에 남긴다', async () => {
     const { result } = await renderBeforeRead();
 

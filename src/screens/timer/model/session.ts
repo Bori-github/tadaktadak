@@ -43,6 +43,7 @@ const isStoppedOnLockScreen = (stored: TimerSession | null): boolean => {
 
 type TimerSessionInput = {
   settingMinutes: Record<TimerMode, number>;
+  isMinutesSettled?: boolean;
   toSeconds?: (ms: number) => number;
   toMinutes?: (ms: number) => number;
 };
@@ -68,11 +69,17 @@ interface TimerSessionState {
  * 타이머 세션 값과 카운트다운. `SPEC.md` 시간 모델
  *
  * @param input.settingMinutes - 집중과 휴식의 설정 시간(분)
+ * @param [input.isMinutesSettled] - 타이머 시간(분) 저장값 읽기 완료 여부. 단축어 시작 요청이 저장된 타이머 시간을 사용하도록 `true`가 될 때까지 세션 읽기 지연
  * @param [input.toSeconds] - 남은 밀리초를 화면에 보여 줄 초로 바꾸는 함수. 기본은 실제 시간
  * @param [input.toMinutes] - 남은 밀리초를 화면에 보여 줄 분으로 바꾸는 함수. 기본은 실제 시간
  * @returns 타이머 세션 상태와 재생·정지 조작
  */
-export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeconds, toMinutes = millisecondsToMinutes }: TimerSessionInput): TimerSessionState => {
+export const useTimerSession = ({
+  settingMinutes,
+  isMinutesSettled = true,
+  toSeconds = millisecondsToSeconds,
+  toMinutes = millisecondsToMinutes,
+}: TimerSessionInput): TimerSessionState => {
   const [session, setSession] = useState<TimerSession>(READY_SESSION);
   // 진행 단계에서만 사용하는 값
   const [countedSeconds, setCountedSeconds] = useState(0);
@@ -242,7 +249,7 @@ export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeco
   );
 
   useEffect(() => {
-    if (settled.current) return;
+    if (settled.current || !isMinutesSettled) return;
 
     let live = true;
 
@@ -267,7 +274,7 @@ export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeco
     return () => {
       live = false;
     };
-  }, [applySession, consumeStartRequest]);
+  }, [isMinutesSettled, applySession, consumeStartRequest]);
 
   useEffect(() => {
     // 앱 실행 중 단축어 실행은 `AppState` 전환 없이 `StartFocusTimerIntent`의 저장만 발생
