@@ -7,8 +7,8 @@ private func report(_ id: String, _ ok: Bool, _ evidence: String) {
 
 private let SHORTCUT_LABEL = "타닥타닥 시작"
 private let SHORTCUT_LABEL_EN = "Start Tadak Tadak"
-private let ALL_SHORTCUTS = "모든 단축어"
-private let ALL_SHORTCUTS_EN = "All Shortcuts"
+private let APP_NAME = "타닥타닥"
+private let APP_NAME_EN = "Tadak Tadak"
 private let FOCUS_DONE_TEXT = "집중 끝!"
 // 집중 타이머 1분 전제에 완료 처리 여유 5초
 private let FOCUS_DONE_SECONDS: UInt32 = 65
@@ -47,24 +47,46 @@ final class ShortcutUITests: XCTestCase {
         }
     }
 
-    /// 단축어 앱의 단축어 타일. 「모든 단축어」 화면에서 앱별 단축어 영역이 아래쪽이라 보일 때까지 스크롤
-    private func shortcutTile(_ label: String = SHORTCUT_LABEL, folder: String = ALL_SHORTCUTS) -> XCUIElement {
+    /// 단축어 앱 「보관함 > 앱 > 타닥타닥」 화면의 단축어 실행 버튼. iOS 27부터 앱 단축어는 「모든 단축어」에 표시되지 않음
+    private func shortcutTile(_ label: String = SHORTCUT_LABEL, app appName: String = APP_NAME) -> XCUIElement {
         shortcuts.activate()
-        // 단축어 앱은 마지막으로 연 화면에서 시작되어, 다른 화면이면 첫 번째 탭(보관함)을 거쳐 「모든 단축어」로 이동
-        if !shortcuts.navigationBars[folder].waitForExistence(timeout: 3) {
-            let library = shortcuts.tabBars.buttons.element(boundBy: 0)
-            library.tap()
-            library.tap()
-            shortcuts.staticTexts[folder].tap()
+        // 단축어 앱은 마지막으로 연 화면에서 시작되어, 다른 화면이면 보관함 첫 화면까지 뒤로 이동
+        if !shortcuts.navigationBars[appName].waitForExistence(timeout: 3) {
+            let back = shortcuts.navigationBars.buttons["BackButton"]
+            for _ in 0..<3 where back.exists {
+                back.tap()
+                sleep(1)
+            }
+            // 「앱」 영역이 보관함 아래쪽이라 보일 때까지 스크롤
+            let appRow = shortcuts.buttons.matching(NSPredicate(format: "label == %@", appName)).firstMatch
+            for _ in 0..<10 {
+                if appRow.exists && appRow.isHittable { break }
+                shortcuts.swipeUp()
+                sleep(1)
+            }
+            appRow.tap()
         }
-        let tile = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-        _ = tile.waitForExistence(timeout: 5)
-        for _ in 0..<8 {
-            if tile.exists && tile.isHittable { break }
-            shortcuts.swipeUp()
-            sleep(1)
-        }
-        return tile
+        let name = shortcuts.staticTexts[label]
+        _ = name.waitForExistence(timeout: 5)
+        return name.exists ? shortcuts.buttons["play.fill"].firstMatch : name
+    }
+
+    // Live Activity 정지 버튼 라벨은 `targets/widget/TimerLiveActivity.swift`의 이미지 이름
+    private var liveActivityStop: XCUIElement {
+        springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'icon-stop'")).firstMatch
+    }
+
+    /// 홈 화면으로 이동해 단축어 앱의 「타닥타닥 시작」 실행
+    private func runShortcut() {
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        shortcutTile().tap()
+    }
+
+    /// 진행/일시정지 상태라 정지 버튼이 활성인지. 단축어 실행 직후는 앱 전환과 스플래시를 지날 때까지 대기
+    private func isStopEnabled(timeout: TimeInterval = 10) -> Bool {
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isEnabled == true"), object: element("controls-stop"))
+        return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
     }
 
     /// 알림 센터를 열어 `target` 표시 여부 확인 후 닫기
@@ -105,7 +127,7 @@ final class ShortcutUITests: XCTestCase {
         shortcuts.terminate()
         shortcuts.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         shortcuts.launch()
-        let inEnglish = shortcutTile(SHORTCUT_LABEL_EN, folder: ALL_SHORTCUTS_EN).exists
+        let inEnglish = shortcutTile(SHORTCUT_LABEL_EN, app: APP_NAME_EN).exists
         // 다음 테스트가 한국어로 열도록 종료 후 실행 인자 제거
         shortcuts.terminate()
         shortcuts.launchArguments = []
@@ -119,18 +141,13 @@ final class ShortcutUITests: XCTestCase {
             print("REPORT\tTC-TIMER-020\t전제 미충족\t알림 권한 없음")
             return
         }
-        XCUIDevice.shared.press(.home)
-        sleep(1)
-        shortcutTile().tap()
+        runShortcut()
         let started = Date()
-        // 단축어 실행 후 앱 전환과 스플래시를 지나 진행 상태가 될 때까지 대기
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isEnabled == true"), object: element("controls-stop"))
-        let running = XCTWaiter.wait(for: [enabled], timeout: 10) == .completed
+        let running = isStopEnabled()
         // 완료 시점에 앱이 포그라운드면 알림 대신 진동만 재생되어 홈 화면으로 이동
         XCUIDevice.shared.press(.home)
         sleep(1)
-        // Live Activity 정지 버튼 라벨은 `targets/widget/TimerLiveActivity.swift`의 이미지 이름
-        let liveActivity = inNotificationCenter(springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'icon-stop'")).firstMatch)
+        let liveActivity = inNotificationCenter(liveActivityStop)
         let remaining = FOCUS_DONE_SECONDS - min(FOCUS_DONE_SECONDS, UInt32(Date().timeIntervalSince(started)))
         sleep(remaining)
         let completion = inNotificationCenter(springboardText(FOCUS_DONE_TEXT))
