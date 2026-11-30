@@ -116,6 +116,15 @@ final class ShortcutUITests: XCTestCase {
         if left > 0 { usleep(UInt32(left * 1_000_000)) }
     }
 
+    /// `run.sh`에 저장값 변경 요청 후 `run.sh`가 앱을 종료, 재실행할 때까지 대기
+    /// 저장값이 기기의 앱 데이터 폴더에 있어 Mac에서만 변경 가능
+    private func requestSeed(_ scenario: String) {
+        app.activate()
+        print("SEED\t\(scenario)")
+        _ = app.wait(for: .notRunning, timeout: 60)
+        _ = app.wait(for: .runningForeground, timeout: 60)
+    }
+
     /// 알림 센터의 이전 완료 알림과 구분하도록 완료 시점의 홈 화면 배너로 확인
     private func completionBannerShown(startedAt: Date) -> Bool {
         XCUIDevice.shared.press(.home)

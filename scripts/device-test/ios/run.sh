@@ -3,6 +3,7 @@
 # 전제 조건: 개발 빌드 설치본, 알림 권한 허용, 시스템 언어 한국어, 기기 잠금 해제 상태
 # 주의사항:
 # - 테스트 전에 집중/휴식 타이머를 1분으로 저장
+# - 실행 시작 시 기기에서 UI 자동화용 암호 입력 1회
 # - `REINSTALL=1`이면 앱 데이터를 삭제하고 `APP`(.app 경로, 기본은 마지막 개발 빌드)을 다시 설치한 뒤 TC-TIMER-018만 실행
 #   재설치 후 첫 실행에 알림 권한 요청이 표시되어 TC-TIMER-020은 제외
 set -eu
@@ -20,6 +21,10 @@ TEAM=${DEVELOPMENT_TEAM:-$(sed -n 's/^EXPO_APPLE_TEAM_ID=//p' "$ROOT/.env" 2> /d
 [ -n "$UDID" ] || { echo "연결된 iOS 기기 없음" >&2; exit 1; }
 [ -n "$TEAM" ] || { echo "DEVELOPMENT_TEAM 또는 .env의 EXPO_APPLE_TEAM_ID 필요" >&2; exit 1; }
 
+seed() {
+  E2E_DEVICE_ID="$UDID" node "$ROOT/scripts/set-e2e-timer-minutes.mjs" --platform ios-device "$@" > /dev/null
+}
+
 ONLY=
 if [ "${REINSTALL:-}" = 1 ]; then
   APP=${APP:-$(ls -td "$HOME"/Library/Developer/Xcode/DerivedData/TadakTadak-*/Build/Products/Debug-iphoneos/TadakTadak.app 2> /dev/null | head -1)}
@@ -28,10 +33,12 @@ if [ "${REINSTALL:-}" = 1 ]; then
   xcrun devicectl device install app --device "$UDID" "$APP" > /dev/null
   ONLY=-only-testing:TadakTadakUITests/ShortcutUITests/test1ShortcutDisplay
 else
-  E2E_DEVICE_ID="$UDID" node "$ROOT/scripts/set-e2e-timer-minutes.mjs" --platform ios-device > /dev/null
+  seed
 fi
 
-# 테스트 실패도 결과 줄로 보고하므로 종료 코드 대신 출력으로 판정
+LOG="$OUT/xcodebuild.log"
+: > "$LOG"
+# UI 자동화 암호 입력이 `xcodebuild` 실행마다 요구되어 한 번의 실행으로 전체 테스트 진행
 # shellcheck disable=SC2086
 xcodebuild test \
   -project "$DIR/TadakTadakUITests.xcodeproj" \
@@ -40,8 +47,27 @@ xcodebuild test \
   $ONLY \
   -allowProvisioningUpdates \
   -resultBundlePath "$OUT/result.xcresult" \
-  DEVELOPMENT_TEAM="$TEAM" > "$OUT/xcodebuild.log" 2>&1 || true
+  DEVELOPMENT_TEAM="$TEAM" > "$LOG" 2>&1 &
+TEST_PID=$!
+# 스크립트 종료 시 `xcodebuild`도 종료. 저장값 변경 실패 후 기기에서 테스트가 이어지는 것 방지
+trap 'kill "$TEST_PID" 2> /dev/null || true' EXIT
+
+# 테스트의 `SEED` 요청마다 저장값 변경 후 앱 재실행. 테스트는 앱 재실행으로 완료 확인
+handled=0
+while kill -0 "$TEST_PID" 2> /dev/null; do
+  requested=$(grep -c '^SEED	' "$LOG" || true)
+  while [ "$handled" -lt "$requested" ]; do
+    handled=$((handled + 1))
+    # XCTest 출력 줄 끝에 `\r`이 붙어 제거
+    seed --scenario "$(grep '^SEED	' "$LOG" | sed -n "${handled}p" | cut -f2 | tr -d '\r')"
+    xcrun devicectl device process launch --device "$UDID" com.boriguri.tadaktadak --quiet > /dev/null
+  done
+  sleep 1
+done
+# 테스트 실패도 결과 줄로 보고하므로 종료 코드 대신 출력으로 판정
+wait "$TEST_PID" || true
+[ "$handled" -eq 0 ] || seed
 
 # 파이프라인 종료 코드는 마지막 명령 기준이라 `grep` 결과를 파일로 받아 판정
-grep '^REPORT	' "$OUT/xcodebuild.log" > "$OUT/report.tsv" || { echo "결과 없음. 로그: $OUT/xcodebuild.log" >&2; exit 1; }
+grep '^REPORT	' "$LOG" > "$OUT/report.tsv" || { echo "결과 없음. 로그: $LOG" >&2; exit 1; }
 cut -f2- "$OUT/report.tsv"
