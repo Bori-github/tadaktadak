@@ -41,7 +41,7 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^57.0.1",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-boundaries": "^7.4.5",
     "eslint-plugin-fsd-lint": "^1.2.1",
     "eslint-plugin-unicorn": "^80.0.0",
