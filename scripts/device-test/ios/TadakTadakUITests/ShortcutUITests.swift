@@ -118,11 +118,14 @@ final class ShortcutUITests: XCTestCase {
 
     /// `run.sh`에 저장값 변경 요청 후 `run.sh`가 앱을 종료, 재실행할 때까지 대기
     /// 저장값이 기기의 앱 데이터 폴더에 있어 Mac에서만 변경 가능
-    private func requestSeed(_ scenario: String) {
+    /// - Parameter scenario: `set-e2e-timer-minutes.mjs`의 시나리오. `default`는 집중/휴식 타이머 1분
+    /// - Returns: 앱 종료와 재실행 확인 여부
+    private func requestSeed(_ scenario: String) -> Bool {
         app.activate()
         print("SEED\t\(scenario)")
-        _ = app.wait(for: .notRunning, timeout: 60)
-        _ = app.wait(for: .runningForeground, timeout: 60)
+        // 표준 출력이 터미널이 아니면 버퍼에 남아 `run.sh`가 요청을 읽지 못하므로 즉시 출력
+        fflush(stdout)
+        return app.wait(for: .notRunning, timeout: 60) && app.wait(for: .runningForeground, timeout: 60)
     }
 
     /// 알림 센터의 이전 완료 알림과 구분하도록 완료 시점의 홈 화면 배너로 확인
@@ -278,7 +281,10 @@ final class ShortcutUITests: XCTestCase {
     }
 
     func test4ShortcutDuringFocusCompletion() {
-        requestSeed("rest-zero")
+        guard requestSeed("rest-zero") else {
+            print("REPORT\tTC-TIMER-028\t전제 조건 미충족\t휴식 타이머 0분 저장 실패")
+            return
+        }
         launchIdle()
         element("controls-play").tap()
         let started = Date()
@@ -298,6 +304,11 @@ final class ShortcutUITests: XCTestCase {
     }
 
     func test5ShortcutWithNotificationsDenied() {
+        // 전제 조건이 집중/휴식 타이머 1분이므로 앞선 TC-TIMER-028의 휴식 타이머 0분 저장값을 되돌림
+        guard requestSeed("default") else {
+            print("REPORT\tTC-TIMER-030\t전제 조건 미충족\t집중/휴식 타이머 1분 저장 실패")
+            return
+        }
         addTeardownBlock { self.setNotificationsAllowed(true) }
         guard setNotificationsAllowed(false) else {
             print("REPORT\tTC-TIMER-030\t전제 조건 미충족\t설정 앱 알림 허용 끄기 실패")
@@ -313,7 +324,10 @@ final class ShortcutUITests: XCTestCase {
     }
 
     func test6ShortcutWithoutSavedMinutes() {
-        requestSeed("no-minutes")
+        guard requestSeed("no-minutes") else {
+            print("REPORT\tTC-TIMER-024\t전제 조건 미충족\t타이머 시간 저장값 삭제 실패")
+            return
+        }
         app.terminate()
         runShortcut()
         let running = isStopEnabled(timeout: 30)

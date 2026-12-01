@@ -212,9 +212,9 @@ const main = () => {
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 
-  console.log(
-    `${deviceId}: 집중 ${values['timer.minutes.focus'] ?? '저장값 없음'}분, 휴식 ${values['timer.minutes.rest'] ?? '저장값 없음'}분${scenario === undefined ? '' : `, 시나리오 ${scenario}`}`,
-  );
+  const minutesText = (key) => (values[key] === undefined ? '저장값 없음' : `${values[key]}분`);
+
+  console.log(`${deviceId}: 집중 ${minutesText('timer.minutes.focus')}, 휴식 ${minutesText('timer.minutes.rest')}${scenario === undefined ? '' : `, 시나리오 ${scenario}`}`);
 };
 
 try {

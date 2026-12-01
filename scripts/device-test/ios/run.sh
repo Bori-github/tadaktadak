@@ -50,24 +50,25 @@ xcodebuild test \
   -resultBundlePath "$OUT/result.xcresult" \
   DEVELOPMENT_TEAM="$TEAM" > "$LOG" 2>&1 &
 TEST_PID=$!
+handled=0
 # 스크립트 종료 시 `xcodebuild`도 종료. 저장값 변경 실패 후 기기에서 테스트가 이어지는 것 방지
-trap 'kill "$TEST_PID" 2> /dev/null || true' EXIT
+# 중간 종료에도 저장값을 집중/휴식 타이머 1분으로 복원
+trap 'kill "$TEST_PID" 2> /dev/null || true; [ "$handled" -eq 0 ] || seed || true' EXIT
 
 # 테스트의 `SEED` 요청마다 저장값 변경 후 앱 재실행. 테스트는 앱 재실행으로 완료 확인
-handled=0
 while kill -0 "$TEST_PID" 2> /dev/null; do
   requested=$(grep -c '^SEED	' "$LOG" || true)
   while [ "$handled" -lt "$requested" ]; do
     handled=$((handled + 1))
     # XCTest 출력 줄 끝에 `\r`이 붙어 제거
-    seed --scenario "$(grep '^SEED	' "$LOG" | sed -n "${handled}p" | cut -f2 | tr -d '\r')"
+    scenario=$(grep '^SEED	' "$LOG" | sed -n "${handled}p" | cut -f2 | tr -d '\r')
+    if [ "$scenario" = default ]; then seed; else seed --scenario "$scenario"; fi
     xcrun devicectl device process launch --device "$UDID" com.boriguri.tadaktadak --quiet > /dev/null
   done
   sleep 1
 done
 # 테스트 실패도 결과 줄로 보고하므로 종료 코드 대신 출력으로 판정
 wait "$TEST_PID" || true
-[ "$handled" -eq 0 ] || seed
 
 # 파이프라인 종료 코드는 마지막 명령 기준이라 `grep` 결과를 파일로 받아 판정
 grep '^REPORT	' "$LOG" > "$OUT/report.tsv" || { echo "결과 없음. 로그: $LOG" >&2; exit 1; }
