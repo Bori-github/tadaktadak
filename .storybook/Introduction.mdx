@@ -24,4 +24,5 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 ## 시각 테스트
 
-- Chromatic: `src/**`, `.storybook/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/chromatic.yml` 변경을 push하면 변경과 관련된 스토리를 캡처해 기준 이미지와 비교
+- Chromatic: 스토리북 관련 파일 변경 push에서 영향받는 스토리 캡처, 기준 이미지와 비교
+- 스토리북 관련 파일 미변경 push: 빌드 생략, `UI Tests` passed 처리

@@ -35,7 +35,8 @@ pnpm storybook:dev     # 개발 서버, http://localhost:6006
 pnpm build-storybook   # storybook-static/ 정적 빌드
 ```
 
-- 브랜치 푸시마다 Chromatic이 스토리북을 빌드하고 이전 빌드와 화면을 비교해 PR에 결과를 표시한다
+- 스토리북 관련 파일 변경 push: Chromatic이 영향받는 스토리를 캡처해 기준 이미지와 비교하고 `UI Tests` 상태를 기록한다
+- 스토리북 관련 파일 미변경 push, dependabot 브랜치: 빌드를 생략하고 `UI Tests`를 passed로 기록한다
 - `main` 스토리북: https://main--6b092b6f57ce2c11edacad10.chromatic.com
 
 ## 개발 환경

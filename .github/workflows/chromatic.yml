@@ -4,12 +4,6 @@ name: chromatic
 on:
   push:
     branches: ['**']
-    paths:
-      - 'src/**'
-      - '.storybook/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/chromatic.yml'
 
 concurrency:
   group: chromatic-${{ github.ref }}
@@ -23,14 +17,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      # 워크플로 미실행 시 UI Tests 커밋 상태 미생성. 범위 밖 변경은 skip으로 passed 처리
+      - name: 스토리북 관련 변경 확인
+        id: changes
+        run: |
+          before='${{ github.event.before }}'
+          if ! git cat-file -e "$before^{commit}" 2>/dev/null; then before=$(git merge-base origin/main HEAD); fi
+          if [[ "$GITHUB_REF_NAME" == dependabot/* ]] || git diff --quiet "$before" HEAD -- src/shared/ui src/shared/constants src/shared/lib src/entities/theme .storybook package.json pnpm-lock.yaml .github/workflows/chromatic.yml ':!*.test.ts' ':!*.test.tsx'; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: pnpm/action-setup@v6
+        if: steps.changes.outputs.skip != 'true'
 
       - uses: actions/setup-node@v7
+        if: steps.changes.outputs.skip != 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
 
       - name: 의존성 설치
+        if: steps.changes.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: 시각 검사
@@ -39,4 +46,4 @@ jobs:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true
           autoAcceptChanges: main
-          skip: 'dependabot/**'
+          skip: ${{ steps.changes.outputs.skip == 'true' && '**' || '' }}
