@@ -418,6 +418,15 @@ describe('단축어 시작 요청', () => {
     expect(result.current.session).toEqual({ phase: 'running', mode: 'focus', startedAt: Date.now(), endsAt: Date.now() + 1 * MINUTE_IN_MS });
   });
 
+  it('타이머 시간(분)을 읽기 전에도 저장된 세션을 복원한다', async () => {
+    const endsAt = Date.now() + 5 * MINUTE_IN_MS;
+    const { result } = await renderHook(() => useTimerSession({ settingMinutes: TIMER_DEFAULT, isMinutesSettled: false }));
+
+    await act(async () => mockRelease(storedRunning(endsAt)));
+
+    expect(result.current.session).toEqual({ phase: 'running', mode: 'rest', startedAt: endsAt - 5 * MINUTE_IN_MS, endsAt });
+  });
+
   it('저장값이 진행 중이면 요청을 지우고 진행을 유지하며 거절을 알린다', async () => {
     const endsAt = Date.now() + 5 * MINUTE_IN_MS;
 
