@@ -5,21 +5,28 @@ import { dirname, join } from 'node:path';
 
 const BUNDLE_IDENTIFIER = 'com.boriguri.tadaktadak';
 
-/** 플로우가 전제하는 타이머 시간(분). `.maestro/*.yaml` 첫 주석 */
+/** 플로우 전제 조건이 `.maestro/*.yaml` 첫 주석의 타이머 시간(분)이므로 같은 값으로 저장 */
 const E2E_MINUTES = { 'timer.minutes.focus': '1', 'timer.minutes.rest': '1' };
 
 /** 배경음 안내 툴팁의 `DismissLayer`가 첫 탭을 소비하지 않도록 닫힘 상태로 저장. 키는 `AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY` */
 const E2E_DISMISSED_NOTICES = { ambientSoundTooltipDismissed: 'true' };
 
-/** `--scenario` 인자 값. 같은 이름의 `.maestro/` 하위 폴더 플로우가 전제하는 저장값 */
+/** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, 나머지는 iOS 실기기 단축어 테스트의 전제 조건 */
 const SCENARIOS = {
   // 집중 타이머 진행 세션만 저장하고 툴팁 닫기 기록은 없음. 진행 중 툴팁 미표시 검사용
   'running-without-dismiss': () => {
     const startedAt = Date.now();
 
     // Android 콜드 스타트(약 25초)를 포함한 판정 시간 동안 집중 타이머가 만료되지 않도록 10분으로 설정
-    return { 'timer.session': JSON.stringify({ phase: 'running', mode: 'focus', startedAt, endsAt: startedAt + 10 * 60 * 1000 }) };
+    const session = JSON.stringify({ phase: 'running', mode: 'focus', startedAt, endsAt: startedAt + 10 * 60 * 1000 });
+
+    // 시나리오 전제 조건이 툴팁 닫기 기록 없음이므로 이전 실행이 남긴 기록 삭제
+    return { values: { ...E2E_MINUTES, 'timer.session': session }, removedKeys: ['ambientSoundTooltipDismissed'] };
   },
+  // TC-TIMER-028 휴식 타이머 0분
+  'rest-zero': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, 'timer.minutes.rest': '0' }, removedKeys: [] }),
+  // TC-TIMER-024 타이머 시간 설정 이력 없음
+  'no-minutes': () => ({ values: E2E_DISMISSED_NOTICES, removedKeys: [...Object.keys(E2E_MINUTES), 'timer.session'] }),
 };
 
 const argValue = (name) => {
@@ -111,7 +118,7 @@ const seedIosDevice = (values, removedKeys) => {
     const container = ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
 
     // `copy from` 실패는 파일 없음과 연결 오류를 구분할 수 없어 목록으로 파일 존재 확인
-    // 연결 오류를 파일 없음으로 처리하면 기존 저장값이 타이머 값만 남기고 지워짐
+    // 연결 오류를 파일 없음으로 처리하면 타이머 값 외의 기존 저장값이 삭제됨
     const filesPath = join(workDirectory, 'files.json');
     devicectl('device', 'info', 'files', ...container, '--json-output', filesPath);
     const hasManifest = JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
@@ -201,13 +208,13 @@ const seedAndroid = (values, removedKeys) => {
 
 const main = () => {
   const scenario = scenarioArg();
-  const values = scenario === undefined ? { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES } : { ...E2E_MINUTES, ...SCENARIOS[scenario]() };
-  // 이전 실행이 남긴 툴팁 닫기 기록이 시나리오 전제를 깨서 삭제
-  const removedKeys = scenario === undefined ? [] : ['ambientSoundTooltipDismissed'];
+  const { values, removedKeys } = scenario === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[scenario]();
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 
-  console.log(`${deviceId}: 집중 ${E2E_MINUTES['timer.minutes.focus']}분, 휴식 ${E2E_MINUTES['timer.minutes.rest']}분${scenario === undefined ? '' : `, 시나리오 ${scenario}`}`);
+  const minutesText = (key) => (values[key] === undefined ? '저장값 없음' : `${values[key]}분`);
+
+  console.log(`${deviceId}: 집중 ${minutesText('timer.minutes.focus')}, 휴식 ${minutesText('timer.minutes.rest')}${scenario === undefined ? '' : `, 시나리오 ${scenario}`}`);
 };
 
 try {

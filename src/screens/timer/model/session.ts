@@ -43,6 +43,7 @@ const isStoppedOnLockScreen = (stored: TimerSession | null): boolean => {
 
 type TimerSessionInput = {
   settingMinutes: Record<TimerMode, number>;
+  isMinutesSettled?: boolean;
   toSeconds?: (ms: number) => number;
   toMinutes?: (ms: number) => number;
 };
@@ -68,11 +69,17 @@ interface TimerSessionState {
  * 타이머 세션 값과 카운트다운. `SPEC.md` 시간 모델
  *
  * @param input.settingMinutes - 집중과 휴식의 설정 시간(분)
+ * @param [input.isMinutesSettled] - 타이머 시간(분) 저장값 읽기 완료 여부. 단축어 시작 요청이 저장된 타이머 시간을 사용하도록 `true`가 될 때까지 요청 처리 지연
  * @param [input.toSeconds] - 남은 밀리초를 화면에 보여 줄 초로 바꾸는 함수. 기본은 실제 시간
  * @param [input.toMinutes] - 남은 밀리초를 화면에 보여 줄 분으로 바꾸는 함수. 기본은 실제 시간
  * @returns 타이머 세션 상태와 재생·정지 조작
  */
-export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeconds, toMinutes = millisecondsToMinutes }: TimerSessionInput): TimerSessionState => {
+export const useTimerSession = ({
+  settingMinutes,
+  isMinutesSettled = true,
+  toSeconds = millisecondsToSeconds,
+  toMinutes = millisecondsToMinutes,
+}: TimerSessionInput): TimerSessionState => {
   const [session, setSession] = useState<TimerSession>(READY_SESSION);
   // 진행 단계에서만 사용하는 값
   const [countedSeconds, setCountedSeconds] = useState(0);
@@ -257,7 +264,7 @@ export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeco
         settled.current = true;
         setIsSettled(true);
 
-        const next = consumeStartRequest(restoreSession({ stored, now, stopped: isStoppedOnLockScreen(stored) }), now);
+        const next = restoreSession({ stored, now, stopped: isStoppedOnLockScreen(stored) });
 
         applySession(next, now);
         // 초기값 READY_SESSION과 같은 객체면 리렌더가 없어 [session] 이펙트가 돌지 않으므로 여기서 한 번 저장
@@ -267,13 +274,28 @@ export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeco
     return () => {
       live = false;
     };
-  }, [applySession, consumeStartRequest]);
+  }, [applySession]);
+
+  // Android `consumeStartRequested`가 호출마다 Activity 인텐트를 읽어 세션 변경마다 호출하지 않고 한 번만 처리
+  const isLaunchRequestChecked = useRef(false);
+
+  useEffect(() => {
+    if (!isSettled || !isMinutesSettled || isLaunchRequestChecked.current) return;
+
+    isLaunchRequestChecked.current = true;
+    const now = Date.now();
+    const next = consumeStartRequest(session, now);
+
+    // 복원한 세션에서 단축어 요청의 진행으로 바뀌며 리렌더링이 1회 늘어남
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (next !== session) applySession(next, now);
+  }, [isSettled, isMinutesSettled, session, applySession, consumeStartRequest]);
 
   useEffect(() => {
     // 앱 실행 중 단축어 실행은 `AppState` 전환 없이 `StartFocusTimerIntent`의 저장만 발생
     const subscription = liveActivity?.addListener('onStartRequested', () => {
-      // 저장값 읽기 전이면 요청이 유지되어 읽기 완료 시 처리됨
-      if (!settled.current) return;
+      // 세션과 타이머 시간(분) 읽기 전이면 요청이 유지되어 읽기 완료 시 처리됨
+      if (!settled.current || !isMinutesSettled) return;
 
       const now = Date.now();
       const next = consumeStartRequest(session, now);
@@ -282,7 +304,7 @@ export const useTimerSession = ({ settingMinutes, toSeconds = millisecondsToSeco
     });
 
     return () => subscription?.remove();
-  }, [session, applySession, consumeStartRequest]);
+  }, [session, isMinutesSettled, applySession, consumeStartRequest]);
 
   useEffect(() => {
     if (!settled.current) return;

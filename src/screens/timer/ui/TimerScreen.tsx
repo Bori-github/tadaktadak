@@ -60,10 +60,11 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
   // Skia `Canvas` 안에는 React context가 전달되지 않아 밖에서 읽어 props로 전달
   const palette = usePalette();
   const [editTarget, setEditTarget] = useState<TimerMode>('focus');
-  const { minutes, changeMinutes, storeMinutes } = useStoredMinutes();
+  const { minutes, isSettled: isMinutesSettled, changeMinutes, storeMinutes } = useStoredMinutes();
   const { speed, setSpeed, realSettingMinutes, toSeconds, toMinutes } = useTimerSpeed(minutes);
   const { session, isSettled, remainingSeconds, remainingMinutes, countingMode, isStartRequestRejected, dismissStartRequestRejection, play, stop } = useTimerSession({
     settingMinutes: realSettingMinutes,
+    isMinutesSettled,
     toSeconds,
     toMinutes,
   });

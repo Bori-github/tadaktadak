@@ -14,6 +14,12 @@ jest.mock('expo-localization', () => ({
   useLocales: () => [{ languageCode: 'ko' }],
 }));
 
+// 표시 테마가 기기 날짜로 정해져 겨울 테마 기간(12월 1일~2월 29일)에 기대값이 달라지므로 고정
+jest.mock('@/entities/theme', () => ({
+  ...jest.requireActual<object>('@/entities/theme'),
+  useDisplayedTheme: () => 'campfire',
+}));
+
 jest.mock('@modules/live-activity', () => ({
   liveActivity: {
     startAsync: async (content: LiveActivityContent) => {

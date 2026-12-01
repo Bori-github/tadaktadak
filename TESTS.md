@@ -160,33 +160,40 @@ adb로 판정할 수 없어 수동 확인하는 항목.
 
 XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조작하고, 화면 요소로 결과를 확인한다.
 
-- 측정 기기: iPhone 12 mini, iOS 26.6.2
+- 측정 기기: iPhone 12 mini, iOS 27.2.1
 - 실행: `sh scripts/device-test/ios/run.sh`. 기기는 `UDID`, 팀 ID는 `DEVELOPMENT_TEAM` 환경 변수로 지정하며, 없으면 연결된 첫 기기와 `.env`의 `EXPO_APPLE_TEAM_ID`를 사용
+- UI 자동화 암호는 실행 시작 시 1회 입력
 
 ### 조작
 
-| 동작             | 방법                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 앱 실행          | `XCUIApplication(bundleIdentifier: "com.boriguri.tadaktadak").launch()`                                                   |
-| 다른 앱 조작     | 단축어 앱 `com.apple.shortcuts`, 홈 화면과 알림 센터 `com.apple.springboard`, Spotlight `com.apple.Spotlight`             |
-| 백그라운드       | `XCUIDevice.shared.press(.home)`                                                                                          |
-| 타이머 시간 설정 | `run.sh`가 `set-e2e-timer-minutes.mjs --platform ios-device`로 집중/휴식 타이머 1분 저장. `devicectl`로 앱 저장 파일 교체 |
-| 알림 권한 요청   | 앱 실행 직후 시스템 요청 창의 「허용」 터치                                                                               |
-| Spotlight 열기   | 홈 화면에서 `swipeDown()`                                                                                                 |
-| 알림 센터 열기   | 화면 위쪽 가장자리에서 아래로 빠르게 드래그. 열리지 않는 경우가 있어 찾는 요소가 보일 때까지 최대 3회 시도                |
+| 동작             | 방법                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 앱 실행          | `XCUIApplication(bundleIdentifier: "com.boriguri.tadaktadak").launch()`                                                                             |
+| 다른 앱 조작     | 단축어 앱 `com.apple.shortcuts`, 홈 화면과 알림 센터 `com.apple.springboard`, Spotlight `com.apple.Spotlight`                                       |
+| 백그라운드       | `XCUIDevice.shared.press(.home)`                                                                                                                    |
+| 타이머 시간 설정 | `run.sh`가 `set-e2e-timer-minutes.mjs --platform ios-device`로 집중/휴식 타이머 1분 저장. `devicectl`로 앱 저장 파일 교체                           |
+| 알림 권한 요청   | 앱 실행 직후 시스템 요청 창의 「허용」 터치                                                                                                         |
+| 단축어 실행      | 단축어 앱 보관함의 「앱」 영역에서 「타닥타닥」 화면의 실행 버튼(`play.fill`) 터치. iOS 27부터 앱 단축어는 「모든 단축어」에 표시되지 않음          |
+| 저장값 변경      | 테스트가 `SEED` 출력으로 시나리오를 요청하면 `run.sh`가 실행 중에 저장값을 변경하고 앱 재실행. 시나리오는 `set-e2e-timer-minutes.mjs`의 `SCENARIOS` |
+| 알림 권한 변경   | 설정 앱 검색으로 타닥타닥 앱 설정에 진입해 `NOTIFICATIONS`의 `ALLOW_NOTIFICATIONS_ID` 스위치 터치. 스위치 요소가 행 전체 너비이므로 오른쪽 끝 터치  |
+| Spotlight 열기   | 홈 화면에서 `swipeDown()`                                                                                                                           |
+| 알림 센터 열기   | 화면 위쪽 가장자리에서 아래로 빠르게 드래그. 열리지 않는 경우가 있어 대상 요소가 표시될 때까지 최대 3회 시도                                        |
 
 ### 결과 확인
 
-| 확인 대상                | 방법                                                                                                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 단축어 Spotlight 표시    | 단축어 이름 전체로 검색. 앱 이름만 검색하면 단축어가 「더 보기」 안에 표시됨. 웹 검색 제안 셀도 라벨이 같아 식별자 `AppViewResultCell`로 구분                                |
-| Live Activity, 완료 알림 | 알림 센터에서 확인. Live Activity의 앱 이름은 `StaticText`, 홈 화면 앱 아이콘은 `Icon` 종류로 구분                                                                           |
-| 영어 문구                | 단축어 앱을 `launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]`로 실행. 기기 언어는 그대로 둠                                                           |
-| 앱 새로 설치             | `run.sh`를 `REINSTALL=1`로 실행. `xcrun devicectl device uninstall app`과 `install app`으로 재설치. TestFlight 설치본은 `.app` 파일이 없어 사용 불가                         |
-| 배경음 재생              | 테스트 러너의 `AVAudioSession.sharedInstance().isOtherAudioPlaying`. 배경음을 켜면 `true`, 끄면 `false`                                                                      |
-| 진동 요청                | 별도 터미널에서 `sudo log collect --device-udid <UDID> --last 5m --output <파일>.logarchive` 후 앱 프로세스의 `AVHapticPlayerChannel sendEvents` 기록 검색. 관리자 암호 필요 |
+| 확인 대상                 | 방법                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 단축어 Spotlight 표시     | 단축어 이름 전체로 검색. 앱 이름만 검색하면 단축어가 「더 보기」 안에 표시됨. 웹 검색 제안 셀도 라벨이 같아 식별자 `AppViewResultCell`로 구분                                |
+| Live Activity             | 알림 센터에서 Live Activity 정지 버튼(라벨에 `icon-stop` 포함) 확인                                                                                                          |
+| 완료 알림                 | 알림 센터 또는 완료 시점 홈 화면 배너로 확인                                                                                                                                 |
+| 남은 시간                 | 개발 패널의 `remaining-seconds`. 개발 빌드에서만 표시                                                                                                                        |
+| 이미 시작한 타이머 토스트 | `start-rejected-toast`                                                                                                                                                       |
+| 영어 문구                 | 단축어 앱을 `launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]`로 실행. 기기 언어는 변경하지 않음                                                       |
+| 앱 새로 설치              | `run.sh`를 `REINSTALL=1`로 실행. `xcrun devicectl device uninstall app`과 `install app`으로 재설치. TestFlight 설치본은 `.app` 파일이 없어 사용 불가                         |
+| 배경음 재생               | 테스트 러너의 `AVAudioSession.sharedInstance().isOtherAudioPlaying`. 배경음 재생 중 `true`, 정지 시 `false`                                                                  |
+| 진동 요청                 | 별도 터미널에서 `sudo log collect --device-udid <UDID> --last 5m --output <파일>.logarchive` 후 앱 프로세스의 `AVHapticPlayerChannel sendEvents` 기록 검색. 관리자 암호 필요 |
 
 ### XCUITest로 확인 불가
 
-- 무음 스위치: 물리 스위치라 XCUITest로 조작 불가
-- 진동 세기와 촉감: 로그에는 요청 기록만 남음
+- 무음 스위치: 물리 스위치이므로 XCUITest로 조작 불가
+- 진동 세기와 촉감: 로그에 요청 기록만 저장됨
