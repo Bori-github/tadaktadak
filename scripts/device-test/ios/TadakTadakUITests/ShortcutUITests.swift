@@ -1,8 +1,14 @@
 import XCTest
 
-/// `TC ID`, 결과(통과/불일치), 근거를 탭 문자(`\t`)로 구분해 한 줄 출력. `run.sh`가 `REPORT` 접두어로 수집
+private let UNMET = "전제 조건 미충족"
+
+/// `TC ID`, 결과, 근거를 탭 문자(`\t`)로 구분해 한 줄 출력. `run.sh`가 `REPORT` 접두어로 수집
+private func report(_ id: String, result: String, _ evidence: String) {
+    print("REPORT\t\(id)\t\(result)\t\(evidence)")
+}
+
 private func report(_ id: String, _ ok: Bool, _ evidence: String) {
-    print("REPORT\t\(id)\t\(ok ? "통과" : "불일치")\t\(evidence)")
+    report(id, result: ok ? "통과" : "불일치", evidence)
 }
 
 private let SHORTCUT_LABEL = "타닥타닥 시작"
@@ -208,7 +214,7 @@ final class ShortcutUITests: XCTestCase {
         launchIdle()
         // 권한이 승인되지 않으면 알림 설정 버튼 표시. 백그라운드 완료 알림이 오지 않아 판정 불가
         if element("notification-settings").exists {
-            print("REPORT\tTC-TIMER-020\t전제 조건 미충족\t알림 권한 없음")
+            report("TC-TIMER-020", result: UNMET, "알림 권한 없음")
             return
         }
         runShortcut()
@@ -231,8 +237,17 @@ final class ShortcutUITests: XCTestCase {
         runShortcut()
         // 앱 종료 상태라 스플래시를 지나 진행 상태가 될 때까지 대기
         let running = isStopEnabled(timeout: 30)
+        let startSeconds = remainingSeconds()
+        // 남은 시간이 없으면 이후 TC의 시작 시각을 계산할 수 없어 판정하지 않음
+        guard startSeconds >= 0 else {
+            for id in ["TC-TIMER-025", "TC-TIMER-029", "TC-TIMER-022", "TC-TIMER-027", "TC-TIMER-026"] {
+                report(id, result: UNMET, "개발 패널 남은 시간 없음")
+            }
+            element("controls-stop").tap()
+            return
+        }
         // 타이머는 실행 버튼 터치보다 앱 실행, 스플래시 시간만큼 늦게 시작되어 남은 시간으로 시작 시각 계산
-        let focusStarted = Date().addingTimeInterval(-Double(TIMER_SECONDS - max(0, remainingSeconds())))
+        let focusStarted = Date().addingTimeInterval(-Double(TIMER_SECONDS - startSeconds))
         XCUIDevice.shared.press(.home)
         sleep(1)
         let liveActivity = inNotificationCenter(liveActivityStop)
@@ -282,7 +297,7 @@ final class ShortcutUITests: XCTestCase {
 
     func test4ShortcutDuringFocusCompletion() {
         guard requestSeed("rest-zero") else {
-            print("REPORT\tTC-TIMER-028\t전제 조건 미충족\t휴식 타이머 0분 저장 실패")
+            report("TC-TIMER-028", result: UNMET, "휴식 타이머 0분 저장 실패")
             return
         }
         launchIdle()
@@ -306,12 +321,12 @@ final class ShortcutUITests: XCTestCase {
     func test5ShortcutWithNotificationsDenied() {
         // 전제 조건이 집중/휴식 타이머 1분이므로 앞선 TC-TIMER-028의 휴식 타이머 0분 저장값을 되돌림
         guard requestSeed("default") else {
-            print("REPORT\tTC-TIMER-030\t전제 조건 미충족\t집중/휴식 타이머 1분 저장 실패")
+            report("TC-TIMER-030", result: UNMET, "집중/휴식 타이머 1분 저장 실패")
             return
         }
-        addTeardownBlock { self.setNotificationsAllowed(true) }
         guard setNotificationsAllowed(false) else {
-            print("REPORT\tTC-TIMER-030\t전제 조건 미충족\t설정 앱 알림 허용 끄기 실패")
+            let restored = setNotificationsAllowed(true)
+            report("TC-TIMER-030", result: UNMET, "설정 앱 알림 허용 끄기 실패, 알림 허용 복원 \(restored ? "완료" : "실패")")
             return
         }
         launchIdle()
@@ -320,12 +335,14 @@ final class ShortcutUITests: XCTestCase {
         let started = Date()
         let running = isStopEnabled(timeout: 30)
         let completion = completionBannerShown(startedAt: started)
-        report("TC-TIMER-030", running && !completion, "알림 권한 거부 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 완료 알림 \(completion ? "표시" : "없음")")
+        // 복원 실패 시 다음 실행의 TC-TIMER-020 전제 조건이 깨져 결과에 함께 표시
+        let restored = setNotificationsAllowed(true)
+        report("TC-TIMER-030", running && !completion, "알림 권한 거부 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 완료 알림 \(completion ? "표시" : "없음"), 알림 허용 복원 \(restored ? "완료" : "실패")")
     }
 
     func test6ShortcutWithoutSavedMinutes() {
         guard requestSeed("no-minutes") else {
-            print("REPORT\tTC-TIMER-024\t전제 조건 미충족\t타이머 시간 저장값 삭제 실패")
+            report("TC-TIMER-024", result: UNMET, "타이머 시간 저장값 삭제 실패")
             return
         }
         app.terminate()
