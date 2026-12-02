@@ -13,15 +13,13 @@ LAST=2027-02-28
 AFTER=2027-03-01
 NEXT_START=2027-12-01
 
-# $1 테마 ID, $2 토큰 이름. 예: `050a18`
-token() {
-  node -p "require('$(cd "$(dirname "$0")/../../.." && pwd)/src/shared/constants/colorTokens.json')['$1']['$2'].slice(1)"
-}
-
-# 타이머 화면 배경색과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색
-CAMPFIRE_CANVAS=$(token campfire canvas)
-WINTER_CANVAS=$(token winter canvas)
-WINTER_FOCUS=$(token winter focus/arc)
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+# 타이머 화면 배경색(모닥불/겨울 `canvas`)과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색(`focus/arc`). 「#」을 뺀 토큰 값
+# shellcheck disable=SC2046
+set -- $(node -p "const t = require('$ROOT/src/shared/constants/colorTokens.json'); [t.campfire.canvas, t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
+CAMPFIRE_CANVAS=$1
+WINTER_CANVAS=$2
+WINTER_FOCUS=$3
 CAMPFIRE="모닥불(기본)/campfire/$CAMPFIRE_CANVAS"
 WINTER="겨울/winter/$WINTER_CANVAS"
 
@@ -54,10 +52,10 @@ label_of() {
 # 좌표는 Galaxy S20+(1080x2400) 기준. `screencap` 원본은 머리글 16바이트 뒤 화소마다 RGBA 4바이트
 background_color() {
   sleep 1
-  height=$(od -An -tu4 -j4 -N4 "$OUT/screen.raw" | tr -d ' ')
-  [ "${width}x${height}" = 1080x2400 ] || { echo "화면 크기 ${width}x${height}. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
   device exec-out screencap > "$OUT/screen.raw"
   width=$(od -An -tu4 -N4 "$OUT/screen.raw" | tr -d ' ')
+  height=$(od -An -tu4 -j4 -N4 "$OUT/screen.raw" | tr -d ' ')
+  [ "${width}x${height}" = 1080x2400 ] || { echo "화면 크기 ${width}x${height}. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
   for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
     # shellcheck disable=SC2086
     set -- $point
@@ -65,9 +63,9 @@ background_color() {
     echo
   done | sort | uniq -c | sort -rn | awk 'NR == 1 { print $2 }'
 }
-# 게시 중인 알림만 읽도록 `NotificationRecord` 줄에서 조회
 
 # 실시간 업데이트 알림의 강조색(`setColor`). 잠금화면과 알림창이 같은 알림을 표시
+# 게시 중인 알림만 읽도록 `NotificationRecord` 줄에서 조회
 live_color() {
   dump=$(notification_dump)
   printf '%s\n' "$dump" | awk -v pkg="$PACKAGE" '
@@ -76,7 +74,7 @@ live_color() {
     }'
 }
 
-# 설정 화면 테마 행 값, 테마 선택 화면의 체크된 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/050a18`
+# 설정 화면 테마 행 값, 테마 선택 화면의 체크된 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/` 뒤에 겨울 `canvas` 토큰 값
 theme_state() {
   color=$(background_color)
   tap settings
