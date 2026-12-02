@@ -54,6 +54,8 @@ label_of() {
 # 좌표는 Galaxy S20+(1080x2400) 기준. `screencap` 원본은 머리글 16바이트 뒤 화소마다 RGBA 4바이트
 background_color() {
   sleep 1
+  height=$(od -An -tu4 -j4 -N4 "$OUT/screen.raw" | tr -d ' ')
+  [ "${width}x${height}" = 1080x2400 ] || { echo "화면 크기 ${width}x${height}. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
   device exec-out screencap > "$OUT/screen.raw"
   width=$(od -An -tu4 -N4 "$OUT/screen.raw" | tr -d ' ')
   for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
@@ -63,10 +65,15 @@ background_color() {
     echo
   done | sort | uniq -c | sort -rn | awk 'NR == 1 { print $2 }'
 }
+# 게시 중인 알림만 읽도록 `NotificationRecord` 줄에서 조회
 
 # 실시간 업데이트 알림의 강조색(`setColor`). 잠금화면과 알림창이 같은 알림을 표시
 live_color() {
-  notification_dump | grep -o "pkg=$PACKAGE .*channel=live-activity .*color=0xff[0-9a-f]*" | sed 's/.*color=0xff//' | head -1
+  dump=$(notification_dump)
+  printf '%s\n' "$dump" | awk -v pkg="$PACKAGE" '
+    /NotificationRecord\(/ && index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") && match($0, /color=0xff[0-9a-f]+/) {
+      print substr($0, RSTART + 10, RLENGTH - 10); exit
+    }'
 }
 
 # 설정 화면 테마 행 값, 테마 선택 화면의 체크된 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/050a18`
