@@ -1,28 +1,35 @@
 import { type JSX, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Canvas } from '@shopify/react-native-skia';
 
 import { DOT_SIZE } from '@/shared/constants';
 import { usePalette } from '@/shared/lib';
 
-import { RectIconShape, type RectIcon } from '@/shared/ui/dot-icon';
+import { ChevronIcon, RectIconShape, type RectIcon } from '@/shared/ui/dot-icon';
 
 /** 배율 1의 논리 픽셀. 피그마 `설정 화면 · 페이지` */
 const ROW_HEIGHT = 56;
 
 type DotModalRowProps = {
   dotSize: number;
-  /** 행 왼쪽 끝에 그리는 아이콘 */
+  /** 행 왼쪽 끝 아이콘 */
   icon?: RectIcon;
+  /** 행 왼쪽 라벨 텍스트 */
+  label?: string;
+  /** 행 오른쪽 값 텍스트 */
+  value?: string;
+  /** 행 오른쪽 끝 꺾쇠 아이콘 렌더링 여부 */
+  chevron?: boolean;
   onPress?: () => void;
   testID?: string;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
-export const DotModalRow = ({ dotSize, icon, onPress, testID, children }: DotModalRowProps): JSX.Element => {
+export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPress, testID, children }: DotModalRowProps): JSX.Element => {
   const palette = usePalette();
   const scale = dotSize / DOT_SIZE;
   const rowStyle = { height: ROW_HEIGHT * scale, paddingHorizontal: 20 * scale };
+  const fontSize = 16 * scale;
 
   const content = (
     <>
@@ -31,6 +38,9 @@ export const DotModalRow = ({ dotSize, icon, onPress, testID, children }: DotMod
           <RectIconShape icon={icon} left={0} top={0} dotSize={dotSize} color={palette.icon.default} />
         </Canvas>
       )}
+      {label === undefined ? null : <Text style={[styles.label, { color: palette.text.primary, fontSize }]}>{label}</Text>}
+      {value === undefined ? null : <Text style={[styles.trailing, { color: palette.text.secondary, fontSize, marginRight: chevron ? 13 * scale : 0 }]}>{value}</Text>}
+      {chevron ? <ChevronIcon dotSize={dotSize} style={value === undefined ? styles.trailing : undefined} /> : null}
       {children}
     </>
   );
@@ -54,5 +64,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  label: {
+    flex: 1,
+  },
+  trailing: {
+    marginLeft: 'auto',
   },
 });

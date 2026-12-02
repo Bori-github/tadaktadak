@@ -1,14 +1,10 @@
 import { memo } from 'react';
-import { Linking, StyleSheet, Text } from 'react-native';
+import { Linking } from 'react-native';
 import Constants from 'expo-constants';
 
 import { showPrivacyOptions, usePrivacyOptionsRequired } from '@/entities/advertisement';
 import { translate, useLanguage } from '@/entities/language';
 
-import { DOT_SIZE } from '@/shared/constants';
-import { usePalette } from '@/shared/lib';
-
-import { ChevronIcon } from '@/shared/ui/dot-icon';
 import { DotModalRow } from '@/shared/ui/dot-modal';
 
 const PRIVACY_POLICY_URL = 'https://hello-tadaktadak.vercel.app/privacy';
@@ -30,35 +26,16 @@ type MoreListProps = {
 export const MoreList = memo(({ dotSize }: MoreListProps) => {
   const language = useLanguage();
   const isPrivacyOptionsRequired = usePrivacyOptionsRequired();
-  const palette = usePalette();
-  const fontSize = 16 * (dotSize / DOT_SIZE);
-  const labelStyle = { color: palette.text.primary, fontSize };
-  const valueStyle = { color: palette.text.secondary, fontSize };
 
   return (
     <>
-      <DotModalRow dotSize={dotSize}>
-        <Text style={[styles.label, labelStyle]}>{translate('more.appVersion', language)}</Text>
-        <Text style={valueStyle}>{Constants.expoConfig?.version}</Text>
-      </DotModalRow>
-      <DotModalRow dotSize={dotSize} testID="more-privacy-policy" onPress={openPrivacyPolicy}>
-        <Text style={[styles.label, labelStyle]}>{translate('more.privacyPolicy', language)}</Text>
-        <ChevronIcon dotSize={dotSize} />
-      </DotModalRow>
+      <DotModalRow dotSize={dotSize} label={translate('more.appVersion', language)} value={Constants.expoConfig?.version} />
+      <DotModalRow dotSize={dotSize} label={translate('more.privacyPolicy', language)} chevron testID="more-privacy-policy" onPress={openPrivacyPolicy} />
       {isPrivacyOptionsRequired ? (
-        <DotModalRow dotSize={dotSize} testID="more-privacy-options" onPress={showPrivacyOptions}>
-          <Text style={[styles.label, labelStyle]}>{translate('more.privacyOptions', language)}</Text>
-          <ChevronIcon dotSize={dotSize} />
-        </DotModalRow>
+        <DotModalRow dotSize={dotSize} label={translate('more.privacyOptions', language)} chevron testID="more-privacy-options" onPress={showPrivacyOptions} />
       ) : null}
     </>
   );
 });
 
 MoreList.displayName = 'MoreList';
-
-const styles = StyleSheet.create({
-  label: {
-    flex: 1,
-  },
-});

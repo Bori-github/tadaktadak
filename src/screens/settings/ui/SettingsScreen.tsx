@@ -1,5 +1,5 @@
 import { type JSX } from 'react';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -13,9 +13,9 @@ import { useDisplayedTheme } from '@/entities/theme';
 import { isHapticsSupported, previewVibration, setVibrationEnabled, TOGGLE_PATTERN, useVibrationEnabled } from '@/entities/vibration';
 
 import { DOT_SIZE } from '@/shared/constants';
-import { resolveLayout, getFormFactor, usePalette, type RootStackParamList } from '@/shared/lib';
+import { resolveLayout, getFormFactor, type RootStackParamList } from '@/shared/lib';
 
-import { ChevronIcon, LANGUAGE_ICON, MORE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';
+import { LANGUAGE_ICON, MORE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';
 import { DotModalRow, DotModalStack, MODAL_CONTENT_WIDTH, type DotModalScreen } from '@/shared/ui/dot-modal';
 import { DotToggle } from '@/shared/ui/dot-toggle';
 
@@ -41,23 +41,21 @@ export const SettingsScreen = ({ navigation }: SettingsScreenProps): JSX.Element
   const selected = useSelectedLanguage();
   const displayedTheme = useDisplayedTheme();
   const isVibrationEnabled = useVibrationEnabled();
-  const palette = usePalette();
   const scale = dotSize / DOT_SIZE;
-
-  const valueStyle = { color: palette.text.secondary, fontSize: 16 * scale, marginRight: 13 * scale };
 
   const screens: Record<SettingsView, DotModalScreen<SettingsView>> = {
     settings: {
       render: ({ open }) => (
         <>
-          <DotModalRow dotSize={dotSize} icon={LANGUAGE_ICON} testID="settings-language" onPress={() => open('language')}>
-            <Text style={[styles.value, valueStyle]}>{selected === null ? translate('language.system', language) : translate('language.name', selected)}</Text>
-            <ChevronIcon dotSize={dotSize} />
-          </DotModalRow>
-          <DotModalRow dotSize={dotSize} icon={THEME_ICON} testID="settings-theme" onPress={() => open('theme')}>
-            <Text style={[styles.value, valueStyle]}>{translate(`theme.${displayedTheme}`, language)}</Text>
-            <ChevronIcon dotSize={dotSize} />
-          </DotModalRow>
+          <DotModalRow
+            dotSize={dotSize}
+            icon={LANGUAGE_ICON}
+            value={selected === null ? translate('language.system', language) : translate('language.name', selected)}
+            chevron
+            testID="settings-language"
+            onPress={() => open('language')}
+          />
+          <DotModalRow dotSize={dotSize} icon={THEME_ICON} value={translate(`theme.${displayedTheme}`, language)} chevron testID="settings-theme" onPress={() => open('theme')} />
           {isHapticsSupported() ? (
             <DotModalRow dotSize={dotSize} icon={VIBRATION_ICON}>
               <DotToggle
@@ -70,9 +68,7 @@ export const SettingsScreen = ({ navigation }: SettingsScreenProps): JSX.Element
               />
             </DotModalRow>
           ) : null}
-          <DotModalRow dotSize={dotSize} icon={MORE_ICON} testID="settings-more" onPress={() => open('more')}>
-            <ChevronIcon dotSize={dotSize} style={styles.trailing} />
-          </DotModalRow>
+          <DotModalRow dotSize={dotSize} icon={MORE_ICON} chevron testID="settings-more" onPress={() => open('more')} />
         </>
       ),
       footer: <AdvertisementFooter dotSize={dotSize} width={Math.min(MODAL_CONTENT_WIDTH * scale, width)} />,
@@ -103,9 +99,5 @@ export const SettingsScreen = ({ navigation }: SettingsScreenProps): JSX.Element
 const styles = StyleSheet.create({
   trailing: {
     marginLeft: 'auto',
-  },
-  value: {
-    flex: 1,
-    textAlign: 'right',
   },
 });
