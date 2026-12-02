@@ -39,11 +39,17 @@ set_ringer() {
 }
 
 # 덤프 실패 시 이전 화면 파일을 읽지 않도록 먼저 삭제
+# 덤프 파일을 저장하고도 종료 코드 137을 반환하는 경우가 있어 종료 코드 대신 파일 끝 `</hierarchy>`로 판정
 dump_ui() {
-  device shell rm -f /sdcard/device-test-ui.xml
-  # 테마 변경 직후 설정 창을 열면 덤프 파일을 저장하고도 종료 코드 137을 반환해 결과는 파일로 판정
-  device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null || true
-  device shell cat /sdcard/device-test-ui.xml > "$OUT/ui.xml"
+  for _ in 1 2 3 4 5; do
+    device shell rm -f /sdcard/device-test-ui.xml
+    device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null 2>&1 || true
+    device shell cat /sdcard/device-test-ui.xml > "$OUT/ui.xml" 2> /dev/null || true
+    grep -q '</hierarchy>' "$OUT/ui.xml" && return
+    sleep 1
+  done
+  echo "화면 덤프 실패" >&2
+  exit 1
 }
 
 # 화면 덤프에서 $1 속성을 가진 첫 요소의 bounds 중심점
