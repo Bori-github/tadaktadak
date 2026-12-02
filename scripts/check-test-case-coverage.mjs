@@ -1,11 +1,13 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const DATA_SOURCE_ID = '0650bde2-17d0-48a3-9522-b0508686acff';
 const NOTION_VERSION = '2026-12-01';
-const CODE_DIRECTORIES = ['scripts/device-test', '.maestro'];
+const CODE_DIRECTORY = 'scripts/device-test';
 const MANUAL_METHODS = ['사람', '적용 불가'];
 const TEST_CASE_ID_PATTERN = /TC-[A-Z-]+-\d+/g;
+// 본문 주석과 헬퍼 함수 인자의 TC ID는 제외하고 스크립트가 수행하는 케이스 목록만 읽음
+const HEADER_PATTERN = /^# Test Cases:.*$/gm;
 const QUERY_PROPERTIES = new URLSearchParams([
   ['filter_properties', 'TC ID'],
   ['filter_properties', '실행 방법'],
@@ -63,17 +65,12 @@ async function fetchActiveTestCases() {
 function collectReferences() {
   const references = new Map();
 
-  for (const directory of CODE_DIRECTORIES) {
-    for (const file of readdirSync(directory, { recursive: true })) {
-      const path = join(directory, file);
+  const paths = execFileSync('git', ['ls-files', CODE_DIRECTORY], { encoding: 'utf8' }).split('\n').filter(Boolean);
 
-      if (!statSync(path).isFile()) continue;
-
-      for (const [id] of readFileSync(path, 'utf8').matchAll(TEST_CASE_ID_PATTERN)) {
-        const paths = references.get(id) ?? [];
-
-        if (!paths.includes(path)) paths.push(path);
-        references.set(id, paths);
+  for (const path of paths) {
+    for (const [header] of readFileSync(path, 'utf8').matchAll(HEADER_PATTERN)) {
+      for (const [id] of header.matchAll(TEST_CASE_ID_PATTERN)) {
+        references.set(id, [...(references.get(id) ?? []), path]);
       }
     }
   }
@@ -102,7 +99,7 @@ const methodUnset = automatable.filter(({ method }) => !method).map(toRow);
 const missing = automatable.filter(({ id, method }) => method && !references.has(id)).map(toRow);
 const inactiveReferences = [...references].filter(([id]) => !activeIds.has(id)).map(([id, paths]) => ({ id, detail: paths.join(', ') }));
 
-console.log(`활성 케이스 ${testCases.length}개 중 자동 ${linked.length}개 연결, 확인 필요 ${methodUnset.length + missing.length}개`);
+console.log(`활성 케이스 ${testCases.length}개 중 자동 ${linked.length}개 연결, 확인 필요 ${methodUnset.length + missing.length}개, 정리 필요 ${inactiveReferences.length}개`);
 printList('실행 방법 미설정', methodUnset);
 printList('테스트 코드 없음', missing);
 printList('활성 케이스가 아닌 TC ID 참조', inactiveReferences);

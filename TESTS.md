@@ -13,8 +13,9 @@ pnpm test-case:coverage
 ```
 
 - 실행 시점: 실기기 테스트 코드 확인 시
-- 대조 대상: Notion 활성 케이스, 실기기 테스트 코드의 TC ID
+- 대조 대상: Notion 활성 케이스, 실기기 테스트 코드 `# Test Cases:` 머리말의 TC ID
 - 확인 대상: 실행 방법 미설정, 테스트 코드 없음 목록의 케이스
+- 정리 대상: 활성 케이스가 아닌 TC ID 참조 목록. 출력된 파일의 머리말에서 TC ID 삭제 또는 수정
 - 환경 변수: `.env`의 `NOTION_TOKEN`. Test Cases 데이터베이스에 연결한 Notion integration 토큰
 
 ## Android
