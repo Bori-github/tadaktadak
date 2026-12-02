@@ -71,6 +71,7 @@
     "deploy:ios": "sh scripts/deploy.sh ios",
     "deploy:android": "sh scripts/deploy.sh android",
     "test": "jest",
+    "test-case:coverage": "node --env-file-if-exists=.env scripts/check-test-case-coverage.mjs",
     "storybook:dev": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "e2e:android": "node scripts/set-e2e-timer-minutes.mjs --platform android && maestro -p android test .maestro && node scripts/set-e2e-timer-minutes.mjs --platform android --scenario running-without-dismiss && maestro -p android test .maestro/running-without-dismiss && maestro -p android test .maestro/clean-install",

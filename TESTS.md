@@ -6,6 +6,17 @@
 - 회차별 결과: Notion [Test Run](https://app.notion.com/p/qhflrnfl4324/Test-Run-3ef426a38e86804699abf346a7416a5e)
 - 번들 식별자: `com.boriguri.tadaktadak`
 
+## 테스트 코드 연결 확인
+
+```sh
+pnpm test-case:coverage
+```
+
+- 실행 시점: 실기기 테스트 코드 확인 시
+- 대조 대상: Notion 활성 케이스, 실기기 테스트 코드의 TC ID
+- 확인 대상: 실행 방법 미설정, 테스트 코드 없음 목록의 케이스
+- 환경 변수: `.env`의 `NOTION_TOKEN`. Test Cases 데이터베이스에 연결한 Notion integration 토큰
+
 ## Android
 
 Play 내부 테스트로 설치한 앱을 `adb`로 조작하고, 시스템 기록으로 결과를 확인한다.
