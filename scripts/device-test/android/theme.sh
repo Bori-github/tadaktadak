@@ -80,7 +80,7 @@ background_color() {
 # 게시 중인 알림만 읽도록 `NotificationRecord` 줄에서 조회
 live_color() {
   dump=$(notification_dump)
-  printf '%s\n' "$dump" | awk -v pkg="$PACKAGE" '
+  printf '%s\n' "$dump" 2> /dev/null | awk -v pkg="$PACKAGE" '
     /NotificationRecord\(/ && index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") && match($0, /color=0xff[0-9a-f]+/) {
       print substr($0, RSTART + 10, RLENGTH - 10); exit
     }'
