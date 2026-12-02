@@ -41,10 +41,9 @@ set_ringer() {
 # 덤프 실패 시 이전 화면 파일을 읽지 않도록 먼저 삭제
 # 덤프 파일을 저장하고도 종료 코드 137을 반환하는 경우가 있어 종료 코드 대신 파일 끝 `</hierarchy>`로 판정
 dump_ui() {
-  for _ in 1 2 3 4 5; do
-    device shell rm -f /sdcard/device-test-ui.xml
-    device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null 2>&1 || true
-    device shell cat /sdcard/device-test-ui.xml > "$OUT/ui.xml" 2> /dev/null || true
+  # `wait_for`도 다시 시도하므로 여기서는 3회
+  for _ in 1 2 3; do
+    device shell 'rm -f /sdcard/device-test-ui.xml; uiautomator dump /sdcard/device-test-ui.xml > /dev/null 2>&1; cat /sdcard/device-test-ui.xml' > "$OUT/ui.xml" 2> /dev/null || true
     grep -q '</hierarchy>' "$OUT/ui.xml" && return
     sleep 1
   done
