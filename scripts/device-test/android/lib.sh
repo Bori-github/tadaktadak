@@ -122,6 +122,14 @@ close_tooltip() {
   sleep 1
 }
 
+# 기기 날짜를 $1(YYYY-MM-DD) 12시로 설정. 자동 날짜와 시간을 끄고 설정하며 `restore`가 다시 켬
+set_date() {
+  device shell settings put global auto_time 0
+  device shell cmd alarm set-time "$(($(device shell date -d "'$1 12:00'" +%s | tr -d '\r') * 1000))"
+  [ "$(device shell date +%F | tr -d '\r')" = "$1" ] || { echo "기기 날짜를 $1(으)로 설정하지 못함" >&2; exit 1; }
+  changed_date=1
+}
+
 # 1 켜짐, 0 꺼짐
 set_airplane() {
   device shell cmd connectivity airplane-mode "$([ "$1" = 1 ] && echo enable || echo disable)"
@@ -513,10 +521,12 @@ restore_rest() {
 original_ringer=$(ringer)
 original_stay_on=$(device shell settings get global stay_on_while_plugged_in | tr -d '\r')
 original_airplane=$(device shell settings get global airplane_mode_on | tr -d '\r')
+original_auto_time=$(device shell settings get global auto_time | tr -d '\r')
 # 스크립트가 바꾼 설정을 전제 조건(타이머 1분, 진동 토글 켜짐, 시스템 언어, 배경음 꺼짐)으로 되돌림
 # 단계마다 서브셸에서 실행해 앞 단계가 실패해도(`exit`) 다음 단계를 계속 진행
 restore() {
   set +e
+  [ -z "${changed_date:-}" ] || device shell settings put global auto_time "$original_auto_time"
   [ -z "${changed_airplane:-}" ] || set_airplane "$original_airplane"
   # 앱 데이터 삭제로 타이머 시간(분)이 기본값 집중 25분/휴식 5분이 되어 여기서 1분으로 되돌림
   [ -z "${cleared_app:-}" ] || (start_idle && close_tooltip && drag_minutes 25 1 && tap readout-rest && drag_minutes 5 1 && tap readout-focus)
