@@ -36,7 +36,7 @@ export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPr
         </Canvas>
       )}
       {label === undefined ? null : <Text style={[styles.label, { color: palette.text.primary, fontSize }]}>{label}</Text>}
-      {value === undefined ? null : <Text style={[styles.trailing, { color: palette.text.secondary, fontSize, marginRight: chevron ? 13 * scale : 0 }]}>{value}</Text>}
+      {value === undefined ? null : <Text style={[styles.value, { color: palette.text.secondary, fontSize, marginRight: chevron ? 13 * scale : 0 }]}>{value}</Text>}
       {chevron ? <ChevronIcon dotSize={dotSize} style={value === undefined ? styles.trailing : undefined} /> : null}
       {children}
     </>
@@ -67,5 +67,10 @@ const styles = StyleSheet.create({
   },
   trailing: {
     marginLeft: 'auto',
+  },
+  value: {
+    flexShrink: 1,
+    marginLeft: 'auto',
+    textAlign: 'right',
   },
 });
