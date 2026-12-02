@@ -129,11 +129,14 @@ close_tooltip() {
 }
 
 # 기기 날짜를 $1(YYYY-MM-DD) 12시로 설정. 자동 날짜와 시간을 끄고 설정하며 `restore`가 다시 켬
+# `restore`가 자동 날짜와 시간을 켜야 네트워크 시각으로 돌아오므로 켜짐과 네트워크 연결을 먼저 확인
 set_date() {
+  [ "$original_auto_time" = 1 ] || { echo "자동 날짜와 시간이 꺼져 있어 기기 날짜를 복원할 수 없음" >&2; exit 1; }
+  online || { echo "네트워크 연결이 없어 기기 날짜를 복원할 수 없음" >&2; exit 1; }
+  changed_date=1
   device shell settings put global auto_time 0
   device shell cmd alarm set-time "$(($(device shell date -d "'$1 12:00'" +%s | tr -d '\r') * 1000))"
   [ "$(device shell date +%F | tr -d '\r')" = "$1" ] || { echo "기기 날짜를 $1(으)로 설정하지 못함" >&2; exit 1; }
-  changed_date=1
 }
 
 # 1 켜짐, 0 꺼짐
