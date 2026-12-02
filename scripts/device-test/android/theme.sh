@@ -35,6 +35,18 @@ relaunch() {
   launch
 }
 
+# 기기 날짜를 $1로 설정하고 앱 종료 후 다시 진입. 테마는 앱 시작 시 기기 날짜로 결정
+relaunch_on() {
+  set_date "$1"
+  relaunch
+}
+
+open_theme_list() {
+  tap settings
+  tap settings-theme
+  wait_for theme-winter
+}
+
 # 테마 선택 화면에서 체크 아이콘이 있는 행의 테마 ID. 체크 아이콘은 행 안 첫 요소 `ViewGroup`
 checked_theme() {
   grep -o '<node [^>]*>' "$OUT/ui.xml" | awk '
@@ -88,8 +100,7 @@ theme_state() {
 
 # $1 테마 ID
 select_theme() {
-  tap settings
-  tap settings-theme
+  open_theme_list
   tap "theme-$1"
   tap modal-close
 }
@@ -105,15 +116,11 @@ check_theme() {
 set_ringer 2
 
 reinstall $OUTSIDE
-tap settings
-tap settings-theme
-wait_for theme-winter
+open_theme_list
 ko="$(label_of theme-campfire)/$(label_of theme-winter)/$(checked_theme)"
 tap modal-close
 select_language en-US
-tap settings
-tap settings-theme
-wait_for theme-winter
+open_theme_list
 en="$(label_of theme-campfire)/$(label_of theme-winter)"
 tap modal-close
 select_language system
@@ -130,26 +137,22 @@ check_theme TC-SETTINGS-013 "$WINTER" "$OUTSIDE 겨울 선택 후 앱 종료, �
 
 reinstall $OUTSIDE
 select_theme campfire
-set_date $START
-relaunch
+relaunch_on $START
 check_theme TC-SETTINGS-023 "$WINTER" "$OUTSIDE 모닥불 선택 후 $START 다시 진입 시"
 
 reinstall $START
 check_theme TC-SETTINGS-014 "$WINTER" "$START 새로 설치 후 진입 시"
 
 select_theme campfire
-set_date $NEXT_START
-relaunch
+relaunch_on $NEXT_START
 check_theme TC-SETTINGS-021 "$CAMPFIRE" "$START 자동 적용 중 모닥불 선택 후 $NEXT_START 다시 진입 시"
 
 reinstall $LAST
 check_theme TC-SETTINGS-015 "$WINTER" "$LAST 새로 설치 후 진입 시"
 
-set_date $AFTER
-relaunch
+relaunch_on $AFTER
 after=$(theme_state)
-set_date $NEXT_START
-relaunch
+relaunch_on $NEXT_START
 state=$(theme_state)
 ok=0
 [ "$after" = "$CAMPFIRE" ] || ok=1
@@ -158,8 +161,7 @@ report TC-SETTINGS-020 $ok "$LAST 자동 적용 후 $AFTER 테마 $after, $NEXT_
 
 reinstall $LAST
 select_theme winter
-set_date $AFTER
-relaunch
+relaunch_on $AFTER
 check_theme TC-SETTINGS-019 "$WINTER" "$LAST 자동 적용 중 겨울 선택 후 $AFTER 다시 진입 시"
 
 close_app
@@ -167,9 +169,10 @@ run_shortcut
 sleep 2
 color=$(background_color)
 live=$(live_color)
+running=진행
+is_idle && running=대기
 ok=0
-is_idle && ok=1
-running=$([ "$ok" = 0 ] && echo 진행 || echo 대기)
+[ "$running" = 진행 ] || ok=1
 [ "$color" = "$WINTER_CANVAS" ] || ok=1
 [ "$live" = "$WINTER_FOCUS" ] || ok=1
 report TC-SETTINGS-022 $ok "겨울 테마 앱 종료 상태에서 단축어 실행 후 타이머 $running, 타이머 화면 배경색 $color, 실시간 업데이트 알림 강조색 $live"
