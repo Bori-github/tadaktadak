@@ -1,12 +1,11 @@
 import { useState, type JSX } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
-import { DOT_SIZE } from '@/shared/constants';
-import { figmaDesign, usePalette } from '@/shared/lib';
+import { figmaDesign } from '@/shared/lib';
 
-import { ChevronIcon, LANGUAGE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';
+import { LANGUAGE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';
 import { DotToggle } from '@/shared/ui/dot-toggle';
 
 import { DotModalCheckRow } from './DotModalCheckRow';
@@ -19,25 +18,16 @@ const LANGUAGES = ['시스템 설정', '한국어', 'English'];
 const THEMES = ['모닥불', '겨울'];
 
 const ModalStackPreview = ({ dotSize }: { dotSize: number }): JSX.Element => {
-  const palette = usePalette();
   const [language, setLanguage] = useState(LANGUAGES[0]);
   const [theme, setTheme] = useState(THEMES[0]);
   const [isVibrationEnabled, setVibrationEnabled] = useState(true);
-  const scale = dotSize / DOT_SIZE;
-  const valueStyle = { color: palette.text.secondary, fontSize: 16 * scale, marginRight: 13 * scale };
 
   const screens: Record<ModalView, DotModalScreen<ModalView>> = {
     main: {
       render: ({ open }) => (
         <>
-          <DotModalRow dotSize={dotSize} icon={LANGUAGE_ICON} onPress={() => open('language')}>
-            <Text style={[styles.value, valueStyle]}>{language}</Text>
-            <ChevronIcon dotSize={dotSize} />
-          </DotModalRow>
-          <DotModalRow dotSize={dotSize} icon={THEME_ICON} onPress={() => open('theme')}>
-            <Text style={[styles.value, valueStyle]}>{theme}</Text>
-            <ChevronIcon dotSize={dotSize} />
-          </DotModalRow>
+          <DotModalRow dotSize={dotSize} icon={LANGUAGE_ICON} value={language} chevron onPress={() => open('language')} />
+          <DotModalRow dotSize={dotSize} icon={THEME_ICON} value={theme} chevron onPress={() => open('theme')} />
           <DotModalRow dotSize={dotSize} icon={VIBRATION_ICON}>
             <DotToggle dotSize={dotSize} value={isVibrationEnabled} style={styles.trailing} onValueChange={setVibrationEnabled} />
           </DotModalRow>
@@ -97,10 +87,6 @@ export const Interactive: StoryObj<typeof ModalStackPreview> = {
 const styles = StyleSheet.create({
   frame: {
     height: 600,
-  },
-  value: {
-    flex: 1,
-    textAlign: 'right',
   },
   trailing: {
     marginLeft: 'auto',
