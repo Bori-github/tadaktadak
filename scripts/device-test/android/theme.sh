@@ -2,7 +2,7 @@
 # Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-020, TC-SETTINGS-019, TC-SETTINGS-022, TC-LOCK-SCREEN-007
 # 소요 시간: 6분
 # 주의사항:
-# - 전제 조건에 자동 날짜와 시간 켜짐 추가. 기기 날짜를 변경하고 끝나거나 중단되면 자동 날짜와 시간을 다시 켬
+# - 기기 날짜를 변경하고 끝나거나 중단되면 Mac 시각과 원래 자동 날짜와 시간 설정으로 복원
 # - 앱 데이터를 삭제해 새로 설치한 상태로 초기화하고 끝나면 타이머 시간(분)을 1분으로 복원
 . "$(dirname "$0")/lib.sh"
 
