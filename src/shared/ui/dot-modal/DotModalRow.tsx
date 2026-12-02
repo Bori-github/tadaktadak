@@ -7,9 +7,6 @@ import { usePalette } from '@/shared/lib';
 
 import { ChevronIcon, RectIconShape, type RectIcon } from '@/shared/ui/dot-icon';
 
-/** 배율 1의 논리 픽셀. 피그마 `설정 화면 · 페이지` */
-const ROW_HEIGHT = 56;
-
 type DotModalRowProps = {
   dotSize: number;
   /** 행 왼쪽 끝 아이콘 */
@@ -28,7 +25,7 @@ type DotModalRowProps = {
 export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPress, testID, children }: DotModalRowProps): JSX.Element => {
   const palette = usePalette();
   const scale = dotSize / DOT_SIZE;
-  const rowStyle = { height: ROW_HEIGHT * scale, paddingHorizontal: 20 * scale };
+  const rowStyle = { height: 56 * scale, paddingHorizontal: 20 * scale };
   const fontSize = 16 * scale;
 
   const content = (
