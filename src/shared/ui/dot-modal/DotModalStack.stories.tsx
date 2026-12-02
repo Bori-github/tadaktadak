@@ -29,7 +29,7 @@ const ModalStackPreview = ({ dotSize }: { dotSize: number }): JSX.Element => {
           <DotModalRow dotSize={dotSize} icon={LANGUAGE_ICON} value={language} chevron onPress={() => open('language')} />
           <DotModalRow dotSize={dotSize} icon={THEME_ICON} value={theme} chevron onPress={() => open('theme')} />
           <DotModalRow dotSize={dotSize} icon={VIBRATION_ICON}>
-            <DotToggle dotSize={dotSize} value={isVibrationEnabled} style={styles.trailing} onValueChange={setVibrationEnabled} />
+            <DotToggle dotSize={dotSize} value={isVibrationEnabled} onValueChange={setVibrationEnabled} />
           </DotModalRow>
         </>
       ),
@@ -87,8 +87,5 @@ export const Interactive: StoryObj<typeof ModalStackPreview> = {
 const styles = StyleSheet.create({
   frame: {
     height: 600,
-  },
-  trailing: {
-    marginLeft: 'auto',
   },
 });

@@ -31,13 +31,13 @@ export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPr
   const content = (
     <>
       {icon === undefined ? null : (
-        <Canvas style={{ width: icon.boxSize * scale, height: icon.boxSize * scale }}>
+        <Canvas style={[styles.icon, { width: icon.boxSize * scale, height: icon.boxSize * scale }]}>
           <RectIconShape icon={icon} left={0} top={0} dotSize={dotSize} color={palette.icon.default} />
         </Canvas>
       )}
       {label === undefined ? null : <Text style={[styles.label, { color: palette.text.primary, fontSize }]}>{label}</Text>}
       {value === undefined ? null : <Text style={[styles.value, { color: palette.text.secondary, fontSize, marginRight: chevron ? 13 * scale : 0 }]}>{value}</Text>}
-      {chevron ? <ChevronIcon dotSize={dotSize} style={value === undefined ? styles.trailing : undefined} /> : null}
+      {chevron ? <ChevronIcon dotSize={dotSize} /> : null}
       {children}
     </>
   );
@@ -65,12 +65,11 @@ const styles = StyleSheet.create({
   label: {
     flex: 1,
   },
-  trailing: {
-    marginLeft: 'auto',
+  icon: {
+    marginRight: 'auto',
   },
   value: {
     flexShrink: 1,
-    marginLeft: 'auto',
     textAlign: 'right',
   },
 });

@@ -1,5 +1,5 @@
 import { type JSX } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -62,7 +62,6 @@ export const SettingsScreen = ({ navigation }: SettingsScreenProps): JSX.Element
                 testID="settings-vibration"
                 dotSize={dotSize}
                 value={isVibrationEnabled}
-                style={styles.trailing}
                 onPressIn={() => previewVibration(TOGGLE_PATTERN)}
                 onValueChange={setVibrationEnabled}
               />
@@ -95,9 +94,3 @@ export const SettingsScreen = ({ navigation }: SettingsScreenProps): JSX.Element
     />
   );
 };
-
-const styles = StyleSheet.create({
-  trailing: {
-    marginLeft: 'auto',
-  },
-});

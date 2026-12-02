@@ -35,7 +35,7 @@ export const IconToggle: RowStory = {
   args: { icon: VIBRATION_ICON, onPress: undefined },
   render: (args) => (
     <DotModalRow {...args}>
-      <DotToggle dotSize={args.dotSize} value onValueChange={() => {}} style={{ marginLeft: 'auto' }} />
+      <DotToggle dotSize={args.dotSize} value onValueChange={() => {}} />
     </DotModalRow>
   ),
   parameters: { design: [figmaDesign('모닥불', '855:101788'), figmaDesign('겨울', '855:101962')] },
