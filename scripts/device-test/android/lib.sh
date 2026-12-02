@@ -41,7 +41,8 @@ set_ringer() {
 # 덤프 실패 시 이전 화면 파일을 읽지 않도록 먼저 삭제
 dump_ui() {
   device shell rm -f /sdcard/device-test-ui.xml
-  device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null
+  # 테마 변경 직후 설정 창을 열면 덤프 파일을 저장하고도 종료 코드 137을 반환해 결과는 파일로 판정
+  device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null || true
   device shell cat /sdcard/device-test-ui.xml > "$OUT/ui.xml"
 }
 
