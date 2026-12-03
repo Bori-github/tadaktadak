@@ -127,11 +127,11 @@ close_tooltip() {
   sleep 1
 }
 
-# 기기 날짜를 $1(YYYY-MM-DD) 12시로 설정. 자동 날짜와 시간을 끄고 설정하며 `restore`가 Mac 시각과 원래 설정으로 되돌림
+# 기기 시각을 $1(YYYY-MM-DD) $2(HH:MM, 기본 12:00)로 설정. 자동 날짜와 시간을 끄고 설정하며 `restore`가 Mac 시각과 원래 설정으로 되돌림
 set_date() {
   changed_date=1
   device shell settings put global auto_time 0
-  device shell cmd alarm set-time "$(($(device shell date -d "'$1 12:00'" +%s | tr -d '\r') * 1000))"
+  device shell cmd alarm set-time "$(($(device shell date -d "'$1 ${2:-12:00}'" +%s | tr -d '\r') * 1000))"
   [ "$(device shell date +%F | tr -d '\r')" = "$1" ] || { echo "기기 날짜를 $1(으)로 설정하지 못함" >&2; exit 1; }
 }
 
