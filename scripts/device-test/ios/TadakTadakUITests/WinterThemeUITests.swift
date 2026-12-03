@@ -163,19 +163,20 @@ final class WinterThemeUITests: DeviceUITestCase {
         checkTheme("TC-SETTINGS-013", winter, "\(OUTSIDE.text) 겨울 선택 후 앱 종료, 다시 진입 시", seeded: seeded)
     }
 
-    /// 테마 기준 시각 23:59에 앱을 실행하고 자정이 지난 뒤 백그라운드에서 다시 전환. 자정 전 모닥불 표시도 함께 판정
+    /// 테마 기준 시각 23:58에 앱을 실행하고 자정이 지난 뒤 백그라운드에서 다시 전환. 자정 전 모닥불 표시도 함께 판정
     func test2MidnightCrossing() {
-        let seeded = reinstall(OUTSIDE, hour: 23, minute: 59)
+        // `seedAndWait` 대기가 최대 80초라 23:59로 두면 자정 전 배경색을 자정 이후에 읽을 수 있음
+        let seeded = reinstall(OUTSIDE, hour: 23, minute: 58)
         let seededAt = Date()
         let before = backgroundColor()
-        // 저장값은 `run.sh`가 앱 재실행 직전에 23:59로 계산해 넣어 60초 뒤 자정 경과. 재실행 시간 여유 10초
-        wait(until: 70, from: seededAt)
+        // 저장값은 `run.sh`가 앱 재실행 직전에 23:58로 계산해 넣어 120초 뒤 자정 경과. 재실행 시간 여유 10초
+        wait(until: 130, from: seededAt)
         XCUIDevice.shared.press(.home)
         sleep(1)
         app.activate()
         sleep(2)
         let state = themeState()
-        reportSeeded("TC-SETTINGS-017", seeded: seeded, before == campfireCanvas && state == campfire, "\(OUTSIDE.text) 23:59 실행 후 배경색 \(before), \(START.text) 이후 백그라운드에서 다시 전환 시 테마 \(state)")
+        reportSeeded("TC-SETTINGS-017", seeded: seeded, before == campfireCanvas && state == campfire, "\(OUTSIDE.text) 23:58 실행 후 배경색 \(before), \(START.text) 이후 백그라운드에서 다시 전환 시 테마 \(state)")
     }
 
     func test3SeasonStart() {
