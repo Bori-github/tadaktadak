@@ -98,21 +98,22 @@ final class WinterThemeUITests: DeviceUITestCase {
     /// 설정 테마 행 값, 테마 선택 화면에서 선택 상태인 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/` 뒤에 겨울 `canvas` 토큰 값
     private func themeState() -> String {
         let color = backgroundColor()
-        openSettings()
-        let row = element("settings-theme")
-        let value = row.label
-        row.tap()
-        _ = element("theme-winter").waitForExistence(timeout: 5)
+        let value = openThemeList()
         let checked = checkedTheme()
         element("modal-close").tap()
         sleep(1)
         return "\(value)/\(checked)/\(color)"
     }
 
-    private func openThemeList() {
+    /// - Returns: 테마 선택 화면을 열기 전 설정 테마 행 값
+    @discardableResult
+    private func openThemeList() -> String {
         openSettings()
-        element("settings-theme").tap()
+        let row = element("settings-theme")
+        let value = row.label
+        row.tap()
         _ = element("theme-winter").waitForExistence(timeout: 5)
+        return value
     }
 
     private func selectTheme(_ id: String) {
