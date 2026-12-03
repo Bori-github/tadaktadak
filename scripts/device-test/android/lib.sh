@@ -303,6 +303,14 @@ live_icon() {
     on && /icon=Icon\(/ { match($0, /id=0x[0-9a-f]+/); print substr($0, RSTART + 3, RLENGTH - 3); exit }'
 }
 
+# 실시간 업데이트 알림의 강조색(`setColor`). 「#」을 뺀 RGB. 잠금화면과 알림창이 같은 알림을 표시
+live_color() {
+  dump=$(notification_dump)
+  printf '%s\n' "$dump" 2> /dev/null | awk -v pkg="$PACKAGE" '
+    /NotificationRecord\(/ { on = index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") }
+    on && /color=0xff[0-9a-f]+/ { match($0, /color=0xff[0-9a-f]+/); print substr($0, RSTART + 10, RLENGTH - 10); exit }'
+}
+
 # `since` 이후 이 앱의 소리 재생 수. 앱 직접 재생은 오디오 로그의 앱 uid, 알림음은 `mSoundNotificationKey`로 확인
 sounds_since() {
   uid=$(device shell dumpsys package "$PACKAGE" | grep -m1 -o 'userId=[0-9]*' | sed 's/userId=//')

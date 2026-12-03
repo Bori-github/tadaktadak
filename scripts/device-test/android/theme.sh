@@ -56,30 +56,44 @@ label_of() {
   grep -o "resource-id=\"$1\"[^>]*content-desc=\"[^\"]*\"" "$OUT/ui.xml" | sed -E 's/.*content-desc="([^"]*)"$/\1/'
 }
 
-# 타이머 화면 빈 곳 4점의 색 중 가장 많은 값. 눈송이가 지나가는 점 1개를 제외하려고 다수결
-# 좌표는 Galaxy S20+(1080x2400) 기준. `screencap` 원본은 머리글 16바이트 뒤 화소마다 RGBA 4바이트
+# 타이머 화면 빈 곳 4점 중 3점 이상이 같은 색이면 그 색. 눈송이가 지나가는 점 1개를 제외하려고 다수결
+# 좌표는 Galaxy S20+(1080x2400) 기준. `screencap` 원본은 머리글 16바이트(너비, 높이 포함) 뒤 화소마다 RGBA 4바이트
+# 화면 원본(약 10MB)을 옮기지 않도록 기기에서 화소만 읽고, 3점 이상 일치하지 않으면 3회까지 다시 캡처
 background_color() {
-  sleep 1
-  device exec-out screencap > "$OUT/screen.raw"
-  width=$(od -An -tu4 -N4 "$OUT/screen.raw" | tr -d ' ')
-  height=$(od -An -tu4 -j4 -N4 "$OUT/screen.raw" | tr -d ' ')
-  [ "${width}x${height}" = 1080x2400 ] || { echo "화면 크기 ${width}x${height}. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
-  for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
+  offsets=$(for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
     # shellcheck disable=SC2086
     set -- $point
-    od -An -tx1 -j $((16 + ($2 * width + $1) * 4)) -N3 "$OUT/screen.raw" | tr -d ' \n'
-    echo
-  done | sort | uniq -c | sort -rn | awk 'NR == 1 { print $2 }'
+    echo $((16 + ($2 * 1080 + $1) * 4))
+  done | tr '\n' ' ')
+  for _ in 1 2 3; do
+    sleep 1
+    pixels=$(device shell "screencap /sdcard/device-test-screen.raw && od -An -tu4 -N8 /sdcard/device-test-screen.raw && for offset in $offsets; do od -An -tx1 -j \$offset -N3 /sdcard/device-test-screen.raw; done; rm -f /sdcard/device-test-screen.raw" | tr -d '\r')
+    size=$(printf '%s\n' "$pixels" | head -1 | awk '{ print $1 "x" $2 }')
+    [ "$size" = 1080x2400 ] || { echo "화면 크기 $size. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
+    # shellcheck disable=SC2046
+    set -- $(printf '%s\n' "$pixels" | tail -n +2 | tr -d ' ' | sort | uniq -c | sort -rn | head -1)
+    [ "${1:-0}" -ge 3 ] && { echo "$2"; return; }
+  done
+  echo 불명
 }
 
-# 실시간 업데이트 알림의 강조색(`setColor`). 잠금화면과 알림창이 같은 알림을 표시
-# 게시 중인 알림만 읽도록 `NotificationRecord` 줄에서 조회
-live_color() {
-  dump=$(notification_dump)
-  printf '%s\n' "$dump" 2> /dev/null | awk -v pkg="$PACKAGE" '
-    /NotificationRecord\(/ && index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") && match($0, /color=0xff[0-9a-f]+/) {
-      print substr($0, RSTART + 10, RLENGTH - 10); exit
-    }'
+# 타이머 시작 후 게시된 실시간 업데이트 알림의 강조색. 최대 10초 대기
+posted_live_color() {
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    live=$(live_color)
+    [ -n "$live" ] && { echo "$live"; return; }
+    sleep 1
+  done
+}
+
+# 정지 후 이전 타이머의 실시간 업데이트 알림이 남으면 다음 판정이 그 색을 읽어 사라질 때까지 대기
+wait_live_removed() {
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ "$(count_notifications live-activity)" = 0 ] && return
+    sleep 1
+  done
+  echo "실시간 업데이트 알림이 사라지지 않음" >&2
+  exit 1
 }
 
 # 설정 화면 테마 행 값, 테마 선택 화면의 체크된 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/` 뒤에 겨울 `canvas` 토큰 값
@@ -131,11 +145,19 @@ check_theme TC-SETTINGS-012 "$WINTER" "$OUTSIDE 겨울 선택 후"
 relaunch
 check_theme TC-SETTINGS-013 "$WINTER" "$OUTSIDE 겨울 선택 후 앱 종료, 다시 진입 시"
 
+# 자정 전에 앱 실행을 마치고 모닥불이 표시됐는지 사전조건도 함께 판정
 reinstall $OUTSIDE 23:59
+before=$(background_color)
+before_date=$(device shell date +%F | tr -d '\r')
 wait_until_epoch "$(device shell date -d "'$START 00:00'" +%s | tr -d '\r')"
 go_home
 launch
-check_theme TC-SETTINGS-017 "$CAMPFIRE" "$OUTSIDE 23:59 모닥불 표시 중 $START 이후 백그라운드에서 다시 전환 시"
+state=$(theme_state)
+ok=0
+[ "$before_date" = $OUTSIDE ] || ok=1
+[ "$before" = "$CAMPFIRE_CANVAS" ] || ok=1
+[ "$state" = "$CAMPFIRE" ] || ok=1
+report TC-SETTINGS-017 $ok "$OUTSIDE 23:59 실행 후 $before_date 배경색 $before, $START 이후 백그라운드에서 다시 전환 시 테마 $state"
 
 reinstall $OUTSIDE
 select_theme campfire
@@ -174,9 +196,8 @@ check_theme TC-SETTINGS-019 "$WINTER" "$LAST 자동 적용 중 겨울 선택 후
 
 close_app
 run_shortcut
-sleep 2
 color=$(background_color)
-live=$(live_color)
+live=$(posted_live_color)
 running=진행
 is_idle && running=대기
 ok=0
@@ -185,10 +206,10 @@ ok=0
 [ "$live" = "$WINTER_FOCUS" ] || ok=1
 report TC-SETTINGS-022 $ok "겨울 테마 앱 종료 상태에서 단축어 실행 후 타이머 $running, 타이머 화면 배경색 $color, 실시간 업데이트 알림 강조색 $live"
 tap controls-stop
+wait_live_removed
 
 tap controls-play
-sleep 2
-live=$(live_color)
+live=$(posted_live_color)
 ok=0
 [ "$live" = "$WINTER_FOCUS" ] || ok=1
 report TC-LOCK-SCREEN-007 $ok "겨울 테마 집중 타이머 시작 후 실시간 업데이트 알림 강조색 $live"
