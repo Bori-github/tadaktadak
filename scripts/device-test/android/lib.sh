@@ -40,14 +40,13 @@ set_ringer() {
 
 # 덤프 실패 시 이전 화면 파일을 읽지 않도록 먼저 삭제
 # 덤프 파일을 저장하고도 종료 코드 137을 반환하는 경우가 있어 종료 코드 대신 파일 끝 `</hierarchy>`로 판정
+# 빈 화면 파일을 요소 없음으로 판정하지 않도록 3회 실패하면 중단. 토스트 표시 3.5초 안에 끝나도록 대기 없이 다시 시도
 dump_ui() {
-  # `wait_for`도 다시 시도하므로 여기서는 3회
   for _ in 1 2 3; do
     device shell 'rm -f /sdcard/device-test-ui.xml; uiautomator dump /sdcard/device-test-ui.xml > /dev/null 2>&1; cat /sdcard/device-test-ui.xml' > "$OUT/ui.xml" 2> /dev/null || true
     grep -q '</hierarchy>' "$OUT/ui.xml" && return
-    sleep 1
   done
-  echo "화면 덤프 실패" >&2
+  echo "화면 덤프 3회 실패" >&2
   exit 1
 }
 
@@ -67,8 +66,9 @@ visible() {
 }
 
 # 정지 버튼 비활성이면 대기 상태. Android 접근성 트리에는 `remaining-seconds`가 없음
+# 덤프 실패를 진행 상태로 판정하지 않도록 정지 버튼이 있는 덤프에서 판정
 is_idle() {
-  dump_ui
+  wait_for controls-stop
   grep -q 'resource-id="controls-stop"[^>]*enabled="false"' "$OUT/ui.xml"
 }
 
