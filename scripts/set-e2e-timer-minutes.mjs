@@ -15,7 +15,7 @@ const E2E_DISMISSED_NOTICES = { ambientSoundTooltipDismissed: 'true' };
 const TEST_DATE_OFFSET_KEY = 'test.dateOffset';
 
 /**
- * 기기 시계를 바꾸지 않고 앱이 `date`를 테마 기준 날짜로 쓰도록 「`date` − 현재 시각」 저장. 앱은 개발 빌드에서만 적용
+ * 기기 시계를 바꾸지 않고 앱이 `date`를 테마 기준 날짜로 사용하도록 「`date` − 현재 시각」 저장. 앱은 개발 빌드에서만 적용
  *
  * @param {string} date - Mac 로컬 시각. 예: `2026-11-30T23:59`. Mac과 기기의 시간대가 같다는 전제
  * @returns {Record<string, string>} 보정값 저장값
