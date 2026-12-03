@@ -39,10 +39,15 @@ set_ringer() {
 }
 
 # 덤프 실패 시 이전 화면 파일을 읽지 않도록 먼저 삭제
+# 덤프 파일을 저장하고도 종료 코드 137을 반환하는 경우가 있어 종료 코드 대신 파일 끝 `</hierarchy>`로 판정
+# 빈 화면 파일을 요소 없음으로 판정하지 않도록 3회 실패하면 중단. 토스트 표시 3.5초 안에 끝나도록 대기 없이 다시 시도
 dump_ui() {
-  device shell rm -f /sdcard/device-test-ui.xml
-  device shell uiautomator dump /sdcard/device-test-ui.xml > /dev/null
-  device shell cat /sdcard/device-test-ui.xml > "$OUT/ui.xml"
+  for _ in 1 2 3; do
+    device shell 'rm -f /sdcard/device-test-ui.xml; uiautomator dump /sdcard/device-test-ui.xml > /dev/null 2>&1; cat /sdcard/device-test-ui.xml' > "$OUT/ui.xml" 2> /dev/null || true
+    grep -q '</hierarchy>' "$OUT/ui.xml" && return
+  done
+  echo "화면 덤프 3회 실패" >&2
+  exit 1
 }
 
 # 화면 덤프에서 $1 속성을 가진 첫 요소의 bounds 중심점
@@ -61,8 +66,9 @@ visible() {
 }
 
 # 정지 버튼 비활성이면 대기 상태. Android 접근성 트리에는 `remaining-seconds`가 없음
+# 덤프 실패를 진행 상태로 판정하지 않도록 정지 버튼이 있는 덤프에서 판정
 is_idle() {
-  dump_ui
+  wait_for controls-stop
   grep -q 'resource-id="controls-stop"[^>]*enabled="false"' "$OUT/ui.xml"
 }
 
@@ -121,6 +127,15 @@ close_tooltip() {
   sleep 1
 }
 
+# 기기 시각을 $1(YYYY-MM-DD) $2(HH:MM, 기본 12:00)로 설정. 자동 날짜와 시간을 끄고 설정하며 `restore`가 Mac 시각과 원래 설정으로 되돌림
+set_date() {
+  changed_date=1
+  device shell "[ -f $AUTO_TIME_FILE ] || echo $original_auto_time > $AUTO_TIME_FILE"
+  device shell settings put global auto_time 0
+  device shell cmd alarm set-time "$(($(device shell date -d "'$1 ${2:-12:00}'" +%s | tr -d '\r') * 1000))"
+  [ "$(device shell date +%F | tr -d '\r')" = "$1" ] || { echo "기기 날짜를 $1(으)로 설정하지 못함" >&2; exit 1; }
+}
+
 # 1 켜짐, 0 꺼짐
 set_airplane() {
   device shell cmd connectivity airplane-mode "$([ "$1" = 1 ] && echo enable || echo disable)"
@@ -162,6 +177,11 @@ swipe_card() {
     echo "최근 앱 목록에 앱이 남아 있음" >&2
     exit 1
   fi
+}
+
+relaunch() {
+  close_app
+  launch
 }
 
 # 손잡이를 $1분 위치에서 $2분 위치로 드래그. 시계판 중심은 `readout-focus` 터치 영역의 중심과 같음
@@ -281,6 +301,14 @@ live_icon() {
   printf '%s\n' "$dump" 2> /dev/null | awk -v pkg="$PACKAGE" '
     /NotificationRecord\(/ { on = index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") }
     on && /icon=Icon\(/ { match($0, /id=0x[0-9a-f]+/); print substr($0, RSTART + 3, RLENGTH - 3); exit }'
+}
+
+# 실시간 업데이트 알림의 강조색(`setColor`). 「#」을 뺀 RGB. 잠금화면과 알림창이 같은 알림을 표시
+live_color() {
+  dump=$(notification_dump)
+  printf '%s\n' "$dump" 2> /dev/null | awk -v pkg="$PACKAGE" '
+    /NotificationRecord\(/ { on = index($0, "pkg=" pkg " ") && index($0, "channel=live-activity ") }
+    on && /color=0xff[0-9a-f]+/ { match($0, /color=0xff[0-9a-f]+/); print substr($0, RSTART + 10, RLENGTH - 10); exit }'
 }
 
 # `since` 이후 이 앱의 소리 재생 수. 앱 직접 재생은 오디오 로그의 앱 uid, 알림음은 `mSoundNotificationKey`로 확인
@@ -512,10 +540,14 @@ restore_rest() {
 original_ringer=$(ringer)
 original_stay_on=$(device shell settings get global stay_on_while_plugged_in | tr -d '\r')
 original_airplane=$(device shell settings get global airplane_mode_on | tr -d '\r')
+# `set_date`가 기록한 원래 자동 날짜와 시간 설정. 앞선 실행이 복원 전에 끊겨 파일이 남았으면 그 값 사용
+AUTO_TIME_FILE=/sdcard/device-test-auto-time
+original_auto_time=$(device shell "cat $AUTO_TIME_FILE 2> /dev/null || settings get global auto_time" | tr -d '\r')
 # 스크립트가 바꾼 설정을 전제 조건(타이머 1분, 진동 토글 켜짐, 시스템 언어, 배경음 꺼짐)으로 되돌림
 # 단계마다 서브셸에서 실행해 앞 단계가 실패해도(`exit`) 다음 단계를 계속 진행
 restore() {
   set +e
+  [ -z "${changed_date:-}" ] || { device shell cmd alarm set-time "$(($(date +%s) * 1000))"; device shell settings put global auto_time "$original_auto_time" && device shell rm -f "$AUTO_TIME_FILE"; }
   [ -z "${changed_airplane:-}" ] || set_airplane "$original_airplane"
   # 앱 데이터 삭제로 타이머 시간(분)이 기본값 집중 25분/휴식 5분이 되어 여기서 1분으로 되돌림
   [ -z "${cleared_app:-}" ] || (start_idle && close_tooltip && drag_minutes 25 1 && tap readout-rest && drag_minutes 5 1 && tap readout-focus)

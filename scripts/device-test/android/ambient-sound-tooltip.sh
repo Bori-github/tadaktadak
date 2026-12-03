@@ -23,8 +23,7 @@ later=$(shown)
 { [ "$first" = 표시 ] && [ "$text" = 일치 ] && [ "$later" = 표시 ]; } || ok=1
 report TC-AMBIENT-SOUND-012 $ok "앱 데이터 삭제 후 실행 시 툴팁 $first, 문구 $text, 10초 뒤 툴팁 $later"
 
-close_app
-launch
+relaunch
 ok=0
 reopened=$(shown)
 [ "$reopened" = 표시 ] || ok=1
@@ -38,8 +37,7 @@ playing=$(wait_ambient 1 && echo 재생 || echo 정지)
 { [ "$closed" = 없음 ] && [ "$playing" = 정지 ]; } || ok=1
 report TC-AMBIENT-SOUND-014 $ok "배경음 버튼 터치 후 툴팁 $closed, 10초 동안 배경음 $playing"
 
-close_app
-launch
+relaunch
 ok=0
 reopened=$(shown)
 [ "$reopened" = 없음 ] || ok=1

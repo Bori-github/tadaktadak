@@ -11,8 +11,7 @@ sleep 3
 icon_before=$(live_icon)
 tap controls-play
 sleep 1
-close_app
-launch
+relaunch
 ok=0
 is_idle && ok=1
 [ "$(count_notifications live-activity)" = 0 ] || ok=1
@@ -84,8 +83,7 @@ is_idle && ok=1
 report TC-TIMER-014 $ok "완료 ${closed}초 뒤 앱 종료 후 다시 진입, 5초 뒤 실시간 업데이트 알림 $(count_notifications live-activity), 정지 버튼 $(is_idle && echo 비활성 || echo 활성)"
 tap controls-stop
 
-close_app
-launch
+relaunch
 ok=0
 is_idle || ok=1
 evidence="대기 상태에서 앱 종료 후 다시 진입 시 정지 버튼 $(is_idle && echo 비활성 || echo 활성)"

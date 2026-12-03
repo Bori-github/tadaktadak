@@ -97,7 +97,8 @@ tap controls-play
 start=$(now_epoch)
 go_home
 # 완료 연출 3.5초 안에 실행하도록 앱 아이콘 메뉴를 미리 표시
-wait_until_epoch $((start + 55))
+# `open_shortcut_menu` 소요 11~12초(Galaxy S20+)라 완료 12초 전 호출
+wait_until_epoch $((start + 48))
 open_shortcut_menu 타닥타닥
 wait_until_epoch $((start + 61))
 tapped=$(($(now_epoch) - start - 60))
