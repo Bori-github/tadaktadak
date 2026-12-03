@@ -31,11 +31,6 @@ reinstall() {
   close_tooltip
 }
 
-relaunch() {
-  close_app
-  launch
-}
-
 # 기기 날짜를 $1로 설정하고 앱 종료 후 다시 진입. 테마는 앱 시작 시 기기 날짜로 결정
 relaunch_on() {
   set_date "$1"

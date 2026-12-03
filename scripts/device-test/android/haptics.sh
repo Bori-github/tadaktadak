@@ -40,8 +40,7 @@ button_tap TC-SETTINGS-004 1
 drag TC-SETTINGS-003 1
 
 set_vibration 0
-close_app
-launch
+relaunch
 ok=0
 stored=$(vibration_enabled && echo 켜짐 || echo 꺼짐)
 [ "$stored" = 꺼짐 ] || ok=1

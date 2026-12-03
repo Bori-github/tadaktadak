@@ -8,8 +8,7 @@
 set_ringer 2
 start_idle
 select_language en-US
-close_app
-launch
+relaunch
 # 번역 문구 중 화면에 나오는 것은 설정 화면의 `Text`라 화면 덤프로 확인
 screen_texts=0
 tap settings
@@ -50,8 +49,7 @@ tap controls-stop
 select_language system
 
 drag_minutes 1 5
-close_app
-launch
+relaunch
 minutes=$(focus_minutes)
 ok=0
 [ "$minutes" = 5 ] || ok=1

@@ -179,6 +179,11 @@ swipe_card() {
   fi
 }
 
+relaunch() {
+  close_app
+  launch
+}
+
 # 손잡이를 $1분 위치에서 $2분 위치로 드래그. 시계판 중심은 `readout-focus` 터치 영역의 중심과 같음
 drag_minutes() {
   wait_for readout-focus
