@@ -1,6 +1,6 @@
 #!/bin/sh
-# Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-020, TC-SETTINGS-019, TC-SETTINGS-022, TC-LOCK-SCREEN-007
-# 소요 시간: 6분
+# Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-017, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-018, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-016, TC-SETTINGS-020, TC-SETTINGS-019, TC-SETTINGS-022, TC-LOCK-SCREEN-007
+# 소요 시간: 10분
 # 주의사항:
 # - 기기 날짜를 변경하고 끝나거나 중단되면 Mac 시각과 원래 자동 날짜와 시간 설정으로 복원
 # - 앱 데이터를 삭제해 새로 설치한 상태로 초기화하고 끝나면 타이머 시간(분)을 1분으로 복원
@@ -23,9 +23,10 @@ WINTER_FOCUS=$3
 CAMPFIRE="모닥불(기본)/campfire/$CAMPFIRE_CANVAS"
 WINTER="겨울/winter/$WINTER_CANVAS"
 
+# $1 날짜, [$2] 시각
 reinstall() {
   clear_app
-  set_date "$1"
+  set_date "$1" "${2:-}"
   launch
   close_tooltip
 }
@@ -135,6 +136,12 @@ check_theme TC-SETTINGS-012 "$WINTER" "$OUTSIDE 겨울 선택 후"
 relaunch
 check_theme TC-SETTINGS-013 "$WINTER" "$OUTSIDE 겨울 선택 후 앱 종료, 다시 진입 시"
 
+reinstall $OUTSIDE 23:59
+wait_until_epoch "$(device shell date -d "'$START 00:00'" +%s | tr -d '\r')"
+go_home
+launch
+check_theme TC-SETTINGS-017 "$CAMPFIRE" "$OUTSIDE 23:59 모닥불 표시 중 $START 이후 백그라운드에서 다시 전환 시"
+
 reinstall $OUTSIDE
 select_theme campfire
 relaunch_on $START
@@ -144,6 +151,9 @@ reinstall $START
 check_theme TC-SETTINGS-014 "$WINTER" "$START 새로 설치 후 진입 시"
 
 select_theme campfire
+relaunch
+check_theme TC-SETTINGS-018 "$CAMPFIRE" "$START 자동 적용 중 모닥불 선택 후 앱 종료, 다시 진입 시"
+
 relaunch_on $NEXT_START
 check_theme TC-SETTINGS-021 "$CAMPFIRE" "$START 자동 적용 중 모닥불 선택 후 $NEXT_START 다시 진입 시"
 
@@ -152,6 +162,9 @@ check_theme TC-SETTINGS-015 "$WINTER" "$LAST 새로 설치 후 진입 시"
 
 relaunch_on $AFTER
 after=$(theme_state)
+ok=0
+[ "$after" = "$CAMPFIRE" ] || ok=1
+report TC-SETTINGS-016 $ok "$LAST 자동 적용 후 $AFTER 다시 진입 시 테마 $after"
 relaunch_on $NEXT_START
 state=$(theme_state)
 ok=0
