@@ -54,7 +54,7 @@ adb connect <IP:포트>
 | 알림 권한 끄기      | `adb shell pm revoke com.boriguri.tadaktadak android.permission.POST_NOTIFICATIONS`                |
 | 알림 권한 켜기      | `adb shell pm grant com.boriguri.tadaktadak android.permission.POST_NOTIFICATIONS`                 |
 | 날짜 변경           | `adb shell settings put global auto_time 0` 후 `adb shell cmd alarm set-time <밀리초>`             |
-| 날짜 복원           | `adb shell settings put global auto_time 1`. 네트워크 시각으로 복원                                |
+| 날짜 복원           | `adb shell cmd alarm set-time <Mac 시각 밀리초>` 후 `auto_time`을 날짜 변경 전 값으로 설정         |
 
 `uiautomator dump`의 `resource-id`는 `testID` 값과 같다(`controls-play`, `controls-stop`, `settings`).
 
