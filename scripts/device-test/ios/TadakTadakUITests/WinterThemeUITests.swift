@@ -216,7 +216,8 @@ final class WinterThemeUITests: DeviceUITestCase {
 
     /// Live Activity 정지 버튼 라벨의 이미지 이름에 테마 포함. 예: `button-round-enabled-winter, icon-stop`
     func test5LiveActivity() {
-        let seeded = reinstall(START)
+        // 앱 종료 상태에서 시작하므로 `reinstall`의 타이머 화면 대기 없이 저장값만 변경
+        let seeded = requestSeed("no-theme:\(START.text)T12:00")
         app.terminate()
         runShortcut()
         let running = isStopEnabled(timeout: 30)
