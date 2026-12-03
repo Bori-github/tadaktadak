@@ -28,7 +28,7 @@ export const DotModalCheckRow = ({ dotSize, name, description, checked, onPress,
   const checkToName = 12 * scale;
 
   return (
-    <DotModalRow dotSize={dotSize} testID={testID} onPress={onPress}>
+    <DotModalRow dotSize={dotSize} selected={checked} testID={testID} onPress={onPress}>
       <View style={styles.column}>
         <View style={styles.line}>
           <View style={{ width: checkWidth, height: checkHeight, marginRight: checkToName }}>

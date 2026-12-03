@@ -17,12 +17,14 @@ type DotModalRowProps = {
   value?: string;
   /** 행 오른쪽 끝 꺾쇠 아이콘 렌더링 여부 */
   chevron?: boolean;
+  /** 접근성 선택 상태. 화면 표시 변화 없음 */
+  selected?: boolean;
   onPress?: () => void;
   testID?: string;
   children?: ReactNode;
 };
 
-export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPress, testID, children }: DotModalRowProps): JSX.Element => {
+export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, selected, onPress, testID, children }: DotModalRowProps): JSX.Element => {
   const palette = usePalette();
   const scale = dotSize / DOT_SIZE;
   const rowStyle = { height: 56 * scale, paddingHorizontal: 20 * scale };
@@ -51,7 +53,7 @@ export const DotModalRow = ({ dotSize, icon, label, value, chevron = false, onPr
   }
 
   return (
-    <Pressable testID={testID} accessibilityRole="button" style={[styles.row, rowStyle]} onPress={onPress}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected }} style={[styles.row, rowStyle]} onPress={onPress}>
       {content}
     </Pressable>
   );
