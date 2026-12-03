@@ -213,7 +213,7 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 - 테마 기준 날짜 지정: 테스트가 `SEED`로 `no-theme:<날짜>T<시각>`(새로 설치) 또는 `date:<날짜>T<시각>`(테마 선택 이력 유지)을 요청하면 `set-e2e-timer-minutes.mjs`가 「지정 시각 − 현재 시각」을 `test.dateOffset`에 저장하고, 앱은 개발 빌드에서만 이 값을 테마 기준 시각에 더함
 - 표시 중인 테마: 설정 화면 `settings-theme` 라벨
 - 테마 선택 표시: 테마 행의 `isSelected`. 앱이 체크 상태를 `accessibilityState.selected`로 노출
-- 타이머 화면 배경색: `XCUIScreen.main.screenshot()`의 빈 곳 4점 픽셀과 `canvas` 토큰 비교. 토큰 값은 `run.sh`가 `TEST_RUNNER_` 환경 변수로 전달
+- 타이머 화면 배경색: `XCUIScreen.main.screenshot()`의 빈 곳 4점 픽셀과 `canvas` 토큰 비교. 좌표는 iPhone 12 mini(375x812포인트) 기준. 토큰 값은 `run.sh`가 `TEST_RUNNER_` 환경 변수로 전달
 - Live Activity 테마: 알림 센터 정지 버튼 라벨의 이미지 이름. 예: `button-round-enabled-winter, icon-stop`
 
 ### 기기 날짜를 변경하지 않는 이유
