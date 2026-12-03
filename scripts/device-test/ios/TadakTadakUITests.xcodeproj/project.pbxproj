@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* ShortcutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* ShortcutUITests.swift */; };
 		A10000000000000000000011 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* UITestSupport.swift */; };
+		A10000000000000000000013 /* WinterThemeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000014 /* WinterThemeUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000002 /* ShortcutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutUITests.swift; sourceTree = "<group>"; };
 		A10000000000000000000012 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
+		A10000000000000000000014 /* WinterThemeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterThemeUITests.swift; sourceTree = "<group>"; };
 		A10000000000000000000003 /* TadakTadakUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TadakTadakUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -41,6 +43,7 @@
 			children = (
 				A10000000000000000000002 /* ShortcutUITests.swift */,
 				A10000000000000000000012 /* UITestSupport.swift */,
+				A10000000000000000000014 /* WinterThemeUITests.swift */,
 			);
 			path = TadakTadakUITests;
 			sourceTree = "<group>";
@@ -102,6 +105,7 @@
 			files = (
 				A10000000000000000000001 /* ShortcutUITests.swift in Sources */,
 				A10000000000000000000011 /* UITestSupport.swift in Sources */,
+				A10000000000000000000013 /* WinterThemeUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
