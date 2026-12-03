@@ -131,13 +131,17 @@ final class WinterThemeUITests: DeviceUITestCase {
         sleep(1)
     }
 
-    private func checkTheme(_ id: String, _ expected: String, _ evidence: String, seeded: Bool) {
+    private func reportSeeded(_ id: String, seeded: Bool, _ ok: Bool, _ evidence: String) {
         guard seeded else {
             report(id, result: UNMET, "\(evidence) 저장값 변경 실패")
             return
         }
+        report(id, ok, evidence)
+    }
+
+    private func checkTheme(_ id: String, _ expected: String, _ evidence: String, seeded: Bool) {
         let state = themeState()
-        report(id, state == expected, "\(evidence) 테마 \(state)")
+        reportSeeded(id, seeded: seeded, state == expected, "\(evidence) 테마 \(state)")
     }
 
     func test1Outside() {
@@ -150,7 +154,7 @@ final class WinterThemeUITests: DeviceUITestCase {
         let en = "\(element("theme-campfire").label)/\(element("theme-winter").label)"
         element("modal-close").tap()
         selectLanguage("system")
-        report("TC-SETTINGS-011", seeded && ko == "모닥불(기본)/겨울/campfire" && en == "Campfire (default)/Winter", "\(OUTSIDE.text) 새로 설치, 테마 선택 화면 \(ko), 영어 \(en)")
+        reportSeeded("TC-SETTINGS-011", seeded: seeded, ko == "모닥불(기본)/겨울/campfire" && en == "Campfire (default)/Winter", "\(OUTSIDE.text) 새로 설치, 테마 선택 화면 \(ko), 영어 \(en)")
 
         selectTheme("winter")
         checkTheme("TC-SETTINGS-012", winter, "\(OUTSIDE.text) 겨울 선택 후", seeded: seeded)
@@ -171,7 +175,7 @@ final class WinterThemeUITests: DeviceUITestCase {
         app.activate()
         sleep(2)
         let state = themeState()
-        report("TC-SETTINGS-017", seeded && before == campfireCanvas && state == campfire, "\(OUTSIDE.text) 23:59 실행 후 배경색 \(before), \(START.text) 이후 백그라운드에서 다시 전환 시 테마 \(state)")
+        reportSeeded("TC-SETTINGS-017", seeded: seeded, before == campfireCanvas && state == campfire, "\(OUTSIDE.text) 23:59 실행 후 배경색 \(before), \(START.text) 이후 백그라운드에서 다시 전환 시 테마 \(state)")
     }
 
     func test3SeasonStart() {
@@ -197,10 +201,10 @@ final class WinterThemeUITests: DeviceUITestCase {
 
         seeded = relaunch(on: AFTER) && seeded
         let after = themeState()
-        report("TC-SETTINGS-016", seeded && after == campfire, "\(LAST.text) 자동 적용 후 \(AFTER.text) 다시 진입 시 테마 \(after)")
+        reportSeeded("TC-SETTINGS-016", seeded: seeded, after == campfire, "\(LAST.text) 자동 적용 후 \(AFTER.text) 다시 진입 시 테마 \(after)")
         seeded = relaunch(on: NEXT_START) && seeded
         let next = themeState()
-        report("TC-SETTINGS-020", seeded && after == campfire && next == winter, "\(LAST.text) 자동 적용 후 \(AFTER.text) 테마 \(after), \(NEXT_START.text) 다시 진입 시 테마 \(next)")
+        reportSeeded("TC-SETTINGS-020", seeded: seeded, after == campfire && next == winter, "\(LAST.text) 자동 적용 후 \(AFTER.text) 테마 \(after), \(NEXT_START.text) 다시 진입 시 테마 \(next)")
 
         seeded = reinstall(LAST)
         selectTheme("winter")
@@ -218,7 +222,7 @@ final class WinterThemeUITests: DeviceUITestCase {
         _ = element("splash").waitForNonExistence(timeout: 20)
         let color = backgroundColor()
         let liveLabel = notificationCenterLabel(liveActivityStop) ?? "없음"
-        report("TC-SETTINGS-022", seeded && running && color == winterCanvas && liveLabel.contains("-winter"), "\(START.text) 겨울 테마 앱 종료 상태에서 단축어 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 타이머 화면 배경색 \(color), Live Activity \(liveLabel)")
+        reportSeeded("TC-SETTINGS-022", seeded: seeded, running && color == winterCanvas && liveLabel.contains("-winter"), "\(START.text) 겨울 테마 앱 종료 상태에서 단축어 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 타이머 화면 배경색 \(color), Live Activity \(liveLabel)")
         app.activate()
         element("controls-stop").tap()
         sleep(2)
@@ -226,7 +230,7 @@ final class WinterThemeUITests: DeviceUITestCase {
         element("controls-play").tap()
         sleep(2)
         let lockLabel = notificationCenterLabel(liveActivityStop) ?? "없음"
-        report("TC-LOCK-SCREEN-007", seeded && lockLabel.contains("-winter"), "\(START.text) 겨울 테마 집중 타이머 시작 후 Live Activity \(lockLabel)")
+        reportSeeded("TC-LOCK-SCREEN-007", seeded: seeded, lockLabel.contains("-winter"), "\(START.text) 겨울 테마 집중 타이머 시작 후 Live Activity \(lockLabel)")
         app.activate()
         element("controls-stop").tap()
     }
