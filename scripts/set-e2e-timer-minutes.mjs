@@ -44,10 +44,10 @@ const SCENARIOS = {
   'rest-zero': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, 'timer.minutes.rest': '0' }, removedKeys: [] }),
   // TC-TIMER-024 타이머 시간 설정 이력 없음
   'no-minutes': () => ({ values: E2E_DISMISSED_NOTICES, removedKeys: [...Object.keys(E2E_MINUTES), 'timer.session'] }),
-  // 겨울 테마 테스트의 새로 설치 상태. 테마 선택 이력 없음. 날짜를 주지 않으면 테마 기준 시각 보정값도 삭제
+  // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음. 날짜를 주지 않으면 테마 기준 시각 보정값도 삭제
   'no-theme': (date) => ({
     values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...(date === undefined ? {} : dateOffset(date)) },
-    removedKeys: ['theme', 'timer.session', ...(date === undefined ? [TEST_DATE_OFFSET_KEY] : [])],
+    removedKeys: ['theme', 'language', 'timer.session', ...(date === undefined ? [TEST_DATE_OFFSET_KEY] : [])],
   }),
   // 겨울 테마 테스트의 날짜 변경. 테마 선택 이력 유지
   date: (date) => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...dateOffset(date) }, removedKeys: [] }),
@@ -238,7 +238,8 @@ const seedAndroid = (values, removedKeys) => {
 const main = () => {
   const selected = scenarioArg();
   const scenario = selected?.scenario;
-  const { values, removedKeys } = selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[selected.name](selected.value);
+  const { values, removedKeys } =
+    selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [TEST_DATE_OFFSET_KEY] } : SCENARIOS[selected.name](selected.value);
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 
