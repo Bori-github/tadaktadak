@@ -44,6 +44,10 @@ export const IconChevron: RowStory = {
   args: { icon: MORE_ICON, chevron: true },
   parameters: { design: [figmaDesign('모닥불', '855:101792'), figmaDesign('겨울', '855:101966')] },
 };
+export const IconChevronSelected: RowStory = {
+  args: { icon: MORE_ICON, chevron: true, selected: true },
+  parameters: { design: [figmaDesign('모닥불', '855:101792'), figmaDesign('겨울', '855:101966')] },
+};
 export const LabelValue: RowStory = {
   args: { label: '버전', value: '1.0.0', onPress: undefined },
   parameters: { design: [figmaDesign('모닥불', '855:101879'), figmaDesign('겨울', '855:102061')] },

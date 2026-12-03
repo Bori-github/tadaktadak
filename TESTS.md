@@ -207,6 +207,21 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 | 배경음 재생               | 테스트 러너의 `AVAudioSession.sharedInstance().isOtherAudioPlaying`. 배경음 재생 중 `true`, 정지 시 `false`                                                                  |
 | 진동 요청                 | 별도 터미널에서 `sudo log collect --device-udid <UDID> --last 5m --output <파일>.logarchive` 후 앱 프로세스의 `AVHapticPlayerChannel sendEvents` 기록 검색. 관리자 암호 필요 |
 
+### 겨울 테마 테스트
+
+- 실행: `TESTS="WinterThemeUITests" sh scripts/device-test/ios/run.sh`. 메서드 하나는 `TESTS="WinterThemeUITests/test2MidnightCrossing"`처럼 지정하며, 여러 개는 공백으로 구분
+- 테마 기준 날짜 지정: 테스트가 `SEED`로 `no-theme:<날짜>T<시각>`(새로 설치) 또는 `date:<날짜>T<시각>`(테마 선택 이력 유지)을 요청하면 `set-e2e-timer-minutes.mjs`가 「지정 시각 − 현재 시각」을 `test.dateOffset`에 저장하고, 앱은 개발 빌드에서만 이 값을 테마 기준 시각에 더함
+- 표시 중인 테마: 설정 화면 `settings-theme` 라벨
+- 테마 선택 표시: 테마 행의 `isSelected`. 앱이 체크 상태를 `accessibilityState.selected`로 노출
+- 타이머 화면 배경색: `XCUIScreen.main.screenshot()`의 빈 곳 4점 픽셀과 `canvas` 토큰 비교. 좌표는 iPhone 12 mini(375x812포인트) 기준. 토큰 값은 `run.sh`가 `TEST_RUNNER_` 환경 변수로 전달
+- Live Activity 테마: 알림 센터 정지 버튼 라벨의 이미지 이름. 예: `button-round-enabled-winter, icon-stop`
+
+### 기기 날짜를 변경하지 않는 이유
+
+- 기기 시계를 미래로 옮기면 다른 앱의 서버 인증서 확인이 실패해 「서버 신원을 확인할 수 없음」 알림이 반복 표시됨
+- 개발 빌드와 테스트 실행기의 프로비저닝 프로필 유효 기간(발급일부터 1년) 밖의 날짜에서는 앱과 테스트 실행기 실행이 거부됨
+- 테스트가 중간에 실패하면 날짜 복원 단계가 실행되지 않을 수 있으며, 그 상태에서는 테스트 실행기도 실행되지 않아 기기에서 직접 복원해야 함
+
 ### XCUITest로 확인 불가
 
 - 무음 스위치: 물리 스위치이므로 XCUITest로 조작 불가
