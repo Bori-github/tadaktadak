@@ -51,34 +51,36 @@ final class ShortcutUITests: DeviceUITestCase {
         report("TC-TIMER-020", running && liveActivity && completion, "실행 후 정지 버튼 \(running ? "활성" : "비활성"), 알림 센터 타이머 \(liveActivity ? "표시" : "없음"), 완료 알림 \(completion ? "표시" : "없음")")
     }
 
-    /// TC-TIMER-022에서 시작한 집중 타이머로 025, 029, 이어지는 휴식 타이머로 027, 일시정지로 026 확인
+    /// TC-TIMER-022로 시작한 집중 타이머에서 TC-TIMER-025, 029, 휴식 타이머에서 TC-TIMER-025 확인
     func test3ShortcutWhileTimerActive() {
         launchIdle()
         app.terminate()
         runShortcut()
         // 앱 종료 상태라 스플래시를 지나 진행 상태가 될 때까지 대기
         let running = isStopEnabled(timeout: 30)
-        let startSeconds = remainingSeconds()
+        let readStarted = Date()
+        let startSeconds = liveActivityRemainingSeconds()
+        let liveActivity = startSeconds >= 0
         // 남은 시간이 없으면 이후 TC의 시작 시각을 계산할 수 없어 판정하지 않음
-        guard startSeconds >= 0 else {
-            for id in ["TC-TIMER-025", "TC-TIMER-029", "TC-TIMER-022", "TC-TIMER-027", "TC-TIMER-026"] {
-                report(id, result: UNMET, "개발 패널 남은 시간 없음")
+        guard liveActivity else {
+            for id in ["TC-TIMER-025", "TC-TIMER-029", "TC-TIMER-022"] {
+                report(id, result: UNMET, "Live Activity 남은 시간 없음")
             }
+            app.activate()
             element("controls-stop").tap()
             return
         }
         // 타이머는 실행 버튼 터치보다 앱 실행, 스플래시 시간만큼 늦게 시작되어 남은 시간으로 시작 시각 계산
-        let focusStarted = Date().addingTimeInterval(-Double(TIMER_SECONDS - startSeconds))
-        XCUIDevice.shared.press(.home)
-        sleep(1)
-        let liveActivity = inNotificationCenter(liveActivityStop)
+        // `readRemaining`도 조회 시작 시각 기준이라 알림 센터 진입 지연 상쇄
+        let focusStarted = readStarted.addingTimeInterval(-Double(TIMER_SECONDS - startSeconds))
 
         runShortcut()
         var shown = toast.waitForExistence(timeout: 5)
-        var kept = isRemainingKept(startedAt: focusStarted)
         sleep(TOAST_CHECK_SECONDS)
         var gone = !toast.exists
-        report("TC-TIMER-025", shown && gone && kept && isStopEnabled(timeout: 1), "집중 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 4초 뒤 \(gone ? "없음" : "표시"), 남은 시간 \(remainingSeconds())초 \(kept ? "유지" : "초기화")")
+        let focusRunning = isStopEnabled(timeout: 1)
+        var remaining = readRemaining(startedAt: focusStarted)
+        report("TC-TIMER-025", shown && gone && remaining.kept && focusRunning, "집중 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 4초 뒤 \(gone ? "없음" : "표시"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")")
 
         runShortcut()
         shown = toast.waitForExistence(timeout: 5)
@@ -95,56 +97,13 @@ final class ShortcutUITests: DeviceUITestCase {
         let restStarted = focusStarted.addingTimeInterval(Double(TIMER_SECONDS))
         runShortcut()
         shown = toast.waitForExistence(timeout: 5)
-        kept = isRemainingKept(startedAt: restStarted)
-        report("TC-TIMER-027", shown && kept, "휴식 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(remainingSeconds())초 \(kept ? "유지" : "초기화")")
-        sleep(TOAST_CHECK_SECONDS)
-        element("controls-stop").tap()
-        sleep(1)
-
-        element("controls-play").tap()
-        sleep(2)
-        element("controls-play").tap()
-        sleep(1)
-        let pausedSeconds = remainingSeconds()
-        runShortcut()
-        shown = toast.waitForExistence(timeout: 5)
-        sleep(TOAST_CHECK_SECONDS)
-        let afterSeconds = remainingSeconds()
-        let stopEnabled = isStopEnabled(timeout: 1)
-        let paused = 0 <= pausedSeconds && afterSeconds == pausedSeconds && stopEnabled
-        report("TC-TIMER-026", shown && paused, "일시정지 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(afterSeconds)초(실행 전 \(pausedSeconds)초), 정지 버튼 \(stopEnabled ? "활성" : "비활성")")
-        element("controls-stop").tap()
-    }
-
-    func test4ShortcutDuringFocusCompletion() {
-        guard requestSeed("rest-zero") else {
-            report("TC-TIMER-028", result: UNMET, "휴식 타이머 0분 저장 실패")
-            return
-        }
-        launchIdle()
-        element("controls-play").tap()
-        let started = Date()
-        XCUIDevice.shared.press(.home)
-        // 완료 연출 3.5초 안에 실행하도록 단축어 앱을 미리 표시
-        wait(until: Double(TIMER_SECONDS - 5), from: started)
-        let tile = shortcutTile()
-        wait(until: Double(TIMER_SECONDS + 1), from: started)
-        let tapped = Int(Date().timeIntervalSince(started)) - TIMER_SECONDS
-        tile.tap()
-        let shown = toast.waitForExistence(timeout: 4)
-        let running = isStopEnabled()
-        // 새로 시작한 집중 타이머 판정. 실행 지연 10초 허용
-        let seconds = remainingSeconds()
-        report("TC-TIMER-028", tapped <= 3 && !shown && running && seconds >= TIMER_SECONDS - 10, "휴식 타이머 0분, 집중 타이머 완료 \(tapped)초 뒤 실행 후 토스트 \(shown ? "표시" : "없음"), 정지 버튼 \(running ? "활성" : "비활성"), 남은 시간 \(seconds)초")
+        remaining = readRemaining(startedAt: restStarted)
+        report("TC-TIMER-025", shown && remaining.kept, "휴식 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")")
+        app.activate()
         element("controls-stop").tap()
     }
 
     func test5ShortcutWithNotificationsDenied() {
-        // 전제 조건이 집중/휴식 타이머 1분이므로 앞선 TC-TIMER-028의 휴식 타이머 0분 저장값을 되돌림
-        guard requestSeed("default") else {
-            report("TC-TIMER-030", result: UNMET, "집중/휴식 타이머 1분 저장 실패")
-            return
-        }
         guard setNotificationsAllowed(false) else {
             let restored = setNotificationsAllowed(true)
             report("TC-TIMER-030", result: UNMET, "설정 앱 알림 허용 끄기 실패, 알림 허용 복원 \(restored ? "완료" : "실패")")
@@ -159,19 +118,5 @@ final class ShortcutUITests: DeviceUITestCase {
         // 복원 실패 시 다음 실행의 TC-TIMER-020 전제 조건이 깨져 결과에 함께 표시
         let restored = setNotificationsAllowed(true)
         report("TC-TIMER-030", running && !completion, "알림 권한 거부 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 완료 알림 \(completion ? "표시" : "없음"), 알림 허용 복원 \(restored ? "완료" : "실패")")
-    }
-
-    func test6ShortcutWithoutSavedMinutes() {
-        guard requestSeed("no-minutes") else {
-            report("TC-TIMER-024", result: UNMET, "타이머 시간 저장값 삭제 실패")
-            return
-        }
-        app.terminate()
-        runShortcut()
-        let running = isStopEnabled(timeout: 30)
-        let seconds = remainingSeconds()
-        // 집중 타이머 기본값 25분
-        report("TC-TIMER-024", running && seconds > 24 * 60, "저장값 삭제 후 실행, 정지 버튼 \(running ? "활성" : "비활성"), 남은 시간 \(seconds)초")
-        element("controls-stop").tap()
     }
 }

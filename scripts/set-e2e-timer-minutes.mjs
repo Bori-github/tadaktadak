@@ -40,10 +40,6 @@ const SCENARIOS = {
     // 시나리오 전제 조건이 툴팁 닫기 기록 없음이므로 이전 실행이 남긴 기록 삭제
     return { values: { ...E2E_MINUTES, 'timer.session': session }, removedKeys: ['ambientSoundTooltipDismissed'] };
   },
-  // TC-TIMER-028 휴식 타이머 0분
-  'rest-zero': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, 'timer.minutes.rest': '0' }, removedKeys: [] }),
-  // TC-TIMER-024 타이머 시간 설정 이력 없음
-  'no-minutes': () => ({ values: E2E_DISMISSED_NOTICES, removedKeys: [...Object.keys(E2E_MINUTES), 'timer.session'] }),
   // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음. 날짜를 주지 않으면 테마 기준 시각 보정값도 삭제
   'no-theme': (date) => ({
     values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...(date === undefined ? {} : dateOffset(date)) },

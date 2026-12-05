@@ -48,6 +48,8 @@ class DeviceUITestCase: XCTestCase {
     func launchIdle() {
         app.launch()
         _ = element("controls-play").waitForExistence(timeout: 60)
+        // 개발 패널(`throw-error`)은 개발 빌드에만 표시
+        if element("throw-error").exists { print("WARN\t경고: 개발 빌드. 릴리즈 빌드로 실행 필요") }
         // 권한을 선택하지 않은 상태면 첫 실행마다 알림 권한 요청 창 표시
         let allow = springboard.alerts.buttons["허용"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
@@ -107,15 +109,26 @@ class DeviceUITestCase: XCTestCase {
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
     }
 
-    /// 개발 패널의 남은 시간(초). 값이 없으면 -1
-    func remainingSeconds() -> Int {
-        Int(element("remaining-seconds").label) ?? -1
+    // Live Activity 남은 시간 `m:ss`. 알림 센터 시각(「오후 2:34」)은 정규식 불일치
+    var liveActivityRemaining: XCUIElement {
+        springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '^[0-9]+:[0-9]{2}$'")).firstMatch
     }
 
-    func isRemainingKept(startedAt: Date) -> Bool {
+    /// 알림 센터에서 Live Activity 남은 시간 조회. 홈 화면 이동, 알림 센터 열기/닫기 포함
+    /// - Returns: 남은 시간(초). 표시되지 않으면 -1
+    func liveActivityRemainingSeconds() -> Int {
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        let parts = notificationCenterLabel(liveActivityRemaining)?.split(separator: ":").compactMap { Int($0) } ?? []
+        return parts.count == 2 ? parts[0] * 60 + parts[1] : -1
+    }
+
+    /// - Returns: Live Activity 남은 시간(초), `startedAt` 기준 예상 남은 시간 이하 여부
+    func readRemaining(startedAt: Date) -> (seconds: Int, kept: Bool) {
+        // 알림 센터 진입 중 남은 시간 감소로 조회 시작 시각 기준 예상값 계산
         let expected = TIMER_SECONDS - Int(Date().timeIntervalSince(startedAt))
-        let seconds = remainingSeconds()
-        return 0 <= seconds && seconds <= expected + READ_DELAY_SECONDS
+        let seconds = liveActivityRemainingSeconds()
+        return (seconds, 0 <= seconds && seconds <= expected + READ_DELAY_SECONDS)
     }
 
     func wait(until seconds: Double, from start: Date) {
