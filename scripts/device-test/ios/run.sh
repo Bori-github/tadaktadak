@@ -66,7 +66,7 @@ while kill -0 "$TEST_PID" 2> /dev/null; do
     handled=$((handled + 1))
     # XCTest 출력 줄 끝에 `\r`이 붙어 제거
     scenario=$(grep '^SEED	' "$LOG" | sed -n "${handled}p" | cut -f2 | tr -d '\r')
-    if [ "$scenario" = default ]; then seed; else seed --scenario "$scenario"; fi
+    seed --scenario "$scenario"
     xcrun devicectl device process launch --device "$UDID" com.boriguri.tadaktadak --quiet > /dev/null
   done
   sleep 1

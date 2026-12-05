@@ -11,7 +11,7 @@ const E2E_MINUTES = { 'timer.minutes.focus': '1', 'timer.minutes.rest': '1' };
 /** 배경음 안내 툴팁의 `DismissLayer`가 첫 탭을 소비하지 않도록 닫힘 상태로 저장. 키는 `AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY` */
 const E2E_DISMISSED_NOTICES = { ambientSoundTooltipDismissed: 'true' };
 
-/** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, 나머지는 iOS 실기기 단축어 테스트의 전제 조건 */
+/** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, `no-theme`은 iOS 겨울 테마 실기기 테스트의 전제 조건 */
 const SCENARIOS = {
   // 집중 타이머 진행 세션만 저장하고 툴팁 닫기 기록은 없음. 진행 중 툴팁 미표시 검사용
   'running-without-dismiss': () => {
@@ -33,17 +33,12 @@ const argValue = (name) => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-/** `--scenario` 값. `이름:값` 형식이면 값을 시나리오 인자로 전달. 예: `no-theme:2026-11-30T23:59` */
 const scenarioArg = () => {
   const scenario = argValue('--scenario');
 
-  if (scenario === undefined) return undefined;
+  if (scenario !== undefined && !(scenario in SCENARIOS)) throw new Error(`알 수 없는 시나리오: ${scenario}`);
 
-  const [name, value] = scenario.split(/:(.*)/);
-
-  if (!(name in SCENARIOS)) throw new Error(`알 수 없는 시나리오: ${scenario}`);
-
-  return { scenario, name, value };
+  return scenario;
 };
 
 // 실행 중이 아닌 앱을 종료하면 `simctl`이 stderr에 오류를 출력하므로, 표준 오류를 예외에만 담음
@@ -210,9 +205,8 @@ const seedAndroid = (values, removedKeys) => {
 };
 
 const main = () => {
-  const selected = scenarioArg();
-  const scenario = selected?.scenario;
-  const { values, removedKeys } = selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[selected.name](selected.value);
+  const scenario = scenarioArg();
+  const { values, removedKeys } = scenario === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[scenario]();
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 

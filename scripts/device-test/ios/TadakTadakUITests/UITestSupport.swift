@@ -144,7 +144,7 @@ class DeviceUITestCase: XCTestCase {
 
     /// `run.sh`에 저장값 변경 요청 후 `run.sh`가 앱을 종료, 재실행할 때까지 대기
     /// 저장값이 기기의 앱 데이터 폴더에 있어 Mac에서만 변경 가능
-    /// - Parameter scenario: `set-e2e-timer-minutes.mjs`의 시나리오. `default`는 집중/휴식 타이머 1분
+    /// - Parameter scenario: `set-e2e-timer-minutes.mjs`의 `SCENARIOS` 키
     /// - Returns: 앱 종료와 재실행 확인 여부
     func requestSeed(_ scenario: String) -> Bool {
         app.activate()
