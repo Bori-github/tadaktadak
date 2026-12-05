@@ -41,7 +41,8 @@ ok=0
 [ "$after" = 없음 ] || ok=1
 is_idle && ok=1
 { [ -n "$ends_before" ] && [ "$(live_ends_at)" = "$ends_before" ]; } || ok=1
-report TC-TIMER-025 $ok "집중 타이머 진행 중 실행 후 토스트 $shown, 4초 뒤 $after, 끝날 시각 $(live_ends_at)(실행 전 $ends_before)"
+focus_ok=$ok
+focus_evidence="집중 타이머 진행 중 실행 후 토스트 $shown, 4초 뒤 $after, 끝날 시각 $(live_ends_at)(실행 전 $ends_before)"
 
 shown=$(shortcut_toast)
 # 토스트가 사라지기 전에 터치하도록 `tap`의 화면 덤프 없이 마지막 덤프 좌표 사용
@@ -65,11 +66,11 @@ ends_before=$(live_ends_at)
 icon_before=$(live_icon)
 shown=$(shortcut_toast)
 sleep 4
-ok=0
+ok=$focus_ok
 [ "$shown" = 표시 ] || ok=1
 { [ -n "$ends_before" ] && [ "$(live_ends_at)" = "$ends_before" ]; } || ok=1
 { [ -n "$icon_before" ] && [ "$(live_icon)" = "$icon_before" ]; } || ok=1
-report TC-TIMER-025 $ok "휴식 타이머 진행 중 실행 후 토스트 $shown, 끝날 시각 $(live_ends_at)(실행 전 $ends_before), 알림 아이콘 $(live_icon)(실행 전 $icon_before)"
+report TC-TIMER-025 $ok "$focus_evidence, 휴식 타이머 진행 중 실행 후 토스트 $shown, 끝날 시각 $(live_ends_at)(실행 전 $ends_before), 알림 아이콘 $(live_icon)(실행 전 $icon_before)"
 tap controls-stop
 
 device shell pm revoke "$PACKAGE" android.permission.POST_NOTIFICATIONS

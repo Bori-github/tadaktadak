@@ -78,7 +78,8 @@ final class ShortcutUITests: DeviceUITestCase {
         var gone = !toast.exists
         let focusRunning = isStopEnabled(timeout: 1)
         var remaining = readRemaining(startedAt: focusStarted)
-        report("TC-TIMER-025", shown && gone && remaining.kept && focusRunning, "집중 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 4초 뒤 \(gone ? "없음" : "표시"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")")
+        let focusKept = shown && gone && remaining.kept && focusRunning
+        let focusEvidence = "집중 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 4초 뒤 \(gone ? "없음" : "표시"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")"
 
         runShortcut()
         shown = toast.waitForExistence(timeout: 5)
@@ -96,7 +97,7 @@ final class ShortcutUITests: DeviceUITestCase {
         runShortcut()
         shown = toast.waitForExistence(timeout: 5)
         remaining = readRemaining(startedAt: restStarted)
-        report("TC-TIMER-025", shown && remaining.kept, "휴식 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")")
+        report("TC-TIMER-025", focusKept && shown && remaining.kept, "\(focusEvidence), 휴식 타이머 진행 중 실행 후 토스트 \(shown ? "표시" : "없음"), 남은 시간 \(remaining.seconds)초 \(remaining.kept ? "유지" : "초기화")")
         app.activate()
         element("controls-stop").tap()
     }
