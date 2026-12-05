@@ -109,23 +109,24 @@ const iosDeviceId = () => {
 const iosContainer = (deviceId) => ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
 
 // `copy from` 오류로는 파일 부재와 연결 실패 구분 불가. `info files` 목록으로 존재 확인
-const iosDeviceHasManifest = (deviceId, workDirectory) => {
+const iosDeviceHasManifest = (deviceId) => {
+  const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
   const filesPath = join(workDirectory, 'files.json');
-  devicectl('device', 'info', 'files', ...iosContainer(deviceId), '--json-output', filesPath);
 
-  return JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+  try {
+    devicectl('device', 'info', 'files', ...iosContainer(deviceId), '--json-output', filesPath);
+
+    return JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+  } finally {
+    rmSync(workDirectory, { recursive: true, force: true });
+  }
 };
 
 // `manifest.json` 존재 여부로 새로 설치 상태 판정. 일반 실행의 저장값 변경 시 생성
 const checkIosDeviceClean = () => {
   const deviceId = iosDeviceId();
-  const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
 
-  try {
-    if (iosDeviceHasManifest(deviceId, workDirectory)) throw new Error(`${deviceId}: AsyncStorage manifest.json 존재. 앱 재설치 후 첫 실행 전에 REINSTALL=1 실행 필요`);
-  } finally {
-    rmSync(workDirectory, { recursive: true, force: true });
-  }
+  if (iosDeviceHasManifest(deviceId)) throw new Error(`${deviceId}: AsyncStorage manifest.json 존재. 앱 재설치 후 첫 실행 전에 REINSTALL=1 실행 필요`);
 };
 
 const seedIosDevice = (values, removedKeys) => {
@@ -142,7 +143,7 @@ const seedIosDevice = (values, removedKeys) => {
     const manifestPath = join(workDirectory, 'manifest.json');
     const container = iosContainer(deviceId);
     // 연결 오류를 파일 없음으로 처리하면 타이머 값 외의 기존 저장값이 삭제됨
-    const hasManifest = iosDeviceHasManifest(deviceId, workDirectory);
+    const hasManifest = iosDeviceHasManifest(deviceId);
 
     // 앱을 한 번도 실행하지 않았으면 파일 없음. `copy to`가 상위 폴더를 생성하고 앱이 첫 실행에서 읽음
     let stored = {};

@@ -24,7 +24,6 @@ final class WinterThemeUITests: DeviceUITestCase {
     /// 테마 선택 이력을 지워 새로 설치한 상태로 앱을 재실행한 뒤 타이머 화면 표시까지 대기
     /// 재실행 직후는 번들을 받기 전이라 스플래시도 없어, 재생 버튼이 나타난 뒤 스플래시 종료 대기
     /// - Returns: 앱 재실행 확인 여부
-    @discardableResult
     private func reinstall() -> Bool {
         let seeded = requestSeed("no-theme")
         _ = element("controls-play").waitForExistence(timeout: 60)
