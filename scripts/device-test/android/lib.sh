@@ -532,11 +532,6 @@ report() {
   printf '%s\t%s\t%s\n' "$1" "$([ "$2" = 0 ] && echo 통과 || echo 불일치)" "$3"
 }
 
-# 휴식 타이머 시간(분)을 0분에서 전제 조건인 1분으로 되돌림
-restore_rest() {
-  start_idle && tap readout-rest && drag_minutes 0 1 && tap readout-focus
-}
-
 original_ringer=$(ringer)
 original_stay_on=$(device shell settings get global stay_on_while_plugged_in | tr -d '\r')
 original_airplane=$(device shell settings get global airplane_mode_on | tr -d '\r')
@@ -552,7 +547,6 @@ restore() {
   # 앱 데이터 삭제로 타이머 시간(분)이 기본값 집중 25분/휴식 5분이 되어 여기서 1분으로 되돌림
   [ -z "${cleared_app:-}" ] || (start_idle && close_tooltip && drag_minutes 25 1 && tap readout-rest && drag_minutes 5 1 && tap readout-focus)
   [ -z "${changed_minutes:-}" ] || (start_idle && minutes=$(focus_minutes) && drag_minutes "$minutes" 1)
-  [ -z "${changed_rest:-}" ] || (restore_rest)
   [ -z "${changed_vibration:-}" ] || (start_idle && set_vibration 1)
   [ -z "${changed_language:-}" ] || (start_idle && select_language system)
   [ -z "${changed_ambient:-}" ] || (start_idle && set_ambient 0)

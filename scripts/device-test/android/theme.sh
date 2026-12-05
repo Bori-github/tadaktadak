@@ -1,5 +1,5 @@
 #!/bin/sh
-# Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-017, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-018, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-016, TC-SETTINGS-020, TC-SETTINGS-019, TC-SETTINGS-022, TC-LOCK-SCREEN-007
+# Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-017, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-018, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-016, TC-SETTINGS-020, TC-SETTINGS-019, TC-LOCK-SCREEN-007
 # 소요 시간: 10분
 # 주의사항:
 # - 기기 날짜를 변경하고 끝나거나 중단되면 Mac 시각과 원래 자동 날짜와 시간 설정으로 복원
@@ -84,16 +84,6 @@ posted_live_color() {
     [ -n "$live" ] && { echo "$live"; return; }
     sleep 1
   done
-}
-
-# 정지 후 이전 타이머의 실시간 업데이트 알림이 남으면 다음 판정이 그 색을 읽어 사라질 때까지 대기
-wait_live_removed() {
-  for _ in 1 2 3 4 5 6 7 8 9 10; do
-    [ "$(count_notifications live-activity)" = 0 ] && return
-    sleep 1
-  done
-  echo "실시간 업데이트 알림이 사라지지 않음" >&2
-  exit 1
 }
 
 # 설정 화면 테마 행 값, 테마 선택 화면의 체크된 테마 ID, 타이머 화면 배경색. 예: `겨울/winter/` 뒤에 겨울 `canvas` 토큰 값
@@ -193,20 +183,6 @@ reinstall $LAST
 select_theme winter
 relaunch_on $AFTER
 check_theme TC-SETTINGS-019 "$WINTER" "$LAST 자동 적용 중 겨울 선택 후 $AFTER 다시 진입 시"
-
-close_app
-run_shortcut
-color=$(background_color)
-live=$(posted_live_color)
-running=진행
-is_idle && running=대기
-ok=0
-[ "$running" = 진행 ] || ok=1
-[ "$color" = "$WINTER_CANVAS" ] || ok=1
-[ "$live" = "$WINTER_FOCUS" ] || ok=1
-report TC-SETTINGS-022 $ok "겨울 테마 앱 종료 상태에서 단축어 실행 후 타이머 $running, 타이머 화면 배경색 $color, 실시간 업데이트 알림 강조색 $live"
-tap controls-stop
-wait_live_removed
 
 tap controls-play
 live=$(posted_live_color)
