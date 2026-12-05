@@ -1,8 +1,12 @@
 import XCTest
 
-// 타이머 화면 빈 곳 4점(포인트). iPhone 12 mini(375x812) 기준
-private let BACKGROUND_POINTS = [CGPoint(x: 20, y: 233), CGPoint(x: 180, y: 433), CGPoint(x: 333, y: 500), CGPoint(x: 33, y: 667)]
-private let SCREEN_SIZE = CGSize(width: 375, height: 812)
+// 화면 크기(포인트)별 타이머 화면 배경색 판정 좌표 4점
+private let BACKGROUND_POINTS: [(screen: CGSize, points: [CGPoint])] = [
+    // iPhone 12 mini
+    (CGSize(width: 375, height: 812), [CGPoint(x: 20, y: 233), CGPoint(x: 180, y: 433), CGPoint(x: 333, y: 500), CGPoint(x: 33, y: 667)]),
+    // iPad Pro 11형 2세대. 왼쪽은 PiP 영상과 겹칠 수 있어 오른쪽, 상단 중앙
+    (CGSize(width: 834, height: 1194), [CGPoint(x: 417, y: 180), CGPoint(x: 794, y: 300), CGPoint(x: 774, y: 560), CGPoint(x: 714, y: 950)]),
+]
 
 /// 날짜와 무관한 테마 선택 케이스. 날짜 조건 케이스는 iOS 기기 날짜를 변경할 수 없어 Jest와 Android `theme.sh`가 확인
 /// 메서드마다 사전조건(새로 설치 상태)을 직접 만들어 하나만 실행해도 판정 가능
@@ -40,10 +44,10 @@ final class WinterThemeUITests: DeviceUITestCase {
             sleep(1)
             let image = XCUIScreen.main.screenshot().image
             // 스크린샷 1124x2436 화소를 3배율로 나누면 374.67포인트라 1포인트 이내 차이는 같은 크기로 판정
-            guard abs(image.size.width - SCREEN_SIZE.width) < 1, abs(image.size.height - SCREEN_SIZE.height) < 1 else { return "화면 크기 \(Int(image.size.width))x\(Int(image.size.height))" }
+            guard let points = BACKGROUND_POINTS.first(where: { abs(image.size.width - $0.screen.width) < 1 && abs(image.size.height - $0.screen.height) < 1 })?.points else { return "화면 크기 \(Int(image.size.width))x\(Int(image.size.height))" }
             guard let cg = image.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return "읽기 실패" }
             // 스크린샷 화소는 RGBX 순서. 첫 3바이트가 RGB
-            let colors = BACKGROUND_POINTS.map { point -> String in
+            let colors = points.map { point -> String in
                 let offset = Int(point.y * image.scale) * cg.bytesPerRow + Int(point.x * image.scale) * cg.bitsPerPixel / 8
                 return String(format: "%02x%02x%02x", bytes[offset], bytes[offset + 1], bytes[offset + 2])
             }
