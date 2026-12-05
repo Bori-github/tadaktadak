@@ -1,5 +1,5 @@
 #!/bin/sh
-# Test Cases: TC-TIMER-018, TC-TIMER-020, TC-TIMER-022, TC-TIMER-025, TC-TIMER-029, TC-TIMER-030, TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-014, TC-SETTINGS-015, TC-SETTINGS-016, TC-SETTINGS-017, TC-SETTINGS-018, TC-SETTINGS-019, TC-SETTINGS-020, TC-SETTINGS-021, TC-SETTINGS-022, TC-SETTINGS-023, TC-LOCK-SCREEN-007
+# Test Cases: TC-TIMER-018, TC-TIMER-020, TC-TIMER-022, TC-TIMER-025, TC-TIMER-029, TC-TIMER-030, TC-SETTINGS-012, TC-SETTINGS-013, TC-LOCK-SCREEN-007
 # 전제 조건: 릴리즈 빌드 설치본, 알림 권한 허용, 시스템 언어 한국어, 기기 잠금 해제 상태
 # 결과 확인 기준은 `TESTS.md` 「결과 확인」
 # 주의사항:
@@ -8,8 +8,8 @@
 # - TC-TIMER-030은 설정 앱에서 타닥타닥 알림을 끄고 끝나면 다시 켬
 # - `REINSTALL=1`: 앱 삭제 후 릴리즈 빌드 재설치, 첫 실행 전에 사용. 저장값 변경 없이 TC-TIMER-018만 실행
 #   재설치 후 첫 실행에 알림 권한 요청이 표시되어 TC-TIMER-020은 제외
-# - `TESTS`로 실행할 테스트 클래스나 메서드를 공백으로 구분해 지정. 예: `TESTS="WinterThemeUITests/test2MidnightCrossing WinterThemeUITests/test4SeasonEnd"`
-# - 겨울 테마 테스트는 기기 시계 대신 앱 저장값의 테마 기준 시각 보정값으로 날짜를 지정. 개발 빌드에서만 적용
+# - `TESTS`로 실행할 테스트 클래스나 메서드를 공백으로 구분해 지정. 예: `TESTS="ShortcutUITests/test2StartFromBackground WinterThemeUITests/test2LiveActivity"`
+# - 겨울 테마 날짜 조건 케이스는 iOS 기기 날짜를 변경할 수 없어 제외. Jest `store.test.ts`와 Android `theme.sh`가 확인
 set -eu
 
 DIR=$(cd "$(dirname "$0")" && pwd)
@@ -33,9 +33,8 @@ ONLY=
 for test in ${TESTS:-}; do ONLY="$ONLY -only-testing:TadakTadakUITests/$test"; done
 # 겨울 테마 테스트의 배경색 기준. `xcodebuild`가 `TEST_RUNNER_` 접두어를 떼고 테스트 실행기 환경 변수로 전달
 TOKENS="$ROOT/src/shared/constants/colorTokens.json"
-TEST_RUNNER_CAMPFIRE_CANVAS=$(node -p "require('$TOKENS').campfire.canvas.slice(1)")
 TEST_RUNNER_WINTER_CANVAS=$(node -p "require('$TOKENS').winter.canvas.slice(1)")
-export TEST_RUNNER_CAMPFIRE_CANVAS TEST_RUNNER_WINTER_CANVAS
+export TEST_RUNNER_WINTER_CANVAS
 if [ "${REINSTALL:-}" = 1 ]; then
   ONLY=-only-testing:TadakTadakUITests/ShortcutUITests/test1ShortcutDisplay
 else

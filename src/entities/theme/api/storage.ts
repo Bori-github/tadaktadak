@@ -3,8 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { THEME_IDS, type ThemeId } from '../config/themes';
 
 const THEME_KEY = 'theme';
-/** 실기기 테스트가 `scripts/set-e2e-timer-minutes.mjs`로 저장하는 테마 기준 시각 보정값(밀리초) 키 */
-const TEST_DATE_OFFSET_KEY = 'test.dateOffset';
 
 interface ThemeSelection {
   /** 사용자가 직접 선택한 테마. 미선택 시 `null` */
@@ -48,13 +46,6 @@ const parseSelection = (raw: string | null): ThemeSelection => {
  * @returns 테마 선택 기록. 저장값 없음 또는 파싱 실패 시 `EMPTY_SELECTION`
  */
 export const loadThemeSelection = async (): Promise<ThemeSelection> => parseSelection(await AsyncStorage.getItem(THEME_KEY));
-
-/**
- * AsyncStorage의 실기기 테스트용 테마 기준 시각 보정값 조회
- *
- * @returns 보정값(밀리초). 저장값 없음 또는 숫자가 아니면 0
- */
-export const loadTestDateOffset = async (): Promise<number> => Number(await AsyncStorage.getItem(TEST_DATE_OFFSET_KEY)) || 0;
 
 /**
  * 테마 선택 기록을 AsyncStorage에 저장

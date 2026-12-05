@@ -11,23 +11,6 @@ const E2E_MINUTES = { 'timer.minutes.focus': '1', 'timer.minutes.rest': '1' };
 /** 배경음 안내 툴팁의 `DismissLayer`가 첫 탭을 소비하지 않도록 닫힘 상태로 저장. 키는 `AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY` */
 const E2E_DISMISSED_NOTICES = { ambientSoundTooltipDismissed: 'true' };
 
-/** 테마 기준 시각 보정값(밀리초) 키. 앱 `src/entities/theme/api/storage.ts`의 `TEST_DATE_OFFSET_KEY`와 같은 값 */
-const TEST_DATE_OFFSET_KEY = 'test.dateOffset';
-
-/**
- * 기기 시계를 바꾸지 않고 앱이 `date`를 테마 기준 날짜로 사용하도록 「`date` − 현재 시각」 저장. 앱은 개발 빌드에서만 적용
- *
- * @param {string} date - Mac 로컬 시각. 예: `2026-11-30T23:59`. Mac과 기기의 시간대가 같다는 전제
- * @returns {Record<string, string>} 보정값 저장값
- */
-const dateOffset = (date) => {
-  const target = new Date(date).getTime();
-
-  if (Number.isNaN(target)) throw new Error(`날짜 형식 오류: ${date}`);
-
-  return { [TEST_DATE_OFFSET_KEY]: String(target - Date.now()) };
-};
-
 /** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, 나머지는 iOS 실기기 단축어 테스트의 전제 조건 */
 const SCENARIOS = {
   // 집중 타이머 진행 세션만 저장하고 툴팁 닫기 기록은 없음. 진행 중 툴팁 미표시 검사용
@@ -40,13 +23,8 @@ const SCENARIOS = {
     // 시나리오 전제 조건이 툴팁 닫기 기록 없음이므로 이전 실행이 남긴 기록 삭제
     return { values: { ...E2E_MINUTES, 'timer.session': session }, removedKeys: ['ambientSoundTooltipDismissed'] };
   },
-  // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음. 날짜를 주지 않으면 테마 기준 시각 보정값도 삭제
-  'no-theme': (date) => ({
-    values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...(date === undefined ? {} : dateOffset(date)) },
-    removedKeys: ['theme', 'language', 'timer.session', ...(date === undefined ? [TEST_DATE_OFFSET_KEY] : [])],
-  }),
-  // 겨울 테마 테스트의 날짜 변경. 테마 선택 이력 유지
-  date: (date) => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...dateOffset(date) }, removedKeys: [] }),
+  // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음
+  'no-theme': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: ['theme', 'language', 'timer.session'] }),
 };
 
 const argValue = (name) => {
@@ -234,8 +212,7 @@ const seedAndroid = (values, removedKeys) => {
 const main = () => {
   const selected = scenarioArg();
   const scenario = selected?.scenario;
-  const { values, removedKeys } =
-    selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [TEST_DATE_OFFSET_KEY] } : SCENARIOS[selected.name](selected.value);
+  const { values, removedKeys } = selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[selected.name](selected.value);
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 
