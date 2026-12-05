@@ -177,6 +177,7 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 - 측정 기기: iPhone 12 mini, iOS 27.2.1
 - 실행: `sh scripts/device-test/ios/run.sh`. 기기는 `UDID`, 팀 ID는 `DEVELOPMENT_TEAM` 환경 변수로 지정하며, 없으면 연결된 첫 기기와 `.env`의 `EXPO_APPLE_TEAM_ID`를 사용
 - UI 자동화 암호는 실행 시작 시 1회 입력
+- 실행 순서: 앱 삭제, 릴리즈 빌드 재설치 → `REINSTALL=1` 실행 → 일반 실행. `REINSTALL=1`은 AsyncStorage `manifest.json`이 있으면 중단
 
 ### 조작
 

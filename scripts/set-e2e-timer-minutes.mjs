@@ -98,11 +98,38 @@ const devicectl = (...args) => {
   }
 };
 
-const seedIosDevice = (values, removedKeys) => {
+const iosDeviceId = () => {
   const deviceId = process.env.E2E_DEVICE_ID;
 
   if (!deviceId) throw new Error('E2E_DEVICE_ID에 기기 UDID 지정 필요');
 
+  return deviceId;
+};
+
+const iosContainer = (deviceId) => ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
+
+// `copy from` 오류로는 파일 부재와 연결 실패 구분 불가. `info files` 목록으로 존재 확인
+const iosDeviceHasManifest = (deviceId, workDirectory) => {
+  const filesPath = join(workDirectory, 'files.json');
+  devicectl('device', 'info', 'files', ...iosContainer(deviceId), '--json-output', filesPath);
+
+  return JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+};
+
+// `manifest.json` 존재 여부로 새로 설치 상태 판정. 일반 실행의 저장값 변경 시 생성
+const checkIosDeviceClean = () => {
+  const deviceId = iosDeviceId();
+  const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
+
+  try {
+    if (iosDeviceHasManifest(deviceId, workDirectory)) throw new Error(`${deviceId}: AsyncStorage manifest.json 존재. 앱 재설치 후 첫 실행 전에 REINSTALL=1 실행 필요`);
+  } finally {
+    rmSync(workDirectory, { recursive: true, force: true });
+  }
+};
+
+const seedIosDevice = (values, removedKeys) => {
+  const deviceId = iosDeviceId();
   const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
 
   try {
@@ -113,13 +140,9 @@ const seedIosDevice = (values, removedKeys) => {
     for (const { processIdentifier } of running) devicectl('device', 'process', 'terminate', '--device', deviceId, '--pid', String(processIdentifier));
 
     const manifestPath = join(workDirectory, 'manifest.json');
-    const container = ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
-
-    // `copy from` 실패는 파일 없음과 연결 오류를 구분할 수 없어 목록으로 파일 존재 확인
+    const container = iosContainer(deviceId);
     // 연결 오류를 파일 없음으로 처리하면 타이머 값 외의 기존 저장값이 삭제됨
-    const filesPath = join(workDirectory, 'files.json');
-    devicectl('device', 'info', 'files', ...container, '--json-output', filesPath);
-    const hasManifest = JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+    const hasManifest = iosDeviceHasManifest(deviceId, workDirectory);
 
     // 앱을 한 번도 실행하지 않았으면 파일 없음. `copy to`가 상위 폴더를 생성하고 앱이 첫 실행에서 읽음
     let stored = {};
@@ -205,6 +228,11 @@ const seedAndroid = (values, removedKeys) => {
 };
 
 const main = () => {
+  if (process.argv.includes('--check-clean')) {
+    checkIosDeviceClean();
+    return;
+  }
+
   const scenario = scenarioArg();
   const { values, removedKeys } = scenario === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[scenario]();
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;

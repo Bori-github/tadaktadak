@@ -36,6 +36,7 @@ TOKENS="$ROOT/src/shared/constants/colorTokens.json"
 TEST_RUNNER_WINTER_CANVAS=$(node -p "require('$TOKENS').winter.canvas.slice(1)")
 export TEST_RUNNER_WINTER_CANVAS
 if [ "${REINSTALL:-}" = 1 ]; then
+  seed --check-clean
   ONLY=-only-testing:TadakTadakUITests/ShortcutUITests/test1ShortcutDisplay
 else
   seed
