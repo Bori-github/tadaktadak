@@ -22,8 +22,8 @@ let FOCUS_DONE_SECONDS: UInt32 = 65
 let TIMER_SECONDS = 60
 // 토스트 표시 3.5초에 여유 0.5초
 let TOAST_CHECK_SECONDS: UInt32 = 4
-// 단축어 실행부터 남은 시간을 읽기까지의 지연 허용
-let READ_DELAY_SECONDS = 3
+// 남은 시간 `m:ss`의 초 미만 절사 오차 허용
+let REMAINING_TOLERANCE_SECONDS = 3
 
 /// 실기기 UI 테스트 공통 앱 핸들과 조작
 class DeviceUITestCase: XCTestCase {
@@ -109,26 +109,32 @@ class DeviceUITestCase: XCTestCase {
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
     }
 
-    // Live Activity 남은 시간 `m:ss`. 알림 센터 시각(「오후 2:34」)은 정규식 불일치
-    var liveActivityRemaining: XCUIElement {
-        springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '^[0-9]+:[0-9]{2}$'")).firstMatch
+    // 24시간제 알림 센터 시각(「14:34」) 제외. 정지 버튼 frame의 Y 범위 안 텍스트만 조회
+    private func liveActivityRemainingLabel() -> String? {
+        let stop = liveActivityStop
+        guard stop.exists else { return nil }
+        let row = stop.frame
+        return springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '^[0-9]+:[0-9]{2}$'")).allElementsBoundByIndex
+            .first { (row.minY...row.maxY).contains($0.frame.midY) }?.label
     }
 
-    /// 알림 센터에서 Live Activity 남은 시간 조회. 홈 화면 이동, 알림 센터 열기/닫기 포함
-    /// - Returns: 남은 시간(초). 표시되지 않으면 -1
-    func liveActivityRemainingSeconds() -> Int {
+    /// 홈 화면 이동, 알림 센터 열기/닫기 포함
+    /// - Returns: 남은 시간(초)과 조회 시각. 미표시 시 `nil`
+    func liveActivityRemaining() -> (seconds: Int, at: Date)? {
         XCUIDevice.shared.press(.home)
         sleep(1)
-        let parts = notificationCenterLabel(liveActivityRemaining)?.split(separator: ":").compactMap { Int($0) } ?? []
-        return parts.count == 2 ? parts[0] * 60 + parts[1] : -1
+        return readNotificationCenter { () -> (seconds: Int, at: Date)? in
+            let parts = self.liveActivityRemainingLabel()?.split(separator: ":").compactMap { Int($0) } ?? []
+            return parts.count == 2 ? (parts[0] * 60 + parts[1], Date()) : nil
+        }
     }
 
-    /// - Returns: Live Activity 남은 시간(초), `startedAt` 기준 예상 남은 시간 이하 여부
+    /// - Returns: Live Activity 남은 시간(초, 미표시 시 -1), 조회 시각 기준 예상 남은 시간 이하 여부
     func readRemaining(startedAt: Date) -> (seconds: Int, kept: Bool) {
-        // 알림 센터 진입 중 남은 시간 감소로 조회 시작 시각 기준 예상값 계산
-        let expected = TIMER_SECONDS - Int(Date().timeIntervalSince(startedAt))
-        let seconds = liveActivityRemainingSeconds()
-        return (seconds, 0 <= seconds && seconds <= expected + READ_DELAY_SECONDS)
+        guard let read = liveActivityRemaining() else { return (-1, false) }
+        let expected = TIMER_SECONDS - Int(read.at.timeIntervalSince(startedAt))
+        // 종료된 타이머의 Live Activity(「0:00」) 제외
+        return (read.seconds, 0 < read.seconds && read.seconds <= expected + REMAINING_TOLERANCE_SECONDS)
     }
 
     func wait(until seconds: Double, from start: Date) {
@@ -184,18 +190,21 @@ class DeviceUITestCase: XCTestCase {
         notificationCenterLabel(target) != nil
     }
 
-    /// 알림 센터를 열어 `target` 라벨을 읽은 뒤 닫기
-    /// 드래그 후 알림 센터가 열리지 않는 경우가 있어 최대 3회 시도
-    /// - Returns: `target` 라벨. 표시되지 않으면 `nil`
     func notificationCenterLabel(_ target: XCUIElement) -> String? {
+        readNotificationCenter { target.exists ? target.label : nil }
+    }
+
+    /// 드래그 제스처로 알림 센터가 열리지 않는 경우 대비, 최대 3회 시도
+    /// - Returns: `read` 결과. 3회 모두 `nil`이면 `nil`
+    func readNotificationCenter<T>(_ read: () -> T?) -> T? {
         for _ in 0..<3 {
             springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0))
                 .press(forDuration: 0.01, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)), withVelocity: .fast, thenHoldForDuration: 0)
             sleep(2)
-            let label = target.exists ? target.label : nil
+            let value = read()
             XCUIDevice.shared.press(.home)
             sleep(1)
-            if label != nil { return label }
+            if value != nil { return value }
         }
         return nil
     }

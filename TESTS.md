@@ -200,7 +200,7 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 | 단축어 Spotlight 표시     | 단축어 이름 전체로 검색. 앱 이름만 검색하면 단축어가 「더 보기」 안에 표시됨. 웹 검색 제안 셀도 라벨이 같아 식별자 `AppViewResultCell`로 구분                                |
 | Live Activity             | 알림 센터에서 Live Activity 정지 버튼(라벨에 `icon-stop` 포함) 확인                                                                                                          |
 | 완료 알림                 | 알림 센터 또는 완료 시점 홈 화면 배너로 확인                                                                                                                                 |
-| 남은 시간                 | 알림 센터 Live Activity의 `m:ss` 라벨. 알림 센터의 시각은 「오후 2:34」 형식이라 구분됨                                                                                      |
+| 남은 시간                 | 알림 센터 Live Activity의 `m:ss` 라벨 중 정지 버튼 frame의 Y 범위 안 텍스트. 24시간제 알림 센터 시각(「14:34」) 제외용                                                       |
 | 이미 시작한 타이머 토스트 | `start-rejected-toast`                                                                                                                                                       |
 | 영어 문구                 | 단축어 앱을 `launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]`로 실행. 기기 언어는 변경하지 않음                                                       |
 | 앱 새로 설치              | 앱 삭제 후 릴리즈 빌드를 다시 설치하고, 앱을 실행하기 전에 `run.sh`를 `REINSTALL=1`로 실행                                                                                   |

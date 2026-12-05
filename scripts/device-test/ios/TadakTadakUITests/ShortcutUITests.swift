@@ -58,21 +58,19 @@ final class ShortcutUITests: DeviceUITestCase {
         runShortcut()
         // 앱 종료 상태라 스플래시를 지나 진행 상태가 될 때까지 대기
         let running = isStopEnabled(timeout: 30)
-        let readStarted = Date()
-        let startSeconds = liveActivityRemainingSeconds()
-        let liveActivity = startSeconds >= 0
-        // 남은 시간이 없으면 이후 TC의 시작 시각을 계산할 수 없어 판정하지 않음
-        guard liveActivity else {
-            for id in ["TC-TIMER-025", "TC-TIMER-029", "TC-TIMER-022"] {
+        let launched = "앱 종료 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성")"
+        // 남은 시간 조회 실패 시 시작 시각 계산 불가. TC-TIMER-025, 029 판정 제외
+        guard let start = liveActivityRemaining() else {
+            for id in ["TC-TIMER-025", "TC-TIMER-029"] {
                 report(id, result: UNMET, "Live Activity 남은 시간 없음")
             }
+            report("TC-TIMER-022", false, "\(launched), 알림 센터 타이머 남은 시간 없음")
             app.activate()
             element("controls-stop").tap()
             return
         }
-        // 타이머는 실행 버튼 터치보다 앱 실행, 스플래시 시간만큼 늦게 시작되어 남은 시간으로 시작 시각 계산
-        // `readRemaining`도 조회 시작 시각 기준이라 알림 센터 진입 지연 상쇄
-        let focusStarted = readStarted.addingTimeInterval(-Double(TIMER_SECONDS - startSeconds))
+        // 시작 시각 = 조회 시각 − 경과 시간. 단축어 실행 시각 대비 앱 실행, 스플래시 지연 보정
+        let focusStarted = start.at.addingTimeInterval(-Double(TIMER_SECONDS - start.seconds))
 
         runShortcut()
         var shown = toast.waitForExistence(timeout: 5)
@@ -91,7 +89,7 @@ final class ShortcutUITests: DeviceUITestCase {
         report("TC-TIMER-029", shown && gone && stillRunning, "토스트 \(shown ? "표시" : "없음") 상태에서 정지 버튼 터치 후 토스트 \(gone ? "없음" : "표시"), 정지 버튼 \(stillRunning ? "활성" : "비활성")")
 
         let completion = completionBannerShown(startedAt: focusStarted)
-        report("TC-TIMER-022", running && liveActivity && completion, "앱 종료 상태에서 실행 후 정지 버튼 \(running ? "활성" : "비활성"), 알림 센터 타이머 \(liveActivity ? "표시" : "없음"), 완료 알림 \(completion ? "표시" : "없음")")
+        report("TC-TIMER-022", running && completion, "\(launched), 알림 센터 타이머 표시, 완료 알림 \(completion ? "표시" : "없음")")
 
         // 집중 타이머 완료 직후 휴식 타이머 진행
         let restStarted = focusStarted.addingTimeInterval(Double(TIMER_SECONDS))
