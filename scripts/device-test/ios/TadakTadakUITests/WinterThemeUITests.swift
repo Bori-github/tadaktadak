@@ -28,6 +28,7 @@ final class WinterThemeUITests: DeviceUITestCase {
         let seeded = requestSeed("no-theme")
         _ = element("controls-play").waitForExistence(timeout: 60)
         _ = element("splash").waitForNonExistence(timeout: 20)
+        dismissAppIconAlert()
         return seeded
     }
 
@@ -92,6 +93,7 @@ final class WinterThemeUITests: DeviceUITestCase {
     private func selectTheme(_ id: String) {
         openThemeList()
         element("theme-\(id)").tap()
+        dismissAppIconAlert()
         element("modal-close").tap()
         sleep(1)
     }
