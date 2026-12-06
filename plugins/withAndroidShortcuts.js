@@ -25,16 +25,23 @@ const shortcutsXml = (packageName) => `<?xml version="1.0" encoding="utf-8"?>
 </shortcuts>
 `;
 
+const hasName = (items, name) => (items ?? []).some((item) => item.$['android:name'] === name);
+
+const isLauncher = (component) =>
+  (component['intent-filter'] ?? []).some((filter) => hasName(filter.action, 'android.intent.action.MAIN') && hasName(filter.category, 'android.intent.category.LAUNCHER'));
+
 // 앱 아이콘 메뉴의 「타닥타닥 시작」 단축어. 정적 단축어라 앱 실행 전에도 표시됨
 module.exports = function withAndroidShortcuts(config) {
   config = withAndroidManifest(config, (config) => {
-    // Activity의 `meta-data` 배열도 application과 같은 형태라 application용 helper 사용
-    AndroidConfig.Manifest.addMetaDataItemToMainApplication(
-      AndroidConfig.Manifest.getMainActivityOrThrow(config.modResults),
-      'android.app.shortcuts',
-      '@xml/shortcuts',
-      'resource',
-    );
+    const application = AndroidConfig.Manifest.getMainApplicationOrThrow(config.modResults);
+    // 정적 단축어는 MAIN/LAUNCHER 진입점에 선언된 경우에만 등록
+    // mod는 `app.json` 선언의 역순으로 실행. `expo-alternate-app-icons`의 진입점 activity-alias 이동 이후 실행되도록 앞에 선언
+    const launchers = [...(application.activity ?? []), ...(application['activity-alias'] ?? [])].filter((component) => isLauncher(component));
+
+    for (const launcher of launchers) {
+      // Activity의 `meta-data` 배열도 application과 같은 형태라 application용 helper 사용
+      AndroidConfig.Manifest.addMetaDataItemToMainApplication(launcher, 'android.app.shortcuts', '@xml/shortcuts', 'resource');
+    }
 
     return config;
   });
