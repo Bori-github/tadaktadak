@@ -21,6 +21,8 @@ export interface Period {
 
 export interface ThemeDefinition {
   palette: Palette;
+  /** `app.json` `expo-alternate-app-icons`에 등록한 대체 아이콘 이름. 미지정 시 기본 아이콘 */
+  appIcon?: string;
   /** 자동 적용 기간. 미지정 시 자동 적용 제외 */
   period?: Period;
 }
@@ -33,6 +35,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   },
   winter: {
     palette: createPalette(COLOR_TOKENS.winter),
+    appIcon: 'Winter',
     // 종료일 2월 29일로 윤년 포함
     period: { start: { month: 12, day: 1 }, end: { month: 2, day: 29 }, priority: 1 },
   },
