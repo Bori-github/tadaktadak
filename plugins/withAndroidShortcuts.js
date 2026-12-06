@@ -1,16 +1,18 @@
-const { AndroidConfig, CodeGenerator, withAndroidManifest, withDangerousMod, withMainActivity } = require('expo/config-plugins');
+const { AndroidConfig, CodeGenerator, withAndroidManifest, withMainActivity } = require('expo/config-plugins');
 const fs = require('node:fs');
 const path = require('node:path');
 
 // `modules/live-activity`의 `EXTRA_START_REQUESTED`와 같은 값
 const EXTRA_START_REQUESTED = 'expo.modules.liveactivity.START_REQUESTED';
 
-const shortcutsXml = (packageName) => `<?xml version="1.0" encoding="utf-8"?>
+const APP_ICON = '@mipmap/ic_launcher';
+
+const shortcutsXml = (packageName, icon) => `<?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
   <shortcut
     android:shortcutId="start-focus-timer"
     android:enabled="true"
-    android:icon="@mipmap/ic_launcher"
+    android:icon="${icon}"
     android:shortcutShortLabel="@string/shortcut_start_focus"
     android:shortcutLongLabel="@string/shortcut_start_focus">
     <!-- Android 13+는 intent filter와 일치하지 않는 Intent를 차단하므로 런처와 같은 MAIN/LAUNCHER 사용 -->
@@ -41,15 +43,23 @@ module.exports = function withAndroidShortcuts(config) {
     // 진입점이 없으면 정적 단축어 미등록 상태로 빌드가 성공하므로 prebuild 중단
     if (launchers.length === 0) throw new Error('withAndroidShortcuts: MAIN/LAUNCHER 진입점 없음. app.json 플러그인 순서 확인 필요');
 
+    const xmlDirectory = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res/xml');
+    fs.mkdirSync(xmlDirectory, { recursive: true });
+
     for (const launcher of launchers) {
+      const icon = launcher.$['android:icon'] ?? APP_ICON;
+      // `@mipmap/ic_launcher_winter` → `shortcuts_winter`
+      const resource = `shortcuts${icon.slice(APP_ICON.length)}`;
+
+      fs.writeFileSync(path.join(xmlDirectory, `${resource}.xml`), shortcutsXml(config.android.package, icon));
       // Activity의 `meta-data` 배열도 application과 같은 형태라 application용 helper 사용
-      AndroidConfig.Manifest.addMetaDataItemToMainApplication(launcher, 'android.app.shortcuts', '@xml/shortcuts', 'resource');
+      AndroidConfig.Manifest.addMetaDataItemToMainApplication(launcher, 'android.app.shortcuts', `@xml/${resource}`, 'resource');
     }
 
     return config;
   });
 
-  config = withMainActivity(config, (config) => {
+  return withMainActivity(config, (config) => {
     config.modResults.contents = CodeGenerator.mergeContents({
       src: config.modResults.contents,
       comment: '    //',
@@ -62,16 +72,4 @@ module.exports = function withAndroidShortcuts(config) {
 
     return config;
   });
-
-  return withDangerousMod(config, [
-    'android',
-    (config) => {
-      const xmlDirectory = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res/xml');
-
-      fs.mkdirSync(xmlDirectory, { recursive: true });
-      fs.writeFileSync(path.join(xmlDirectory, 'shortcuts.xml'), shortcutsXml(config.android.package));
-
-      return config;
-    },
-  ]);
 };
