@@ -38,6 +38,9 @@ module.exports = function withAndroidShortcuts(config) {
     // mod는 `app.json` 선언의 역순으로 실행. `expo-alternate-app-icons`의 진입점 activity-alias 이동 이후 실행되도록 앞에 선언
     const launchers = [...(application.activity ?? []), ...(application['activity-alias'] ?? [])].filter((component) => isLauncher(component));
 
+    // 진입점이 없으면 정적 단축어 미등록 상태로 빌드가 성공하므로 prebuild 중단
+    if (launchers.length === 0) throw new Error('withAndroidShortcuts: MAIN/LAUNCHER 진입점 없음. app.json 플러그인 순서 확인 필요');
+
     for (const launcher of launchers) {
       // Activity의 `meta-data` 배열도 application과 같은 형태라 application용 helper 사용
       AndroidConfig.Manifest.addMetaDataItemToMainApplication(launcher, 'android.app.shortcuts', '@xml/shortcuts', 'resource');
