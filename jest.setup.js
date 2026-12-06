@@ -10,6 +10,12 @@ jest.mock('react-native-bootsplash', () => ({
   useHideAnimation: jest.fn().mockReturnValue({ container: {}, logo: { source: 0 }, brand: { source: 0 } }),
 }));
 
+// expo-alternate-app-icons는 import 시점에 네이티브 모듈이 없으면 예외 발생
+jest.mock('expo-alternate-app-icons', () => ({
+  getAppIconName: () => null,
+  setAlternateAppIcon: async (name) => name,
+}));
+
 // Skia의 jest 목에서 MakeFromString이 DOMParser를 참조해 ReferenceError. null 반환 스텁으로 교체
 const skipSvgParsing = () => null;
 require('@shopify/react-native-skia').Skia.SVG.MakeFromString = skipSvgParsing;
