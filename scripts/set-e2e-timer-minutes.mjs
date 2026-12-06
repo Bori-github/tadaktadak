@@ -11,24 +11,7 @@ const E2E_MINUTES = { 'timer.minutes.focus': '1', 'timer.minutes.rest': '1' };
 /** 배경음 안내 툴팁의 `DismissLayer`가 첫 탭을 소비하지 않도록 닫힘 상태로 저장. 키는 `AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY` */
 const E2E_DISMISSED_NOTICES = { ambientSoundTooltipDismissed: 'true' };
 
-/** 테마 기준 시각 보정값(밀리초) 키. 앱 `src/entities/theme/api/storage.ts`의 `TEST_DATE_OFFSET_KEY`와 같은 값 */
-const TEST_DATE_OFFSET_KEY = 'test.dateOffset';
-
-/**
- * 기기 시계를 바꾸지 않고 앱이 `date`를 테마 기준 날짜로 사용하도록 「`date` − 현재 시각」 저장. 앱은 개발 빌드에서만 적용
- *
- * @param {string} date - Mac 로컬 시각. 예: `2026-11-30T23:59`. Mac과 기기의 시간대가 같다는 전제
- * @returns {Record<string, string>} 보정값 저장값
- */
-const dateOffset = (date) => {
-  const target = new Date(date).getTime();
-
-  if (Number.isNaN(target)) throw new Error(`날짜 형식 오류: ${date}`);
-
-  return { [TEST_DATE_OFFSET_KEY]: String(target - Date.now()) };
-};
-
-/** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, 나머지는 iOS 실기기 단축어 테스트의 전제 조건 */
+/** `--scenario` 인자 값별 저장값과 삭제할 키. `running-without-dismiss`는 같은 이름의 `.maestro/` 하위 폴더 플로우, `no-theme`은 iOS 겨울 테마 실기기 테스트의 전제 조건 */
 const SCENARIOS = {
   // 집중 타이머 진행 세션만 저장하고 툴팁 닫기 기록은 없음. 진행 중 툴팁 미표시 검사용
   'running-without-dismiss': () => {
@@ -40,17 +23,8 @@ const SCENARIOS = {
     // 시나리오 전제 조건이 툴팁 닫기 기록 없음이므로 이전 실행이 남긴 기록 삭제
     return { values: { ...E2E_MINUTES, 'timer.session': session }, removedKeys: ['ambientSoundTooltipDismissed'] };
   },
-  // TC-TIMER-028 휴식 타이머 0분
-  'rest-zero': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, 'timer.minutes.rest': '0' }, removedKeys: [] }),
-  // TC-TIMER-024 타이머 시간 설정 이력 없음
-  'no-minutes': () => ({ values: E2E_DISMISSED_NOTICES, removedKeys: [...Object.keys(E2E_MINUTES), 'timer.session'] }),
-  // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음. 날짜를 주지 않으면 테마 기준 시각 보정값도 삭제
-  'no-theme': (date) => ({
-    values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...(date === undefined ? {} : dateOffset(date)) },
-    removedKeys: ['theme', 'language', 'timer.session', ...(date === undefined ? [TEST_DATE_OFFSET_KEY] : [])],
-  }),
-  // 겨울 테마 테스트의 날짜 변경. 테마 선택 이력 유지
-  date: (date) => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES, ...dateOffset(date) }, removedKeys: [] }),
+  // 겨울 테마 테스트의 새로 설치 상태. 테마/언어 선택 이력 없음
+  'no-theme': () => ({ values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: ['theme', 'language', 'timer.session'] }),
 };
 
 const argValue = (name) => {
@@ -59,17 +33,12 @@ const argValue = (name) => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-/** `--scenario` 값. `이름:값` 형식이면 값을 시나리오 인자로 전달. 예: `no-theme:2026-11-30T23:59` */
 const scenarioArg = () => {
   const scenario = argValue('--scenario');
 
-  if (scenario === undefined) return undefined;
+  if (scenario !== undefined && !(scenario in SCENARIOS)) throw new Error(`알 수 없는 시나리오: ${scenario}`);
 
-  const [name, value] = scenario.split(/:(.*)/);
-
-  if (!(name in SCENARIOS)) throw new Error(`알 수 없는 시나리오: ${scenario}`);
-
-  return { scenario, name, value };
+  return scenario;
 };
 
 // 실행 중이 아닌 앱을 종료하면 `simctl`이 stderr에 오류를 출력하므로, 표준 오류를 예외에만 담음
@@ -129,11 +98,39 @@ const devicectl = (...args) => {
   }
 };
 
-const seedIosDevice = (values, removedKeys) => {
+const iosDeviceId = () => {
   const deviceId = process.env.E2E_DEVICE_ID;
 
   if (!deviceId) throw new Error('E2E_DEVICE_ID에 기기 UDID 지정 필요');
 
+  return deviceId;
+};
+
+const iosContainer = (deviceId) => ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
+
+// `copy from` 오류로는 파일 부재와 연결 실패 구분 불가. `info files` 목록으로 존재 확인
+const iosDeviceHasManifest = (deviceId) => {
+  const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
+  const filesPath = join(workDirectory, 'files.json');
+
+  try {
+    devicectl('device', 'info', 'files', ...iosContainer(deviceId), '--json-output', filesPath);
+
+    return JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+  } finally {
+    rmSync(workDirectory, { recursive: true, force: true });
+  }
+};
+
+// `manifest.json` 존재 여부로 새로 설치 상태 판정. 일반 실행의 저장값 변경 시 생성
+const checkIosDeviceClean = () => {
+  const deviceId = iosDeviceId();
+
+  if (iosDeviceHasManifest(deviceId)) throw new Error(`${deviceId}: AsyncStorage manifest.json 존재. 앱 재설치 후 첫 실행 전에 REINSTALL=1 실행 필요`);
+};
+
+const seedIosDevice = (values, removedKeys) => {
+  const deviceId = iosDeviceId();
   const workDirectory = mkdtempSync(join(tmpdir(), 'tadak-e2e-'));
 
   try {
@@ -144,13 +141,9 @@ const seedIosDevice = (values, removedKeys) => {
     for (const { processIdentifier } of running) devicectl('device', 'process', 'terminate', '--device', deviceId, '--pid', String(processIdentifier));
 
     const manifestPath = join(workDirectory, 'manifest.json');
-    const container = ['--device', deviceId, '--domain-type', 'appDataContainer', '--domain-identifier', BUNDLE_IDENTIFIER];
-
-    // `copy from` 실패는 파일 없음과 연결 오류를 구분할 수 없어 목록으로 파일 존재 확인
+    const container = iosContainer(deviceId);
     // 연결 오류를 파일 없음으로 처리하면 타이머 값 외의 기존 저장값이 삭제됨
-    const filesPath = join(workDirectory, 'files.json');
-    devicectl('device', 'info', 'files', ...container, '--json-output', filesPath);
-    const hasManifest = JSON.parse(readFileSync(filesPath, 'utf8')).result.files.some((file) => file.relativePath === IOS_MANIFEST_PATH);
+    const hasManifest = iosDeviceHasManifest(deviceId);
 
     // 앱을 한 번도 실행하지 않았으면 파일 없음. `copy to`가 상위 폴더를 생성하고 앱이 첫 실행에서 읽음
     let stored = {};
@@ -236,10 +229,13 @@ const seedAndroid = (values, removedKeys) => {
 };
 
 const main = () => {
-  const selected = scenarioArg();
-  const scenario = selected?.scenario;
-  const { values, removedKeys } =
-    selected === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [TEST_DATE_OFFSET_KEY] } : SCENARIOS[selected.name](selected.value);
+  if (process.argv.includes('--check-clean')) {
+    checkIosDeviceClean();
+    return;
+  }
+
+  const scenario = scenarioArg();
+  const { values, removedKeys } = scenario === undefined ? { values: { ...E2E_MINUTES, ...E2E_DISMISSED_NOTICES }, removedKeys: [] } : SCENARIOS[scenario]();
   const seed = { android: seedAndroid, 'ios-device': seedIosDevice }[argValue('--platform')] ?? seedIos;
   const deviceId = seed(values, removedKeys);
 

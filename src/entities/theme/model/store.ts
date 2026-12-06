@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { EMPTY_SELECTION, loadTestDateOffset, loadThemeSelection, saveThemeSelection } from '../api/storage';
+import { EMPTY_SELECTION, loadThemeSelection, saveThemeSelection } from '../api/storage';
 import { THEMES, type ThemeId } from '../config/themes';
 
 import { resolveTheme } from './resolveTheme';
@@ -28,9 +28,7 @@ const getDisplayedTheme = (): ThemeId => {
  * @returns 복원 완료 시 이행하는 Promise
  */
 export const restoreTheme = async (): Promise<void> => {
-  // 개발 빌드에서만 실기기 테스트가 저장한 보정값 적용. 기기 시계를 변경하면 다른 앱의 서버 인증서 확인이 실패
-  const offset = __DEV__ ? await loadTestDateOffset() : 0;
-  startDate = new Date(Date.now() + offset);
+  startDate = new Date();
 
   return selectionSetting.restore();
 };

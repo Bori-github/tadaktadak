@@ -177,6 +177,7 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 - 측정 기기: iPhone 12 mini, iOS 27.2.1
 - 실행: `sh scripts/device-test/ios/run.sh`. 기기는 `UDID`, 팀 ID는 `DEVELOPMENT_TEAM` 환경 변수로 지정하며, 없으면 연결된 첫 기기와 `.env`의 `EXPO_APPLE_TEAM_ID`를 사용
 - UI 자동화 암호는 실행 시작 시 1회 입력
+- 실행 순서: 앱 삭제, 릴리즈 빌드 재설치 → `REINSTALL=1` 실행 → 일반 실행. `REINSTALL=1`은 AsyncStorage `manifest.json`이 있으면 중단
 
 ### 조작
 
@@ -200,20 +201,20 @@ XCUITest 러너 앱을 기기에 설치해 앱, 단축어 앱, 홈 화면을 조
 | 단축어 Spotlight 표시     | 단축어 이름 전체로 검색. 앱 이름만 검색하면 단축어가 「더 보기」 안에 표시됨. 웹 검색 제안 셀도 라벨이 같아 식별자 `AppViewResultCell`로 구분                                |
 | Live Activity             | 알림 센터에서 Live Activity 정지 버튼(라벨에 `icon-stop` 포함) 확인                                                                                                          |
 | 완료 알림                 | 알림 센터 또는 완료 시점 홈 화면 배너로 확인                                                                                                                                 |
-| 남은 시간                 | 개발 패널의 `remaining-seconds`. 개발 빌드에서만 표시                                                                                                                        |
+| 남은 시간                 | 알림 센터 Live Activity의 `m:ss` 라벨 중 정지 버튼 frame의 Y 범위 안 텍스트. 24시간제 알림 센터 시각(「14:34」) 제외용                                                       |
 | 이미 시작한 타이머 토스트 | `start-rejected-toast`                                                                                                                                                       |
 | 영어 문구                 | 단축어 앱을 `launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]`로 실행. 기기 언어는 변경하지 않음                                                       |
-| 앱 새로 설치              | `run.sh`를 `REINSTALL=1`로 실행. `xcrun devicectl device uninstall app`과 `install app`으로 재설치. TestFlight 설치본은 `.app` 파일이 없어 사용 불가                         |
+| 앱 새로 설치              | 앱 삭제 후 릴리즈 빌드를 다시 설치하고, 앱을 실행하기 전에 `run.sh`를 `REINSTALL=1`로 실행                                                                                   |
 | 배경음 재생               | 테스트 러너의 `AVAudioSession.sharedInstance().isOtherAudioPlaying`. 배경음 재생 중 `true`, 정지 시 `false`                                                                  |
 | 진동 요청                 | 별도 터미널에서 `sudo log collect --device-udid <UDID> --last 5m --output <파일>.logarchive` 후 앱 프로세스의 `AVHapticPlayerChannel sendEvents` 기록 검색. 관리자 암호 필요 |
 
 ### 겨울 테마 테스트
 
-- 실행: `TESTS="WinterThemeUITests" sh scripts/device-test/ios/run.sh`. 메서드 하나는 `TESTS="WinterThemeUITests/test2MidnightCrossing"`처럼 지정하며, 여러 개는 공백으로 구분
-- 테마 기준 날짜 지정: 테스트가 `SEED`로 `no-theme:<날짜>T<시각>`(새로 설치) 또는 `date:<날짜>T<시각>`(테마 선택 이력 유지)을 요청하면 `set-e2e-timer-minutes.mjs`가 「지정 시각 − 현재 시각」을 `test.dateOffset`에 저장하고, 앱은 개발 빌드에서만 이 값을 테마 기준 시각에 더함
+- 실행: `TESTS="WinterThemeUITests" sh scripts/device-test/ios/run.sh`. 메서드 하나는 `TESTS="WinterThemeUITests/test2LiveActivity"`처럼 지정하며, 여러 개는 공백으로 구분
+- 날짜 조건 케이스(TC-SETTINGS-011, 014~021, 023): iOS 실기기에서 제외. Jest `store.test.ts`와 Android `theme.sh`가 확인
 - 표시 중인 테마: 설정 화면 `settings-theme` 라벨
 - 테마 선택 표시: 테마 행의 `isSelected`. 앱이 체크 상태를 `accessibilityState.selected`로 노출
-- 타이머 화면 배경색: `XCUIScreen.main.screenshot()`의 빈 곳 4점 픽셀과 `canvas` 토큰 비교. 좌표는 iPhone 12 mini(375x812포인트) 기준. 토큰 값은 `run.sh`가 `TEST_RUNNER_` 환경 변수로 전달
+- 타이머 화면 배경색: `XCUIScreen.main.screenshot()`의 빈 곳 4점 픽셀과 `canvas` 토큰 비교. 좌표는 화면 크기별로 iPhone 12 mini(375x812포인트), iPad Pro 11형 2세대(834x1194포인트) 기준. 토큰 값은 `run.sh`가 `TEST_RUNNER_` 환경 변수로 전달
 - Live Activity 테마: 알림 센터 정지 버튼 라벨의 이미지 이름. 예: `button-round-enabled-winter, icon-stop`
 
 ### 기기 날짜를 변경하지 않는 이유

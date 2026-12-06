@@ -22,8 +22,8 @@ let FOCUS_DONE_SECONDS: UInt32 = 65
 let TIMER_SECONDS = 60
 // 토스트 표시 3.5초에 여유 0.5초
 let TOAST_CHECK_SECONDS: UInt32 = 4
-// 단축어 실행부터 남은 시간을 읽기까지의 지연 허용
-let READ_DELAY_SECONDS = 3
+// 남은 시간 `m:ss`의 초 미만 절사 오차 허용
+let REMAINING_TOLERANCE_SECONDS = 3
 
 /// 실기기 UI 테스트 공통 앱 핸들과 조작
 class DeviceUITestCase: XCTestCase {
@@ -48,6 +48,8 @@ class DeviceUITestCase: XCTestCase {
     func launchIdle() {
         app.launch()
         _ = element("controls-play").waitForExistence(timeout: 60)
+        // 개발 패널(`throw-error`)은 개발 빌드에만 표시
+        if element("throw-error").exists { print("WARN\t경고: 개발 빌드. 릴리즈 빌드로 실행 필요") }
         // 권한을 선택하지 않은 상태면 첫 실행마다 알림 권한 요청 창 표시
         let allow = springboard.alerts.buttons["허용"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
@@ -107,15 +109,32 @@ class DeviceUITestCase: XCTestCase {
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
     }
 
-    /// 개발 패널의 남은 시간(초). 값이 없으면 -1
-    func remainingSeconds() -> Int {
-        Int(element("remaining-seconds").label) ?? -1
+    // 24시간제 알림 센터 시각(「14:34」) 제외. 정지 버튼 frame의 Y 범위 안 텍스트만 조회
+    private func liveActivityRemainingLabel() -> String? {
+        let stop = liveActivityStop
+        guard stop.exists else { return nil }
+        let row = stop.frame
+        return springboard.staticTexts.matching(NSPredicate(format: "label MATCHES '^[0-9]+:[0-9]{2}$'")).allElementsBoundByIndex
+            .first { (row.minY...row.maxY).contains($0.frame.midY) }?.label
     }
 
-    func isRemainingKept(startedAt: Date) -> Bool {
-        let expected = TIMER_SECONDS - Int(Date().timeIntervalSince(startedAt))
-        let seconds = remainingSeconds()
-        return 0 <= seconds && seconds <= expected + READ_DELAY_SECONDS
+    /// 홈 화면 이동, 알림 센터 열기/닫기 포함
+    /// - Returns: 남은 시간(초)과 조회 시각. 미표시 시 `nil`
+    func liveActivityRemaining() -> (seconds: Int, at: Date)? {
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        return readNotificationCenter { () -> (seconds: Int, at: Date)? in
+            let parts = self.liveActivityRemainingLabel()?.split(separator: ":").compactMap { Int($0) } ?? []
+            return parts.count == 2 ? (parts[0] * 60 + parts[1], Date()) : nil
+        }
+    }
+
+    /// - Returns: Live Activity 남은 시간(초, 미표시 시 -1), 조회 시각 기준 예상 남은 시간 이하 여부
+    func readRemaining(startedAt: Date) -> (seconds: Int, kept: Bool) {
+        guard let read = liveActivityRemaining() else { return (-1, false) }
+        let expected = TIMER_SECONDS - Int(read.at.timeIntervalSince(startedAt))
+        // 종료된 타이머의 Live Activity(「0:00」) 제외
+        return (read.seconds, 0 < read.seconds && read.seconds <= expected + REMAINING_TOLERANCE_SECONDS)
     }
 
     func wait(until seconds: Double, from start: Date) {
@@ -125,7 +144,7 @@ class DeviceUITestCase: XCTestCase {
 
     /// `run.sh`에 저장값 변경 요청 후 `run.sh`가 앱을 종료, 재실행할 때까지 대기
     /// 저장값이 기기의 앱 데이터 폴더에 있어 Mac에서만 변경 가능
-    /// - Parameter scenario: `set-e2e-timer-minutes.mjs`의 시나리오. `default`는 집중/휴식 타이머 1분
+    /// - Parameter scenario: `set-e2e-timer-minutes.mjs`의 `SCENARIOS` 키
     /// - Returns: 앱 종료와 재실행 확인 여부
     func requestSeed(_ scenario: String) -> Bool {
         app.activate()
@@ -171,18 +190,21 @@ class DeviceUITestCase: XCTestCase {
         notificationCenterLabel(target) != nil
     }
 
-    /// 알림 센터를 열어 `target` 라벨을 읽은 뒤 닫기
-    /// 드래그 후 알림 센터가 열리지 않는 경우가 있어 최대 3회 시도
-    /// - Returns: `target` 라벨. 표시되지 않으면 `nil`
     func notificationCenterLabel(_ target: XCUIElement) -> String? {
+        readNotificationCenter { target.exists ? target.label : nil }
+    }
+
+    /// 드래그 제스처로 알림 센터가 열리지 않는 경우 대비, 최대 3회 시도
+    /// - Returns: `read` 결과. 3회 모두 `nil`이면 `nil`
+    func readNotificationCenter<T>(_ read: () -> T?) -> T? {
         for _ in 0..<3 {
             springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0))
                 .press(forDuration: 0.01, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)), withVelocity: .fast, thenHoldForDuration: 0)
             sleep(2)
-            let label = target.exists ? target.label : nil
+            let value = read()
             XCUIDevice.shared.press(.home)
             sleep(1)
-            if label != nil { return label }
+            if value != nil { return value }
         }
         return nil
     }
