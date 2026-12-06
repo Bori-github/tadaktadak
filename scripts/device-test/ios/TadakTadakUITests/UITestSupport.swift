@@ -55,6 +55,7 @@ class DeviceUITestCase: XCTestCase {
         if allow.waitForExistence(timeout: 5) { allow.tap() }
         // 스플래시가 재생 버튼을 덮는 동안의 터치는 무시됨
         _ = element("splash").waitForNonExistence(timeout: 20)
+        dismissAppIconAlert()
         let stop = element("controls-stop")
         if stop.exists && stop.isEnabled {
             stop.tap()
@@ -84,6 +85,16 @@ class DeviceUITestCase: XCTestCase {
         let name = shortcuts.staticTexts[label]
         _ = name.waitForExistence(timeout: 5)
         return name.exists ? shortcuts.buttons["play.fill"].firstMatch : name
+    }
+
+    /// 앱이 표시 테마에 맞춰 아이콘을 변경할 때 표시되는 시스템 알림 닫기
+    func dismissAppIconAlert() {
+        let alert = springboard.alerts.containing(NSPredicate(format: "label CONTAINS '아이콘을 변경했습니다'")).firstMatch
+        guard alert.waitForExistence(timeout: 3) else { return }
+        // 버튼: 「확인」
+        alert.buttons.firstMatch.tap()
+        // 알림이 닫히는 동안 앱 터치가 무시되어 닫힐 때까지 대기
+        _ = alert.waitForNonExistence(timeout: 5)
     }
 
     var toast: XCUIElement { element("start-rejected-toast") }
