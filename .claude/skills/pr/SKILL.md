@@ -61,6 +61,13 @@ description: 타닥타닥 저장소에 Pull Request를 만들 때 쓴다. 사용
     - 담당자는 `@me`(현재 인증 사용자)로 배정한다. 계정명을 하드코딩하지 않는다
     - 브랜치 이름의 TASK ID 번호로 WBS 행을 조회해 `PR` 속성에 PR 주소를 입력한다
 
+12. **CI 결과 확인** — `gh pr checks --json name`의 결과에 `check`가 나타날 때까지 확인한 뒤, `gh pr checks --watch`를 `run_in_background`로 실행한다.
+    - 완료 알림을 받으면 `gh pr checks --json name,bucket,link`로 결과를 확인한다. `skipping`, `cancel`은 실패로 보지 않는다
+      - 모두 통과: 결과를 한 줄로 보고한다
+      - `link`가 `actions/runs/`를 포함하는 검사 실패: `runs/` 뒤의 run ID로 `gh run view <run ID> --log-failed`를 실행해 원인을 확인하고, 로컬에서 수정한 뒤 보고한다
+      - 그 밖의 검사 실패: Chromatic 검사이므로 `link`와 함께 화면 변경 승인이 필요한지 사용자에게 확인을 요청한다
+    - 수정을 push한 뒤에는 이 단계를 다시 실행한다
+
 ## 규칙
 
 - push, PR 생성, 라벨 부여 같은 외부 작업은 반드시 먼저 확인받는다. 승인 전에는 실행하지 않는다
