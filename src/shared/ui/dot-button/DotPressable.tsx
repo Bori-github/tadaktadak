@@ -1,7 +1,7 @@
 import { type JSX, type ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
-import { BUTTON_TOUCH_PADDING } from '@/shared/constants';
+import { BUTTON_TOUCH_PADDING } from '@/shared/config';
 
 type DotPressableProps = {
   /** 버튼 가로 (px) */

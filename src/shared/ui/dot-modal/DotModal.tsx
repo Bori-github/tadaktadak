@@ -2,7 +2,7 @@ import { useEffect, type JSX, type ReactNode } from 'react';
 import { BackHandler, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 import { IconButton, createBackIcon, createCloseIcon } from '@/shared/ui/icon-button';

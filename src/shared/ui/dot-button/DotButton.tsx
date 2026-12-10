@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Canvas } from '@shopify/react-native-skia';
 
-import { BUTTON_SIZE_IN_DOTS } from '@/shared/constants';
+import { BUTTON_SIZE_IN_DOTS } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 import { type GridIcon } from '@/shared/ui/dot-icon';

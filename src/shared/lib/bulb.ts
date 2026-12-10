@@ -1,5 +1,5 @@
 import { noise } from './noise';
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 
 /** 5분 전구 인접 1분 전구의 최소 각도 오프셋 (도). 미만 시 작은 시계판에서 격자 반올림으로 맞닿음 */
 const MIN_DEGREES_FROM_MAJOR_TICK = 1;

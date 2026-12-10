@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { BUTTON_SIZE_IN_DOTS, type MajorItemHeightInDots } from '@/shared/constants';
+import { BUTTON_SIZE_IN_DOTS, type MajorItemHeightInDots } from '@/shared/config';
 import {
   BONFIRE_COLD_7,
   BONFIRE_COLD_9,

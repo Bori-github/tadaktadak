@@ -5,7 +5,7 @@ import { DIAL_ITEM_STYLES } from '../config/items';
 import { TICK_NUMBERS } from '../config/ticks';
 import { drawBloom, getBloomGradient, glowSprites, type GlowRadius } from '../lib/bloom';
 import { useChaseBoosts } from '../model/chase';
-import { COLOR_TOKENS, DOT_SIZE } from '@/shared/constants';
+import { COLOR_TOKENS, DOT_SIZE } from '@/shared/config';
 import { SOFT_SAMPLING, bulbCenter } from '@/shared/lib';
 
 type PeakGlowProps = {

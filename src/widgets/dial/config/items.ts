@@ -1,5 +1,5 @@
 import { type ThemeId } from '@/entities/theme';
-import { COLOR_TOKENS, type MajorItemHeightInDots } from '@/shared/constants';
+import { COLOR_TOKENS, type MajorItemHeightInDots } from '@/shared/config';
 import { bulbCenter, type DialPlacement } from '@/shared/lib';
 import {
   BONFIRE_COLD_7,

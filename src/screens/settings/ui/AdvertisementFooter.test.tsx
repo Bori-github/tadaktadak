@@ -101,8 +101,8 @@ describe('설정 화면 하단 구분선과 광고 배너', () => {
       Object.assign(globalThis, { __DEV__: false });
       // 새로 불러온 모듈이 `render`와 다른 React를 쓰면 `Invalid hook call`로 실패해 같은 React를 쓰도록 지정
       jest.doMock('react', () => React);
-      jest.doMock('@/shared/constants', () => ({
-        ...jest.requireActual<object>('@/shared/constants'),
+      jest.doMock('@/shared/config', () => ({
+        ...jest.requireActual<object>('@/shared/config'),
         ENV: { ADMOB_IOS_BANNER_UNIT_ID: undefined, ADMOB_ANDROID_BANNER_UNIT_ID: undefined },
       }));
       IsolatedAdvertisementFooter = jest.requireActual<{ AdvertisementFooter: typeof AdvertisementFooter }>('./AdvertisementFooter').AdvertisementFooter;

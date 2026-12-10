@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
 import { DotButton, DotButtonFace } from './DotButton';
-import { BUTTON_SIZE_IN_DOTS } from '@/shared/constants';
+import { BUTTON_SIZE_IN_DOTS } from '@/shared/config';
 import { figmaDesign } from '@/shared/lib';
 
 import { PLAY_ICON } from '@/shared/ui/dot-icon';

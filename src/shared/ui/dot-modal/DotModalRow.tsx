@@ -2,7 +2,7 @@ import { type JSX, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Canvas } from '@shopify/react-native-skia';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 import { ChevronIcon, RectIconShape, type RectIcon } from '@/shared/ui/dot-icon';

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { Dimensions, Platform } from 'react-native';
 
-import { BUTTON_SIZE_IN_DOTS } from '@/shared/constants';
+import { BUTTON_SIZE_IN_DOTS } from '@/shared/config';
 
 import { DEVICE_NAMES, DEVICES, type DeviceName } from './devices';
 import { resolveLayout, getFormFactor, type FormFactor } from './responsive';

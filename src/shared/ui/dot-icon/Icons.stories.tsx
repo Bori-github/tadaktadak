@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Canvas } from '@shopify/react-native-skia';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { figmaDesign, type Palette, usePalette } from '@/shared/lib';
 
 import { DotSprite } from '@/shared/ui/dot-sprite';

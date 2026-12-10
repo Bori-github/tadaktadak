@@ -1,4 +1,4 @@
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 import { DEFAULT_PALETTE, createPalette, type Palette } from '@/shared/lib';
 
 /** 테마 선택 화면 표시 순서 */

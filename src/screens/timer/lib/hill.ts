@@ -1,4 +1,4 @@
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 import { gridDots, noise, topLeftOnGrid, type ColoredDot } from '@/shared/lib';
 
 const WINTER = COLOR_TOKENS.winter;

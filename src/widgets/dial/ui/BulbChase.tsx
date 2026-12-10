@@ -4,7 +4,7 @@ import { memo, useMemo } from 'react';
 import { DIAL_ITEM_STYLES } from '../config/items';
 import { TICK_NUMBERS } from '../config/ticks';
 import { useChaseBoosts } from '../model/chase';
-import { type MajorItemHeightInDots } from '@/shared/constants';
+import { type MajorItemHeightInDots } from '@/shared/config';
 import { DOT_SAMPLING, bulbCenter, drawSprites, packSprites, topLeftOnGrid } from '@/shared/lib';
 
 type BulbChaseProps = {

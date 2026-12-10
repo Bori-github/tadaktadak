@@ -12,7 +12,7 @@ import { translate, useLanguage, useSelectedLanguage } from '@/entities/language
 import { useDisplayedTheme } from '@/entities/theme';
 import { isHapticsSupported, previewVibration, setVibrationEnabled, TOGGLE_PATTERN, useVibrationEnabled } from '@/entities/vibration';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { resolveLayout, getFormFactor, type RootStackParamList } from '@/shared/lib';
 
 import { LANGUAGE_ICON, MORE_ICON, THEME_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';

@@ -10,7 +10,7 @@ import { clockwisePhase } from '../lib/phase';
 import { useFlickerStep } from '../model/flicker';
 import { useDisplayedTheme } from '@/entities/theme';
 import { ignitionProgress } from '@/entities/timer';
-import { DOT_SIZE, type MajorItemHeightInDots } from '@/shared/constants';
+import { DOT_SIZE, type MajorItemHeightInDots } from '@/shared/config';
 import { DOT_SAMPLING, SOFT_SAMPLING, drawSprites, packSprites, topLeftOnGrid, type Palette } from '@/shared/lib';
 import { MARKER, getSpriteColors } from '@/shared/ui/dot-sprite';
 
