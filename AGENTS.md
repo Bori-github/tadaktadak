@@ -43,13 +43,16 @@
 - `pnpm e2e:ios`: Maestro
 - `pnpm e2e:android`: Maestro
 
-## 작업 순서
+## 작업 시 유의사항
 
 - 디자인 결정을 변경할 때: 피그마와 `DESIGN.md` 중 한쪽을 수정하면 다른 쪽도 같은 작업에서 수정한다
 - 색을 변경할 때
   - 피그마 변수를 수정하고, 같은 이름과 값을 `src/shared/config/colorTokens.json`에 반영한다
   - 코드와 문서는 색 값 대신 변수 이름을 사용한다
 - 상수를 변경할 때: `DESIGN.md`에서 그 값을 사용하는 표를 같은 커밋에서 수정한다. Layout 겹침 검산의 개체 중심 반지름 하한 표와 Responsive Behavior의 구간별 결과는 상수에서 파생된 값이므로 함께 수정한다
+- 파일이나 폴더의 경로나 이름을 변경할 때
+  - `git diff --name-status -M origin/main`으로 이름이 바뀐 파일을 확인한다
+  - 이전 경로, 이전 파일 이름, 이전 폴더 경로를 `git grep -n -F '<검색어>'`로 저장소 전체에서 검색해 같은 커밋에서 수정한다
 - 시계판에 개체를 추가할 때: `src/shared/lib/overlap.test.ts`의 원주 방향 검사에 새 개체의 쌍을 추가한다
 - `src/shared/ui` 컴포넌트를 추가하거나 props를 변경할 때
   - 피그마: 같은 이름의 Component set에 Variant를 추가한다
