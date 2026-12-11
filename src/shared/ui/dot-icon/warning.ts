@@ -1,4 +1,4 @@
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 /** 피그마 `icon-warning`. 좌우 대칭을 위해 x가 2px 격자에서 1px 어긋나 좌표로 그림 */
 export const WARNING_ICON: RectIcon = {

@@ -1,4 +1,4 @@
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 /**
  * `icon-notification-off` 아이콘

@@ -1,4 +1,4 @@
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 export const THEME_ICON: RectIcon = {
   boxSize: 24,
