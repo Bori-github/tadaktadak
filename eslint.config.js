@@ -63,6 +63,12 @@ module.exports = [
     },
   },
   {
+    files: ['src/{screens,widgets,features,entities}/*/*/**/index.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [...typescriptRules['no-restricted-syntax'], { selector: 'Program', message: '슬라이스 index는 슬라이스 루트 `index.ts` 하나만 둔다' }],
+    },
+  },
+  {
     files: ['modules/**/*.ts'],
     plugins: { unicorn },
     rules: {
