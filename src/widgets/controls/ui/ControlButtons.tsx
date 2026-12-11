@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { playIcon } from '../lib/state';
+import { playIcon } from '../lib/playIcon';
 
 import { isReadyPhase, type TimerPhase } from '@/entities/timer';
 import { playVibration } from '@/entities/vibration';
