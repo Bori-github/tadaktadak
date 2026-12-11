@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { restoreTheme, selectTheme, useDisplayedTheme } from './store';
+import { restoreTheme, selectTheme, useDisplayedTheme } from './themeSelection';
 
 const DECEMBER = new Date(2026, 11, 15);
 const NEXT_MARCH = new Date(2027, 2, 15);

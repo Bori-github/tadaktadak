@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { EMPTY_SELECTION, loadThemeSelection, saveThemeSelection } from '../api/storage';
+import { EMPTY_SELECTION, loadThemeSelection, saveThemeSelection } from '../api/themeSelectionStorage';
 import { THEMES, type ThemeId } from '../config/themes';
 
 import { resolveTheme } from './resolveTheme';
