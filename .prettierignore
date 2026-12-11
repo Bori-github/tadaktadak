@@ -6,4 +6,5 @@ pnpm-lock.yaml
 CHANGELOG.md
 
 # lottie files
-assets/lottie/
+src/app/ui/splash/*.json
+src/app/ui/root-error-screen/*.json
