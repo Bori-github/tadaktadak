@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/storage';
+import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/enabledStorage';
 
 import { createStoredSetting } from '@/shared/lib';
 

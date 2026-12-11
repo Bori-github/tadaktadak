@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
-import { setAmbientSoundEnabled } from './store';
+import { setAmbientSoundEnabled } from './enabled';
 import { useAmbientSoundPlayback } from './playback';
 
 type MockPlayer = { loop: boolean; volume: number; isPlaying: boolean; isRemoved: boolean };
