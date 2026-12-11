@@ -1,4 +1,4 @@
-export { loadMinutes, loadSession, saveMinutes, saveSession } from './api/sessionStorage';
+export { loadMinutes, loadSession, saveMinutes, saveSession } from './api/timerStorage';
 export { COMPLETED_EFFECT_MS } from './config/effect';
 export { completedEffectRemainingMs, completedEffectStartedAt } from './lib/effect';
 export { MINUTE_IN_MS, TIMER_DEFAULT, TIMER_RANGE } from './config/minutes';

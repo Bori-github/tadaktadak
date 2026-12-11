@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/enabledStorage';
+import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/ambientSoundStorage';
 
 import { restoreAmbientSoundEnabled, setAmbientSoundEnabled, useAmbientSoundEnabled } from './enabled';
 
