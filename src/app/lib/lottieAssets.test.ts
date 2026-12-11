@@ -53,12 +53,12 @@ const DOT = 2;
 const SPLASH_DIRECTORY = join(process.cwd(), 'src/app/ui/splash');
 const ERROR_DIRECTORY = join(process.cwd(), 'src/app/ui/root-error-screen');
 const readLottie = (path: string): LottieFile => JSON.parse(readFileSync(path, 'utf8'));
-const readLotties = (directory: string, prefix: string): { file: string; lottie: LottieFile }[] =>
+const readLotties = (directory: string): { file: string; lottie: LottieFile }[] =>
   readdirSync(directory)
-    .filter((file) => file.startsWith(prefix) && file.endsWith('.json'))
+    .filter((file) => file.endsWith('.json'))
     .map((file) => ({ file, lottie: readLottie(join(directory, file)) }));
-const SPLASH_LOTTIES = readLotties(SPLASH_DIRECTORY, 'splash-');
-const ERROR_LOTTIES = readLotties(ERROR_DIRECTORY, 'error-');
+const SPLASH_LOTTIES = readLotties(SPLASH_DIRECTORY);
+const ERROR_LOTTIES = readLotties(ERROR_DIRECTORY);
 const LOTTIES = [...SPLASH_LOTTIES, ...ERROR_LOTTIES];
 const FILES = LOTTIES.map(({ file }) => file);
 
