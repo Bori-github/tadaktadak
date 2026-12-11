@@ -2,7 +2,7 @@ import { memo, useEffect, useState, type JSX } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Canvas } from '@shopify/react-native-skia';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 import { type RectIcon, RectIconShape } from '@/shared/ui/dot-icon';

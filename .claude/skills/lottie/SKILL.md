@@ -1,6 +1,6 @@
 ---
 name: lottie
-description: 스플래시나 에러 화면의 Lottie를 만들거나 바꿀 때 사용한다. 사용자가 "Lottie", "로띠", "스플래시 애니메이션", "에러 화면 애니메이션"이라고 하거나 `assets/lottie/` 파일을 바꾸면 이 스킬을 사용한다.
+description: 스플래시나 에러 화면의 Lottie를 만들거나 바꿀 때 사용한다. 사용자가 "Lottie", "로띠", "스플래시 애니메이션", "에러 화면 애니메이션"이라고 하거나 `splash-*.json`, `error-*.json` 파일을 바꾸면 이 스킬을 사용한다.
 ---
 
 # Lottie 규칙
@@ -16,15 +16,15 @@ description: 스플래시나 에러 화면의 Lottie를 만들거나 바꿀 때 
 ### 파일
 
 - 경로
-  - 스플래시: `assets/lottie/splash-<테마 ID>.json`
-  - 에러 화면: `assets/lottie/error-<테마 ID>.json`
+  - 스플래시: `src/app/ui/splash/splash-<테마 ID>.json`
+  - 에러 화면: `src/app/ui/root-error-screen/error-<테마 ID>.json`
   - 테마 ID: `src/entities/theme/config/themes.ts`의 `THEME_IDS`
 - 테마 추가 시 함께 수정
   - `src/app/ui/splash/Splash.tsx`의 `SPLASH_ANIMATIONS`
   - `src/app/ui/root-error-screen/RootErrorScreen.tsx`의 `ERROR_ANIMATIONS`
   - 누락 시 `Record<ThemeId, …>` 타입 검사 실패
 - 두 화면은 표시 중인 테마의 Lottie만 `require`로 로드
-- `assets/lottie/`는 `.prettierignore` 대상. 한 줄 JSON 유지
+- 두 경로의 JSON은 `.prettierignore` 대상. 한 줄 JSON 유지
 
 ### 캔버스
 
@@ -58,7 +58,7 @@ description: 스플래시나 에러 화면의 Lottie를 만들거나 바꿀 때 
 - **0프레임 = 네이티브 로고**
   - 이유: 로고 이미지를 숨기는 프레임에 Lottie 0프레임이 같은 자리를 이어받음
   - 위반 시: 재생 시작 프레임에 로고가 다른 그림으로 바뀜
-  - 로고 도트 출처: `assets/lottie/splash-campfire.json` 0프레임의 `logs`, `match` 레이어. 새 스플래시는 이 두 레이어의 도트를 같은 좌표/색으로 0프레임에 배치
+  - 로고 도트 출처: `src/app/ui/splash/splash-campfire.json` 0프레임의 `logs`, `match` 레이어. 새 스플래시는 이 두 레이어의 도트를 같은 좌표/색으로 0프레임에 배치
   - 네이티브 로고(`assets/bootsplash/logo.png`)를 바꾸면 모든 스플래시 Lottie의 0프레임을 함께 수정
 - **배경색 레이어 없음**
   - 이유: 캔버스가 로고 비율로 스케일되어 화면 전체를 덮지 못함
@@ -143,7 +143,7 @@ description: 스플래시나 에러 화면의 Lottie를 만들거나 바꿀 때 
 ## 4. 적용 순서
 
 1. 위 규칙으로 스플래시/에러 화면 Lottie 작성
-2. `assets/lottie/splash-<테마 ID>.json`, `assets/lottie/error-<테마 ID>.json`으로 저장
+2. 「파일」의 경로로 저장
 3. 새 테마면 `SPLASH_ANIMATIONS`, `ERROR_ANIMATIONS`에 항목 추가
 4. `pnpm check`, `pnpm test` 실행
 5. 실기기 확인

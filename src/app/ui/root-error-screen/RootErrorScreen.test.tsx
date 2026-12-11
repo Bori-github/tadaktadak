@@ -72,7 +72,7 @@ describe('에러 화면', () => {
   it('모든 테마에서 다시 시작 버튼이 Lottie 캔버스 안에 놓인다', async () => {
     for (const themeId of THEME_IDS) {
       jest.mocked(useDisplayedTheme).mockReturnValue(themeId);
-      const { h: canvasHeight } = JSON.parse(readFileSync(join(process.cwd(), 'assets/lottie', `error-${themeId}.json`), 'utf8'));
+      const { h: canvasHeight } = JSON.parse(readFileSync(join(__dirname, `error-${themeId}.json`), 'utf8'));
       const { unmount } = await render(<RootErrorScreen />);
       const { top, height } = StyleSheet.flatten(screen.getByRole('button').props.style);
 

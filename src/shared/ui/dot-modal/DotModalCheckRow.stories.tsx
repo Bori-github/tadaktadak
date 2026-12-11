@@ -2,7 +2,7 @@ import { type JSX } from 'react';
 import { View } from 'react-native';
 import { type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { figmaDesign } from '@/shared/lib';
 
 import { CONTENT_WIDTH } from './DotModal';

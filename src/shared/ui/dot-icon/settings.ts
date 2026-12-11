@@ -1,4 +1,4 @@
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 /** `icon-settings` 아이콘 */
 export const SETTINGS_ICON: RectIcon = {

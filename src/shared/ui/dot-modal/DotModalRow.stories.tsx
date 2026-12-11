@@ -2,7 +2,7 @@ import { type ComponentProps } from 'react';
 import { View } from 'react-native';
 import { type Decorator, type Meta, type StoryObj } from '@storybook/react-native-web-vite';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { figmaDesign } from '@/shared/lib';
 
 import { LANGUAGE_ICON, MORE_ICON, VIBRATION_ICON } from '@/shared/ui/dot-icon';

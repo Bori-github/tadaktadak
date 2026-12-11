@@ -2,7 +2,7 @@ import { useMemo, type JSX } from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Canvas, ImageSVG, Skia } from '@shopify/react-native-skia';
 
-import { BUTTON_TOUCH_PADDING, DOT_SIZE } from '@/shared/constants';
+import { BUTTON_TOUCH_PADDING, DOT_SIZE } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 /** 배율 1의 논리 픽셀. 피그마 `button-modal-close` */

@@ -67,3 +67,7 @@ yarn-error.*
 
 # 개발 중에만 보는 문서
 .claude/prd/
+
+# 외부 에이전트 Skill. `npx skills@1.10.1 install`로 skills-lock.json 기준 복원
+/.agents/skills/
+/.claude/skills/feature-sliced-design

@@ -1,5 +1,5 @@
 import { pointOnDial } from './geometry';
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 import { bulbCenter, type ColoredDot, type DialPlacement } from '@/shared/lib';
 
 const WIRE_COLOR = COLOR_TOKENS.winter['wreath/wire'];

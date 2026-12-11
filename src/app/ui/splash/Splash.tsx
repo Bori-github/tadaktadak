@@ -18,8 +18,8 @@ interface SplashLottie {
 
 // 표시하지 않는 테마의 Lottie는 평가하지 않도록 테마별 require
 const SPLASH_ANIMATIONS: Record<ThemeId, () => SplashLottie> = {
-  campfire: () => require('@assets/lottie/splash-campfire.json'),
-  winter: () => require('@assets/lottie/splash-winter.json'),
+  campfire: () => require('./splash-campfire.json'),
+  winter: () => require('./splash-winter.json'),
 };
 
 const FADE_MS = 300;

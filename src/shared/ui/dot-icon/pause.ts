@@ -1,4 +1,4 @@
-import { type GridIcon } from './types';
+import { type GridIcon } from './iconShape';
 
 export const PAUSE_ICON: GridIcon = [
   '..III..III..',

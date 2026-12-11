@@ -2,9 +2,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
-import { useAmbientSoundEnabled } from './store';
+import { useAmbientSoundEnabled } from './enabled';
 
-const FIRE_LOOP = require('../../../../assets/sounds/fire-loop.m4a');
+const FIRE_LOOP = require('./fire-loop.m4a');
 
 const FADE_IN_MS = 2000;
 const FADE_STEP_MS = 50;

@@ -20,8 +20,8 @@ interface ErrorLottie extends DotLottie {
 
 // 표시하지 않는 테마의 Lottie는 평가하지 않도록 테마별 require
 const ERROR_ANIMATIONS: Record<ThemeId, () => ErrorLottie> = {
-  campfire: () => require('@assets/lottie/error-campfire.json'),
-  winter: () => require('@assets/lottie/error-winter.json'),
+  campfire: () => require('./error-campfire.json'),
+  winter: () => require('./error-winter.json'),
 };
 
 // 그림 하단에서 문구 상단까지, 문구 상단에서 버튼 상단까지

@@ -1,4 +1,4 @@
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 export const VIBRATION_ICON: RectIcon = {
   boxSize: 24,

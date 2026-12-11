@@ -1,7 +1,7 @@
 import { Skia, TileMode, type SkColor, type SkImage, type SkRect } from '@shopify/react-native-skia';
 
 import { clockwisePhase } from './phase';
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 
 /** 5분 개체, 1분 개체 빛 반지름 (논리 픽셀, 배율 1) */
 export type GlowRadius = { major: number; minor: number };

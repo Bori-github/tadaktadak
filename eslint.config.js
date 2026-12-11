@@ -12,6 +12,7 @@ const typescriptRules = {
   'import/no-cycle': 'error',
   'import/no-self-import': 'error',
   'import/no-useless-path-segments': 'error',
+  'import/no-unresolved': ['error', { commonjs: true }],
 
   '@typescript-eslint/no-explicit-any': 'error',
   '@typescript-eslint/no-unused-vars': 'error',
@@ -20,7 +21,11 @@ const typescriptRules = {
   '@typescript-eslint/no-non-null-assertion': 'warn',
   '@typescript-eslint/ban-ts-comment': ['error', { 'ts-ignore': true, 'ts-nocheck': true, 'ts-expect-error': 'allow-with-description', minimumDescriptionLength: 3 }],
   '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' }],
-  'no-restricted-syntax': ['error', { selector: 'TSEnumDeclaration', message: 'enum 대신 `as const` 객체와 유니온 타입을 쓴다' }],
+  'no-restricted-syntax': [
+    'error',
+    { selector: 'TSEnumDeclaration', message: 'enum 대신 `as const` 객체와 유니온 타입을 쓴다' },
+    { selector: 'ExportAllDeclaration', message: '`export *` 대신 이름을 지정해 내보낸다' },
+  ],
   'prefer-const': 'error',
   'func-style': ['error', 'expression', { allowArrowFunctions: true }],
   'prefer-arrow-callback': 'error',
@@ -43,7 +48,8 @@ module.exports = [
       'boundaries/elements': [
         { type: 'app', pattern: 'src/app' },
         { type: 'shared', pattern: 'src/shared/*' },
-        { type: 'segment', pattern: 'src/{screens,widgets,features,entities}/*/*' },
+        { type: 'segment', pattern: 'src/{screens,widgets,features,entities}/*/*', capture: ['layer', 'slice', 'segment'] },
+        { type: 'slice', pattern: 'src/{screens,widgets,features,entities}/*', capture: ['layer', 'slice'] },
       ],
       'boundaries/include': ['src/**/*'],
       'boundaries/files': [{ pattern: 'src/{screens,widgets,features,entities}/*/index.{ts,tsx}', category: 'slice-api' }],
@@ -56,10 +62,29 @@ module.exports = [
       'fsd/ordered-imports': ['error', fsdLayers],
 
       'boundaries/no-unknown-files': 'error',
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'allow',
+          policies: [
+            {
+              from: { element: { type: 'segment' } },
+              disallow: { to: { element: { type: 'slice', captured: { layer: '{{ from.element.captured.layer }}', slice: '{{ from.element.captured.slice }}' } } } },
+              message: '자기 슬라이스의 index 대신 상대 경로로 import한다',
+            },
+          ],
+        },
+      ],
 
       ...typescriptRules,
 
       'react/jsx-no-leaked-render': 'error',
+    },
+  },
+  {
+    files: ['src/{screens,widgets,features,entities}/*/*/**/index.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [...typescriptRules['no-restricted-syntax'], { selector: 'Program', message: '슬라이스 index는 슬라이스 루트 `index.ts` 하나만 둔다' }],
     },
   },
   {

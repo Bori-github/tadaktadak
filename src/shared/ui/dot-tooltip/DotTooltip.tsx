@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, type LayoutChangeEvent, type LayoutRectangle, t
 import { Canvas } from '@shopify/react-native-skia';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 import { bubbleShape, DotCells, type BubbleArrowAlign, type BubbleArrowDirection, type DotRole } from '@/shared/ui/dot-shape';

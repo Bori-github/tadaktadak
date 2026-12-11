@@ -3,7 +3,7 @@ import { memo, type ComponentType } from 'react';
 import { BulbChase } from './BulbChase';
 import { Embers } from './Embers';
 import { useDisplayedTheme, type ThemeId } from '@/entities/theme';
-import { type MajorItemHeightInDots } from '@/shared/constants';
+import { type MajorItemHeightInDots } from '@/shared/config';
 import { type Palette } from '@/shared/lib';
 
 type CompletedEffectProps = {

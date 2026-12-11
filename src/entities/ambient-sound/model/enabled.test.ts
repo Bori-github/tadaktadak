@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/storage';
+import { loadAmbientSoundEnabled, saveAmbientSoundEnabled } from '../api/ambientSoundStorage';
 
-import { restoreAmbientSoundEnabled, setAmbientSoundEnabled, useAmbientSoundEnabled } from './store';
+import { restoreAmbientSoundEnabled, setAmbientSoundEnabled, useAmbientSoundEnabled } from './enabled';
 
 describe('배경음 사용 여부', () => {
   // AsyncStorage와 모듈 상태를 초기화해 첫 실행 상태로 시작

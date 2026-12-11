@@ -11,6 +11,6 @@ export { SOUND_ICON } from './sound';
 export { SOUND_OFF_ICON } from './soundOff';
 export { STOP_ICON } from './stop';
 export { THEME_ICON } from './theme';
-export { type GridIcon, type RectIcon } from './types';
+export { type GridIcon, type RectIcon } from './iconShape';
 export { VIBRATION_ICON } from './vibration';
 export { WARNING_ICON } from './warning';

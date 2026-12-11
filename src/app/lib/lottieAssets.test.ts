@@ -50,12 +50,17 @@ interface LottieFile {
 }
 
 const DOT = 2;
-const LOTTIE_DIRECTORY = join(process.cwd(), 'assets/lottie');
-const FILES = readdirSync(LOTTIE_DIRECTORY);
-const readLottie = (file: string): LottieFile => JSON.parse(readFileSync(join(LOTTIE_DIRECTORY, file), 'utf8'));
-const LOTTIES = FILES.map((file) => ({ file, lottie: readLottie(file) }));
-const ERROR_LOTTIES = LOTTIES.filter(({ file }) => file.startsWith('error-'));
-const SPLASH_LOTTIES = LOTTIES.filter(({ file }) => file.startsWith('splash-'));
+const SPLASH_DIRECTORY = join(process.cwd(), 'src/app/ui/splash');
+const ERROR_DIRECTORY = join(process.cwd(), 'src/app/ui/root-error-screen');
+const readLottie = (path: string): LottieFile => JSON.parse(readFileSync(path, 'utf8'));
+const readLotties = (directory: string): { file: string; lottie: LottieFile }[] =>
+  readdirSync(directory)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => ({ file, lottie: readLottie(join(directory, file)) }));
+const SPLASH_LOTTIES = readLotties(SPLASH_DIRECTORY);
+const ERROR_LOTTIES = readLotties(ERROR_DIRECTORY);
+const LOTTIES = [...SPLASH_LOTTIES, ...ERROR_LOTTIES];
+const FILES = LOTTIES.map(({ file }) => file);
 
 const getKeyframes = ({ k }: Animatable): Keyframe[] => (Array.isArray(k) ? k.filter((value): value is Keyframe => typeof value !== 'number') : []);
 
@@ -124,7 +129,7 @@ describe('Lottie 파일', () => {
   });
 
   it('스플래시 Lottie의 첫 프레임은 네이티브 로고와 같다', () => {
-    const campfire = readLottie('splash-campfire.json');
+    const campfire = readLottie(join(SPLASH_DIRECTORY, 'splash-campfire.json'));
     const logoDots = getFrameZeroDots(campfire.layers.filter(({ nm }) => nm === 'logs' || nm === 'match'));
 
     expect(logoDots).toHaveLength(23);

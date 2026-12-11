@@ -1,6 +1,6 @@
 import { Dimensions, Platform } from 'react-native';
 
-import { BUTTON_SIZE_IN_DOTS, DOT_SIZE, SCREEN_GRADES, type MajorItemHeightInDots, type ScreenGrade } from '@/shared/constants';
+import { BUTTON_SIZE_IN_DOTS, DOT_SIZE, SCREEN_GRADES, type MajorItemHeightInDots, type ScreenGrade } from '@/shared/config';
 
 const EDGE_MARGIN = 8;
 /** 시계판 바깥과 safe area 경계 사이 최소 간격 (px). 배율을 곱하지 않음 */

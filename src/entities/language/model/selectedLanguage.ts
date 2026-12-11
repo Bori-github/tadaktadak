@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { useLocales } from 'expo-localization';
 
-import { clearLanguage, loadLanguage, saveLanguage } from '../api/storage';
+import { clearLanguage, loadLanguage, saveLanguage } from '../api/languageStorage';
 
 import { pickLanguage, type Language } from './language';
 

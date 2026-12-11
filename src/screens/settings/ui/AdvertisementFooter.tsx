@@ -5,7 +5,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, wi
 
 import { useCanShowAdvertisement } from '@/entities/advertisement';
 
-import { DOT_SIZE, ENV } from '@/shared/constants';
+import { DOT_SIZE, ENV } from '@/shared/config';
 import { usePalette } from '@/shared/lib';
 
 // 개발 빌드에서 실제 광고 노출/클릭이 무효 트래픽으로 집계되지 않도록 `TestIds` 사용

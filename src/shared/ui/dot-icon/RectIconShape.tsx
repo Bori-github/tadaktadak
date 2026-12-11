@@ -1,9 +1,9 @@
 import { type JSX } from 'react';
 import { Group, Rect } from '@shopify/react-native-skia';
 
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 
-import { type RectIcon } from './types';
+import { type RectIcon } from './iconShape';
 
 type RectIconShapeProps = {
   icon: RectIcon;

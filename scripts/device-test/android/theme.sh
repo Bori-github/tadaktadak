@@ -16,7 +16,7 @@ NEXT_START=2027-12-01
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 # 타이머 화면 배경색(모닥불/겨울 `canvas`)과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색(`focus/arc`). 「#」을 뺀 토큰 값
 # shellcheck disable=SC2046
-set -- $(node -p "const t = require('$ROOT/src/shared/constants/colorTokens.json'); [t.campfire.canvas, t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
+set -- $(node -p "const t = require('$ROOT/src/shared/config/colorTokens.json'); [t.campfire.canvas, t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
 CAMPFIRE_CANVAS=$1
 WINTER_CANVAS=$2
 WINTER_FOCUS=$3

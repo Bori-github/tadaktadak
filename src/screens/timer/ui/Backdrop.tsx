@@ -5,7 +5,7 @@ import { GLINT_COUNT, glintPositions, hillBaseline, hillDots, isGlintLit } from 
 import { FLAKE_COUNT, createFlakes, flakePosition } from '../lib/snow';
 import { useBackdropElapsed } from '../model/backdrop';
 import { useDisplayedTheme, type ThemeId } from '@/entities/theme';
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 import { DOT_SAMPLING, drawPlacedDots, drawSprites, packSprites } from '@/shared/lib';
 
 type BackdropProps = {

@@ -1,4 +1,4 @@
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 import { type Palette } from '@/shared/lib';
 
 const CAMPFIRE = COLOR_TOKENS.campfire;

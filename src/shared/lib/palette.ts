@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { COLOR_TOKENS } from '@/shared/constants';
+import { COLOR_TOKENS } from '@/shared/config';
 
 /** 모든 테마 컬렉션에 있는 피그마 변수 이름 */
 type PaletteTokenName = keyof typeof COLOR_TOKENS.campfire & keyof typeof COLOR_TOKENS.winter;

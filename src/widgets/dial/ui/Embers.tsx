@@ -5,7 +5,7 @@ import { useDerivedValue } from 'react-native-reanimated';
 import { getBloomGradient } from '../lib/bloom';
 import { EMBER_COLOR_KEYS, EMBER_COUNT, EMBER_GLOW_ALPHA, EMBER_GLOW_RADIUS, emberAt, emberColorIndex, spawnEmbers, type Ember } from '../lib/ember';
 import { useCompletedEffectElapsed } from '../model/ember';
-import { DOT_SIZE } from '@/shared/constants';
+import { DOT_SIZE } from '@/shared/config';
 import { DOT_SAMPLING, SOFT_SAMPLING, type Palette } from '@/shared/lib';
 
 type EmbersProps = {
