@@ -15,16 +15,16 @@
 
 ## Public API
 
-- 와일드카드 re-export를 금지한다 (export * from ... 사용 불가)
-- 슬라이스 내부 파일 간 참조는 상대 경로를 사용한다. (자기 슬라이스의 index를 참조하지 않는다)
 - `shared/ui`는 세그먼트 index(`shared/ui/index.ts`) 없이 컴포넌트 폴더마다 index를 둔다
 
 ## 규칙과 강제
 
-| 규칙                                                      | 강제                          |
-| --------------------------------------------------------- | ----------------------------- |
-| import는 레이어 순서대로 묶는다                           | `fsd/ordered-imports`         |
-| 레이어 폴더 밖에 파일을 두지 않는다                       | `boundaries/no-unknown-files` |
-| `widgets/dial/ui/index.ts` 같은 중첩 배럴은 만들지 않는다 | `no-restricted-syntax`        |
+| 규칙                                                                 | 강제                          |
+| -------------------------------------------------------------------- | ----------------------------- |
+| import는 레이어 순서대로 묶는다                                      | `fsd/ordered-imports`         |
+| 레이어 폴더 밖에 파일을 두지 않는다                                  | `boundaries/no-unknown-files` |
+| `widgets/dial/ui/index.ts` 같은 중첩 배럴은 만들지 않는다            | `no-restricted-syntax`        |
+| 와일드카드 re-export(`export * from`)를 사용하지 않는다              | `no-restricted-syntax`        |
+| 슬라이스 내부 파일은 자기 슬라이스의 index 대신 상대 경로로 참조한다 | `boundaries/dependencies`     |
 
 `pnpm lint`로 검사하며, 설정은 `eslint.config.js`에 있다.
