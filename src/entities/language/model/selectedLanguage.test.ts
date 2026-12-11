@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { loadLanguage, saveLanguage } from '../api/storage';
+import { loadLanguage, saveLanguage } from '../api/languageStorage';
 
-import { restoreLanguage, selectLanguage, useLanguage } from './store';
+import { restoreLanguage, selectLanguage, useLanguage } from './selectedLanguage';
 
 const mockSystemLocales = [{ languageCode: 'ko' }];
 
