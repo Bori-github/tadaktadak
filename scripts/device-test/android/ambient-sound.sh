@@ -63,7 +63,7 @@ on_icon=$(element_pixels ambient-sound)
 first=$(piid)
 on_at=$(now_epoch)
 # 음원 길이보다 5초 더 재생해 반복 재생 확인
-duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$(dirname "$0")/../../../assets/sounds/fire-loop.m4a" | cut -d. -f1)
+duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$(dirname "$0")/../../../src/entities/ambient-sound/model/fire-loop.m4a" | cut -d. -f1)
 wait_until_epoch $((on_at + duration + 5))
 wait_ambient 1 || ok=1
 [ "$(piid)" = "$first" ] || ok=1
