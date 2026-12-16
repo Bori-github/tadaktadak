@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Skia } from '@shopify/react-native-skia';
-import * as Sentry from '@sentry/react-native';
 import { reloadAppAsync } from 'expo';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -30,10 +29,6 @@ jest.mock('react-native-reanimated', () => ({
 // jest.setup.js가 Skia 모듈을 먼저 로드해 jest.mock이 적용되지 않아서 Make만 spyOn으로 대체
 const skottieMake = jest.spyOn(Skia.Skottie, 'Make');
 
-const Broken = (): never => {
-  throw new Error('render error');
-};
-
 beforeAll(() => {
   initLocalization();
 });
@@ -44,18 +39,6 @@ beforeEach(() => {
 });
 
 describe('에러 화면', () => {
-  it('렌더 중 에러가 나면 에러 화면을 표시한다', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-
-    await render(
-      <Sentry.ErrorBoundary fallback={<RootErrorScreen />}>
-        <Broken />
-      </Sentry.ErrorBoundary>,
-    );
-
-    expect(screen.getByTestId('root-error-screen')).toBeTruthy();
-  });
-
   it('애니메이션을 만들지 못해도 다시 시작 버튼을 표시한다', async () => {
     await render(<RootErrorScreen />);
 

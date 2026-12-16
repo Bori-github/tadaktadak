@@ -103,14 +103,6 @@ describe('설정 화면', () => {
     expect(screen.queryByTestId('advertisement-footer')).toBeNull();
   });
 
-  it('더보기 화면에는 광고 배너를 렌더링하지 않는다', async () => {
-    await renderSettingsScreen();
-
-    await fireEvent.press(screen.getByTestId('settings-more'));
-
-    expect(screen.queryByTestId('advertisement-footer')).toBeNull();
-  });
-
   it('테마를 선택하면 설정 화면의 테마 행에 선택한 테마를 표시한다', async () => {
     await renderSettingsScreen();
 

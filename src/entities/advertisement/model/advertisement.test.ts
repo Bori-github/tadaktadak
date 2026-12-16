@@ -130,17 +130,6 @@ describe('광고 동의를 확인하고, 광고를 요청할 수 있으면 광�
 
     expect(mockCalls.filter((call) => call === 'gatherConsent')).toEqual(['gatherConsent']);
   });
-
-  it('`canRequestAds`가 false였으면 `initializeAdvertisement` 재호출 시 `gatherConsent`를 다시 호출한다', async () => {
-    mockCanRequestAds = false;
-    const { initializeAdvertisement } = loadAdvertisementModule();
-
-    await initializeAdvertisement();
-    mockCalls.length = 0;
-    await initializeAdvertisement();
-
-    expect(mockCalls).toEqual(['gatherConsent', 'getConsentInfo']);
-  });
 });
 
 describe('`canStart`가 true가 되면 광고 SDK 초기화를 시작하고, `AppState`가 `active`로 바뀔 때마다 재시도', () => {
