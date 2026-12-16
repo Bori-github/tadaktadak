@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { ControlButtons } from './ControlButtons';
 
@@ -48,14 +48,14 @@ describe('누르면 누른 버튼의 조작을 넘긴다', () => {
 describe('진동', () => {
   it('재생 버튼을 누르는 순간 진동한다', async () => {
     const { play } = await buttons('ready');
-    await fireEvent(play, 'pressIn');
+    await userEvent.setup().press(play);
 
     expect(mockVibrations).toBe(1);
   });
 
   it('진행 상태에서 정지 버튼을 누르는 순간 진동한다', async () => {
     const { stop } = await buttons('running');
-    await fireEvent(stop, 'pressIn');
+    await userEvent.setup().press(stop);
 
     expect(mockVibrations).toBe(1);
   });
