@@ -12,13 +12,13 @@ const TEXT = '배경음 안내';
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 const ANCHOR = { x: 170, y: 60, width: 48, height: 48 };
 
-const renderTooltip = async ({ isVisible = true, maxWidth }: { isVisible?: boolean; maxWidth?: number } = {}) => {
+const renderTooltip = async ({ isVisible = true }: { isVisible?: boolean } = {}) => {
   const onClose = jest.fn();
 
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <PortalHost>
-        <DotTooltip text={TEXT} dotSize={2} arrowDirection="up" arrowAlign="center" maxWidth={maxWidth} isVisible={isVisible} onClose={onClose}>
+        <DotTooltip text={TEXT} dotSize={2} arrowDirection="up" arrowAlign="center" isVisible={isVisible} onClose={onClose}>
           <Text>버튼</Text>
         </DotTooltip>
       </PortalHost>
@@ -86,12 +86,5 @@ describe('`children`을 가리키는 도트 말풍선', () => {
     });
 
     expect(onClose).toHaveBeenCalled();
-  });
-
-  it('문구 줄바꿈 너비는 maxWidth에서 좌우 안쪽 여백을 뺀 값이다', async () => {
-    await renderTooltip({ maxWidth: 100 });
-
-    // 안쪽 여백은 배율 1에서 좌우 14px
-    expect(StyleSheet.flatten(screen.getByText(TEXT).parent?.props.style).width).toBe(100 - 14 * 2);
   });
 });

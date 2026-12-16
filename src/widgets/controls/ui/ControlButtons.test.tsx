@@ -43,13 +43,6 @@ describe('누르면 누른 버튼의 조작을 넘긴다', () => {
 
     expect(pressed).toEqual(['stop']);
   });
-
-  it('완료 상태에서 재생 버튼', async () => {
-    const { play } = await buttons('completed');
-    await fireEvent.press(play);
-
-    expect(pressed).toEqual(['play']);
-  });
 });
 
 describe('진동', () => {

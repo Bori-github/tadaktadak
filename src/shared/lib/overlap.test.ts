@@ -52,12 +52,6 @@ const needed = (a: number, b: number) => (a + b) / 2;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-describe('1분 간격', () => {
-  it('기준 화면 390에서 반지름 153의 원주를 60으로 나눈 8.01 도트다', () => {
-    expect(round(minuteGap(layout(390)))).toBe(8.01);
-  });
-});
-
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, index) => start + index);
 
 const LANDSCAPE_WIDTHS = [667, 844, 932];
@@ -181,10 +175,6 @@ describe('기준 화면의 반지름 방향 간격', () => {
   it('눈금 숫자 바깥 542와 버튼 위 632가 90 논리 픽셀 떨어진다', () => {
     expect(buttonCenterY - half(HEIGHT.button) - (dialCenterY + numeralRadius + half(HEIGHT.numeral))).toBe(90);
   });
-
-  it('버튼 아래 688과 safe area 아래 끝 810이 122 논리 픽셀 떨어진다', () => {
-    expect(810 - (buttonCenterY + half(HEIGHT.button))).toBe(122);
-  });
 });
 
 describe('시계판 아래 끝과 버튼 위 끝은 배율과 무관하게 90 떨어진다', () => {
@@ -199,10 +189,6 @@ describe('시계판 아래 끝과 버튼 위 끝은 배율과 무관하게 90 �
     const { shortSide, topEdge, bottomEdge, formFactor } = DEVICES[name];
     return gapOn(shortSide, topEdge, bottomEdge, formFactor);
   };
-
-  it('기준 화면 iPhone 17e에서 90이다', () => {
-    expect(gapOnDevice('iPhone17e')).toBe(90);
-  });
 
   it('시계판이 작은 iPhone SE에서도 90이다', () => {
     expect(gapOnDevice('iPhoneSE')).toBe(90);

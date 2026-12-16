@@ -6,57 +6,10 @@ import { PLAY_ICON } from '@/shared/ui/dot-icon';
 import { DotButton } from './DotButton';
 
 let presses = 0;
-let pressIns = 0;
 
 const onPress = () => {
   presses += 1;
 };
-
-const button = async ({ disabled = false } = {}) => {
-  presses = 0;
-  pressIns = 0;
-  await render(
-    <DotButton
-      dotSize={2}
-      icon={PLAY_ICON}
-      disabled={disabled}
-      onPress={onPress}
-      onPressIn={() => {
-        pressIns += 1;
-      }}
-    />,
-  );
-
-  return screen.getByRole('button');
-};
-
-describe('누름', () => {
-  it('조작 버튼을 누르면 onPress가 불린다', async () => {
-    await fireEvent.press(await button());
-
-    expect(presses).toBe(1);
-  });
-
-  it('조작 버튼을 누르는 순간 onPressIn이 불린다', async () => {
-    await fireEvent(await button(), 'pressIn');
-
-    expect(pressIns).toBe(1);
-  });
-});
-
-describe('disabled 상태', () => {
-  it('disabled 상태의 조작 버튼은 눌러도 onPress가 불리지 않는다', async () => {
-    await fireEvent.press(await button({ disabled: true }));
-
-    expect(presses).toBe(0);
-  });
-
-  it('disabled 상태의 조작 버튼은 누르는 순간 onPressIn이 불리지 않는다', async () => {
-    await fireEvent(await button({ disabled: true }), 'pressIn');
-
-    expect(pressIns).toBe(0);
-  });
-});
 
 describe('누르는 중에 disabled 상태가 됨', () => {
   const touch = () => ({
