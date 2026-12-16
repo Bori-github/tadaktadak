@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ControlButtons } from './ControlButtons';
 
@@ -46,18 +46,27 @@ describe('누르면 누른 버튼의 조작을 넘긴다', () => {
 });
 
 describe('진동', () => {
+  const touch = () => ({
+    persist: () => {},
+    currentTarget: 1,
+    nativeEvent: { locationX: 0, locationY: 0, pageX: 0, pageY: 0, timestamp: 0, touches: [], changedTouches: [], identifier: 0, target: 1 },
+  });
+
+  // fireEvent의 pressIn은 상위 컴포넌트의 onPressIn까지 탐색하므로 Pressable host 요소의 responderGrant로 손이 닿은 순간만 재현
   it('재생 버튼을 누르는 순간 진동한다', async () => {
     const { play } = await buttons('ready');
-    await userEvent.setup().press(play);
+    await fireEvent(play, 'responderGrant', touch());
 
     expect(mockVibrations).toBe(1);
+    expect(pressed).toEqual([]);
   });
 
   it('진행 상태에서 정지 버튼을 누르는 순간 진동한다', async () => {
     const { stop } = await buttons('running');
-    await userEvent.setup().press(stop);
+    await fireEvent(stop, 'responderGrant', touch());
 
     expect(mockVibrations).toBe(1);
+    expect(pressed).toEqual([]);
   });
 });
 
