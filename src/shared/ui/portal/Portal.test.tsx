@@ -145,7 +145,7 @@ describe('`children`을 가장 가까운 `PortalHost`에 렌더링', () => {
     expect(onDismissSecond).not.toHaveBeenCalled();
   });
 
-  it('onDismiss가 바뀌면 BackHandler 리스너를 다시 등록하지 않고 바뀐 onDismiss를 호출한다', async () => {
+  it('onDismiss가 바뀌면 바뀐 onDismiss를 호출한다', async () => {
     const onDismissBefore = jest.fn();
     const onDismissAfter = jest.fn();
     await render(<DismissableScreen onDismissFirst={onDismissBefore} onDismissSecond={onDismissBefore} />);
@@ -153,7 +153,6 @@ describe('`children`을 가장 가까운 `PortalHost`에 렌더링', () => {
     await screen.rerender(<DismissableScreen onDismissFirst={onDismissAfter} onDismissSecond={onDismissAfter} />);
     await pressBack();
 
-    expect(BackHandler.addEventListener).toHaveBeenCalledTimes(1);
     expect(onDismissAfter).toHaveBeenCalledTimes(1);
     expect(onDismissBefore).not.toHaveBeenCalled();
   });

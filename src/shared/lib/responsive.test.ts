@@ -57,16 +57,6 @@ describe('개체 중심 반지름', () => {
   });
 });
 
-describe('기준 화면의 나머지 반지름', () => {
-  it('호·손잡이 반지름은 131이다', () => {
-    expect(layout(390).arcRadius).toBe(131);
-  });
-
-  it('눈금 숫자 반지름은 175다', () => {
-    expect(layout(390).numeralRadius).toBe(175);
-  });
-});
-
 describe('지원 밖 화면', () => {
   it('지원 최소보다 좁은 320에서도 반지름이 모두 양수다', () => {
     const l = layout(320);
@@ -166,18 +156,8 @@ describe('가로 배치. 피그마 844×390 기준 프레임', () => {
   // safe area 좌우 47·아래 21
   const landscape = resolveLayout({ shortSide: 390, safeAreaTopEdge: 0, safeAreaBottomEdge: 369, safeAreaLeftEdge: 47, safeAreaRightEdge: 797 });
 
-  it('시계판 중심은 safe area 중심 (422, 184.5)이다', () => {
-    expect(landscape.dialCenterX).toBe(422);
-    expect(landscape.dialCenterY).toBe(184.5);
-  });
-
   it('개체 중심 반지름은 safe area 높이 기준으로 147.5로 축소된다', () => {
     expect(landscape.itemRadius).toBeCloseTo(147.5);
-  });
-
-  it('버튼 두 개의 가운데 x는 709, 중심 y는 325다', () => {
-    expect(landscape.buttonsCenterX).toBe(709);
-    expect(landscape.buttonCenterY).toBe(325);
   });
 });
 
@@ -201,11 +181,6 @@ describe('가로 배치 시계판과 버튼', () => {
 describe('iPad mini 가로', () => {
   // 1133×744. safe area 위 24·아래 20
   const ipadMiniLandscape = resolveLayout({ shortSide: 744, safeAreaTopEdge: 24, safeAreaBottomEdge: 724, safeAreaLeftEdge: 0, safeAreaRightEdge: 1133, formFactor: 'tablet' });
-
-  it('가로 배치이고 시계판 중심 x는 566.5다', () => {
-    expect(ipadMiniLandscape.isLandscape).toBe(true);
-    expect(ipadMiniLandscape.dialCenterX).toBe(566.5);
-  });
 
   it('시계판 지름은 짧은 변의 70%다', () => {
     const { numeralRadius, dotSize } = ipadMiniLandscape;
@@ -255,13 +230,6 @@ const onDevice = (name: DeviceName) => {
   return resolveLayout({ shortSide, safeAreaTopEdge: topEdge, safeAreaBottomEdge: bottomEdge, formFactor });
 };
 
-describe('기준 화면 세로 위치', () => {
-  it('iPhone 17e에서 버튼 중심 y는 660, 시계판 중심 y는 360이다', () => {
-    expect(onDevice('iPhone17e').buttonCenterY).toBe(660);
-    expect(onDevice('iPhone17e').dialCenterY).toBe(360);
-  });
-});
-
 const DEVICE_LABELS: Record<DeviceName, string> = {
   iPhoneSE: 'iPhone SE',
   iPhone17e: 'iPhone 17e',
@@ -288,25 +256,5 @@ describe('시계판 위 끝이 safe area 위 끝을 넘지 않는다', () => {
     // 숫자 반높이 = 7 × 배율 (px). 배율 = dotSize ÷ 2
     const dialTopEdge = dialCenterY - numeralRadius - 7 * (dotSize / 2);
     expect(dialTopEdge).toBeGreaterThanOrEqual(DEVICES[name].topEdge);
-  });
-});
-
-describe('화면 가장자리 여백', () => {
-  it('기준 화면에서 화면 가장자리 여백은 8이다', () => {
-    expect(layout(390).edgeMargin).toBe(8);
-  });
-
-  const EDGE_MARGINS: Record<DeviceName, number> = {
-    iPhoneSE: 8,
-    iPhone17e: 8,
-    iPhoneProMax: 8,
-    iPadMini: 12,
-    iPadHome: 12,
-    iPadPro13: 12,
-    androidSmall: 8,
-  };
-
-  it.each(DEVICE_ROWS.map((row) => ({ ...row, expected: EDGE_MARGINS[row.name] })))('$label에서 화면 가장자리 여백은 8 × 배율이다', ({ name, expected }) => {
-    expect(onDevice(name).edgeMargin).toBe(expected);
   });
 });

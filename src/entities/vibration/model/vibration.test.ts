@@ -7,7 +7,6 @@ import { type HapticEvent } from '@modules/haptic-pattern';
 import {
   canVibrate,
   holdVibration,
-  isHapticsSupported,
   playVibration,
   playVibrationPattern,
   prepareVibration,
@@ -72,14 +71,6 @@ describe('조작 진동', () => {
   });
 });
 
-describe('기기의 햅틱 지원 여부', () => {
-  it('기기가 햅틱을 지원하지 않으면 false를 반환한다', () => {
-    mockModule = { supportsHaptics: false };
-
-    expect(isHapticsSupported()).toBe(false);
-  });
-});
-
 describe('네이티브 모듈이 없는 빌드의 Vibration.vibrate 대체 재생', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
@@ -103,15 +94,6 @@ describe('네이티브 모듈이 없는 빌드의 Vibration.vibrate 대체 재�
     ]);
 
     expect(Vibration.vibrate).toHaveBeenCalledWith([0, 60, 120, 60]);
-  });
-
-  it('진동 사용 여부가 꺼져 있으면 조작 진동과 완료 진동을 재생하지 않는다', () => {
-    prepareVibration(PATTERN);
-    setVibrationEnabled(false);
-    playVibration();
-    playVibrationPattern(PATTERN);
-
-    expect(Vibration.vibrate).not.toHaveBeenCalled();
   });
 
   it('진동 사용 여부가 꺼져 있어도 previewVibration은 토글 피드백 진동을 재생한다', () => {

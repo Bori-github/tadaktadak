@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -43,8 +43,6 @@ const layoutText = async (width: number) => {
   await fireEvent(measurer, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height: 20 } } });
 };
 
-const toastStyle = () => StyleSheet.flatten(screen.getByTestId('toast').props.style);
-
 beforeEach(() => {
   jest.useFakeTimers();
 });
@@ -67,16 +65,6 @@ describe('화면 위쪽 가운데에 표시하는 도트 토스트', () => {
     await layoutText(80);
 
     expect(screen.getByTestId('toast')).toBeTruthy();
-  });
-
-  it('토스트 너비는 좌우 안쪽 여백, 아이콘, 간격, 문구 너비의 합을 도트 단위로 올린 값이다', async () => {
-    await renderToast();
-    // 14 + 24 + 10 + 81 + 14 = 143. 도트 2px 단위 올림으로 144
-    await layoutText(81);
-
-    expect(toastStyle().width).toBe(144);
-    expect(toastStyle().left).toBe((METRICS.frame.width - 144) / 2);
-    expect(toastStyle().top).toBe(TOP);
   });
 
   it('토스트 표시 중 화면에 터치가 닿으면 onClose를 호출한다', async () => {

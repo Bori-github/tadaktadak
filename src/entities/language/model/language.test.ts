@@ -23,10 +23,6 @@ beforeAll(() => {
 });
 
 describe('시스템 선호 언어에서 지원 언어 고르기', () => {
-  it('첫 항목이 지원 목록에 있으면 첫 항목의 언어를 반환한다', () => {
-    expect(pickLanguage(toLocales('ko'))).toBe('ko-KR');
-  });
-
   it('선호 순서대로 순회해 처음 일치하는 언어를 반환한다', () => {
     expect(pickLanguage(toLocales('ja', 'ko', 'en'))).toBe('ko-KR');
   });

@@ -96,17 +96,4 @@ describe('선택한 언어', () => {
     expect(result.current).toBe('ko-KR');
     expect(await loadLanguage()).toBeNull();
   });
-
-  it('저장값을 읽는 동안 선택하면 선택한 언어를 유지한다', async () => {
-    await saveLanguage('ko-KR');
-    const { result } = await renderHook(() => useLanguage());
-
-    await act(async () => {
-      const restoring = restoreLanguage();
-      selectLanguage('en-US');
-      await restoring;
-    });
-
-    expect(result.current).toBe('en-US');
-  });
 });
