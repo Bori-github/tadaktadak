@@ -228,7 +228,7 @@ afterEach(() => {
 });
 
 describe('저장값을 읽는 사이의 조작', () => {
-  it('읽기가 끝나기 전에 재생하면 재생 조작이 남는다', async () => {
+  it('읽기가 끝나기 전에 play()를 호출하면 진행 상태가 남는다', async () => {
     const { result } = await renderBeforeRead();
 
     await act(async () => result.current.play());
@@ -237,7 +237,7 @@ describe('저장값을 읽는 사이의 조작', () => {
     expect(result.current.session.phase).toBe('running');
   });
 
-  it('읽기가 끝나기 전에 재생하면 재생한 단계를 기기에 남긴다', async () => {
+  it('읽기가 끝나기 전에 play()를 호출하면 진행 상태를 기기에 남긴다', async () => {
     const { result } = await renderBeforeRead();
 
     await act(async () => result.current.play());
@@ -277,7 +277,7 @@ describe('잠금화면 정지 버튼', () => {
 
     const { session } = result.current;
 
-    if (session.phase !== 'running') throw new Error('재생 뒤 진행이 아님');
+    if (session.phase !== 'running') throw new Error('play() 호출 뒤 진행 상태가 아님');
 
     return { result, endsAt: session.endsAt };
   };
@@ -357,7 +357,7 @@ describe('잠금화면 정지 버튼', () => {
     expect(mockStoppedEndsAt).toBeNull();
   });
 
-  it('저장값을 읽기 전에 재생하면 남은 정지 값이 재생한 진행을 되돌리지 않는다', async () => {
+  it('저장값을 읽기 전에 play()를 호출하면 남은 정지 값이 play()로 시작한 진행을 되돌리지 않는다', async () => {
     // 시각이 멈춘 테스트라 25분 뒤로 두면 새 진행의 끝날 시각과 같아짐
     mockStoppedEndsAt = Date.now() + 10 * MINUTE_IN_MS;
 
@@ -566,7 +566,7 @@ describe('완료 진동', () => {
     expect(mockPatterns).toEqual([COMPLETION_PATTERN.focus]);
   });
 
-  it('정지한 뒤 다시 재생해 끝나면 울린다', async () => {
+  it('정지한 뒤 다시 play()를 호출해 끝나면 울린다', async () => {
     const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 1, rest: 0 } }));
 
     await act(async () => mockRelease(null));
@@ -704,8 +704,8 @@ describe('카운트다운 중인 타이머', () => {
   });
 });
 
-describe('완료에서 재생', () => {
-  it('휴식 타이머가 0분이면 연출이 끝나기 전에 재생했을 때 집중 진행이 된다', async () => {
+describe('완료에서 play() 호출', () => {
+  it('휴식 타이머가 0분이면 연출이 끝나기 전에 play()를 호출했을 때 집중 진행이 된다', async () => {
     const result = await renderCompleted('focus', { focus: 25, rest: 0 });
 
     await act(async () => result.current.play());
