@@ -141,6 +141,20 @@ const STORED_PAUSED = JSON.stringify({ phase: 'paused', mode: 'rest', startedAt:
 /** 저장값을 아직 읽지 못한 상태의 화면 */
 const renderBeforeRead = () => renderHook(() => useTimerSession({ settingMinutes: TIMER_DEFAULT }));
 
+/** 저장값 없이 읽기를 마친 뒤 집중 타이머가 진행 상태인 화면 */
+const renderRunning = async () => {
+  const { result } = await renderBeforeRead();
+
+  await act(async () => mockRelease(null));
+  await act(async () => result.current.play());
+
+  const { session } = result.current;
+
+  if (session.phase !== 'running') throw new Error('play() 호출 뒤 진행 상태가 아님');
+
+  return { result, endsAt: session.endsAt };
+};
+
 /** 완료를 만드는 저장값의 끝날 시각이 지금보다 앞선 정도 (밀리초) */
 const COMPLETED_BEFORE_MS = 1000;
 
@@ -278,19 +292,6 @@ describe('저장값 읽은 뒤 맞추기', () => {
 
 describe('잠금화면 정지 버튼', () => {
   const storedRunning = (endsAt: number) => JSON.stringify({ phase: 'running', mode: 'focus', startedAt: endsAt - 25 * MINUTE_IN_MS, endsAt });
-
-  const renderRunning = async () => {
-    const { result } = await renderBeforeRead();
-
-    await act(async () => mockRelease(null));
-    await act(async () => result.current.play());
-
-    const { session } = result.current;
-
-    if (session.phase !== 'running') throw new Error('play() 호출 뒤 진행 상태가 아님');
-
-    return { result, endsAt: session.endsAt };
-  };
 
   const returnToForeground = async () => {
     await act(async () => {
@@ -731,10 +732,7 @@ describe('완료에서 play() 호출', () => {
 
 describe('일시정지와 재개', () => {
   it('타이머가 진행 상태일 때 play()를 호출하면 경과한 시간을 제외한 남은 시간으로 일시정지된다', async () => {
-    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
-
-    await act(async () => mockRelease(null));
-    await act(async () => result.current.play());
+    const { result } = await renderRunning();
 
     const startedAt = Date.now();
 
@@ -748,10 +746,7 @@ describe('일시정지와 재개', () => {
   });
 
   it('일시정지하면 시간이 경과해도 남은 시간이 유지된다', async () => {
-    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
-
-    await act(async () => mockRelease(null));
-    await act(async () => result.current.play());
+    const { result } = await renderRunning();
 
     const onFrame = requireFrameCallback();
 
@@ -770,10 +765,7 @@ describe('일시정지와 재개', () => {
   });
 
   it('일시정지를 재개하면 일시정지한 시점의 남은 시간부터 진행된다', async () => {
-    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
-
-    await act(async () => mockRelease(null));
-    await act(async () => result.current.play());
+    const { result } = await renderRunning();
     await act(async () => {
       jest.advanceTimersByTime(MINUTE_IN_MS);
     });
