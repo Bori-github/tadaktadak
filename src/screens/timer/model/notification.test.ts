@@ -34,8 +34,8 @@ const PAUSED: TimerSession = { phase: 'paused', mode: 'focus', startedAt: NOW, p
 
 type ScheduleProps = { session: TimerSession; status: PermissionStatus | null; isSettled: boolean };
 
-const renderSchedule = (session: TimerSession) =>
-  renderHook((props: ScheduleProps) => useNotificationSchedule(props), { initialProps: { session, status: PermissionStatus.GRANTED, isSettled: true } });
+const renderSchedule = (session: TimerSession, { status = PermissionStatus.GRANTED, isSettled = true }: Partial<Omit<ScheduleProps, 'session'>> = {}) =>
+  renderHook((props: ScheduleProps) => useNotificationSchedule(props), { initialProps: { session, status, isSettled } });
 
 const settle = async (): Promise<void> => {
   await act(async () => {});
@@ -79,5 +79,15 @@ describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하�
     await settle();
 
     expect(mockCalls).toEqual(['cancel']);
+  });
+
+  it.each([
+    { label: '알림 권한을 확인하기 전', status: null, isSettled: true },
+    { label: '저장값을 읽기 전', status: PermissionStatus.GRANTED, isSettled: false },
+  ])('$label에는 기존 예약을 취소하지 않는다', async ({ status, isSettled }) => {
+    await renderSchedule(RUNNING_FOCUS, { status, isSettled });
+    await settle();
+
+    expect(mockCalls).toEqual([]);
   });
 });
