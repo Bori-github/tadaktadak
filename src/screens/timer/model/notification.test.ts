@@ -30,6 +30,7 @@ jest.mock('expo-notifications', () => ({
 }));
 
 const RUNNING_FOCUS: TimerSession = { phase: 'running', mode: 'focus', startedAt: NOW, endsAt: NOW + 25 * MINUTE_IN_MS };
+const PAUSED: TimerSession = { phase: 'paused', mode: 'focus', startedAt: NOW, pausedRemainingMs: 25 * MINUTE_IN_MS };
 
 type ScheduleProps = { session: TimerSession; status: PermissionStatus | null; isSettled: boolean };
 
@@ -67,5 +68,16 @@ describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하�
         trigger: { type: 'date', date: 1_700_001_500_000, channelId: 'vibration' },
       },
     ]);
+  });
+
+  it('진행 상태를 벗어나면 기존 예약을 취소하고 다시 예약하지 않는다', async () => {
+    const { rerender } = await renderSchedule(RUNNING_FOCUS);
+    await settle();
+    mockCalls.length = 0;
+
+    await rerender({ session: PAUSED, status: PermissionStatus.GRANTED, isSettled: true });
+    await settle();
+
+    expect(mockCalls).toEqual(['cancel']);
   });
 });
