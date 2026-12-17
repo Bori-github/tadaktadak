@@ -18,6 +18,8 @@ let mockFallbackCount = 0;
 
 // 프레임 콜백을 테스트가 직접 호출해야 포그라운드 완료가 됨
 let mockOnFrame: ((frame: { timestamp: number }) => void) | null = null;
+// `setActive(false)` 동안 프레임 콜백이 실행되지 않는 실제 동작 모의
+let mockFrameActive = false;
 
 // 예약과 도착 사이에 정지하는 틈을 만들려면 예약을 붙들 수 있어야 함. `null`이면 곧바로 실행
 let mockPending: (() => void)[] | null = null;
@@ -47,9 +49,16 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('react-native-reanimated', () => ({
   useSharedValue: (initial: unknown) => mockUseRef({ value: initial }).current,
   useFrameCallback: (callback: (frame: { timestamp: number }) => void) => {
-    mockOnFrame = callback;
+    mockOnFrame = (frame) => {
+      if (mockFrameActive) callback(frame);
+    };
 
-    return { setActive: () => {} };
+    // 렌더링마다 새 객체면 `setActive` 이펙트가 매번 다시 실행되어 의존성 누락이 드러나지 않음
+    return mockUseRef({
+      setActive: (active: boolean) => {
+        mockFrameActive = active;
+      },
+    }).current;
   },
 }));
 jest.mock('react-native-worklets', () => ({
@@ -218,6 +227,7 @@ beforeEach(() => {
   });
   // 남겨 두면 이번 화면이 등록에 실패했을 때 지난 화면의 콜백을 부름
   mockOnFrame = null;
+  mockFrameActive = false;
   mockRead = new Promise((resolve) => {
     mockRelease = resolve;
   });
