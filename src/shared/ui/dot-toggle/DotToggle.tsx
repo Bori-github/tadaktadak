@@ -66,7 +66,7 @@ type DotToggleProps = {
 /**
  * 도트 토글
  *
- * @returns 누르면 `onValueChange`에 반대 값을 넘기는 `Pressable`
+ * @returns 누르면 `onValueChange`에 반대 값을 전달하는 `Pressable`
  */
 export const DotToggle = memo(({ dotSize, value, onValueChange, onPressIn, style, testID }: DotToggleProps) => {
   const palette = usePalette();
@@ -92,7 +92,7 @@ export const DotToggle = memo(({ dotSize, value, onValueChange, onPressIn, style
   }, [value, knobColumn, isTurningOn, elapsedMs]);
 
   const knobTransform = useDerivedValue(() => [{ translateX: Math.round(knobColumn.value) * dotSize }]);
-  // `value` 기준 색 전환은 React 렌더링을 거쳐 불티보다 늦어 불티와 같은 공유 값으로 켜짐·꺼짐 레이어 중 하나만 표시
+  // `value` 기준 색 전환은 React 렌더링을 거쳐 불티보다 늦어 불티와 같은 공유 값으로 켜짐/꺼짐 레이어 중 하나만 표시
   const onOpacity = useDerivedValue(() => (isTurningOn.value ? 1 : 0));
   const offOpacity = useDerivedValue(() => (isTurningOn.value ? 0 : 1));
 
