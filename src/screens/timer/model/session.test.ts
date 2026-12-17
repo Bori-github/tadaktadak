@@ -719,6 +719,25 @@ describe('완료에서 play() 호출', () => {
   });
 });
 
+describe('일시정지와 재개', () => {
+  it('타이머가 진행 상태일 때 play()를 호출하면 경과한 시간을 제외한 남은 시간으로 일시정지된다', async () => {
+    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
+
+    await act(async () => mockRelease(null));
+    await act(async () => result.current.play());
+
+    const startedAt = Date.now();
+
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+
+    expect(result.current.session).toEqual({ phase: 'paused', mode: 'focus', startedAt, pausedRemainingMs: 24 * MINUTE_IN_MS });
+    expect(result.current.remainingSeconds).toBe(1440);
+  });
+});
+
 describe('남은 분 공유 값', () => {
   it('일시정지 저장값을 복구하면 남은 90초가 1.5분으로 담긴다', async () => {
     const { result } = await renderBeforeRead();
