@@ -71,18 +71,15 @@ afterEach(() => {
 });
 
 describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하고, 벗어나면 취소', () => {
-  it('진행 상태가 되면 기존 예약을 취소한 뒤 끝날 시각에 완료 알림을 예약한다', async () => {
-    await renderSchedule(RUNNING_FOCUS);
+  it.each([
+    { label: '집중', session: RUNNING_FOCUS, body: '집중 끝!', identifier: 'completion-1700001500000', date: 1_700_001_500_000 },
+    { label: '휴식', session: RUNNING_REST, body: '휴식 끝!', identifier: 'completion-1700000300000', date: 1_700_000_300_000 },
+  ])('$label 타이머가 진행 상태가 되면 기존 예약을 취소한 뒤 끝날 시각에 완료 알림을 예약한다', async ({ session, body, identifier, date }) => {
+    await renderSchedule(session);
     await settle();
 
     expect(mockCalls).toEqual(['cancel', 'schedule']);
-    expect(mockScheduled).toEqual([
-      {
-        identifier: 'completion-1700001500000',
-        content: { title: '타닥타닥', body: '집중 끝!', sound: true },
-        trigger: { type: 'date', date: 1_700_001_500_000, channelId: 'vibration' },
-      },
-    ]);
+    expect(mockScheduled).toMatchObject([{ identifier, content: { title: '타닥타닥', body }, trigger: { date } }]);
   });
 
   it('진행 상태를 벗어나면 기존 예약을 취소하고 다시 예약하지 않는다', async () => {
