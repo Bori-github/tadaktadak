@@ -72,7 +72,7 @@ interface TimerSessionState {
  * @param [input.isMinutesSettled] - 타이머 시간(분) 저장값 읽기 완료 여부. 단축어 시작 요청이 저장된 타이머 시간을 사용하도록 `true`가 될 때까지 요청 처리 지연
  * @param [input.toSeconds] - 남은 밀리초를 화면에 보여 줄 초로 바꾸는 함수. 기본은 실제 시간
  * @param [input.toMinutes] - 남은 밀리초를 화면에 보여 줄 분으로 바꾸는 함수. 기본은 실제 시간
- * @returns 타이머 세션 상태와 재생·정지 조작
+ * @returns 타이머 세션 상태와 재생/정지 조작
  */
 export const useTimerSession = ({
   settingMinutes,
@@ -129,7 +129,7 @@ export const useTimerSession = ({
     if (mode === null || isStopRequested.current) return;
 
     // 백그라운드에서 끝난 것은 활성 전환보다 먼저 도착한 프레임이 완료로 만듦. 알림이 이미 울렸으므로 건너뜀
-    // `inactive`는 제어센터·전화 배너처럼 화면이 보이는 상태라 여기 넣지 않음
+    // `inactive`는 제어센터, 전화 배너처럼 화면이 보이는 상태라 여기 넣지 않음
     if (AppState.currentState === 'background') return;
 
     playVibrationPattern(COMPLETION_PATTERN[mode]);
