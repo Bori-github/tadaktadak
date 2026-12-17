@@ -18,6 +18,8 @@ let mockFallbackCount = 0;
 
 // 프레임 콜백을 테스트가 직접 호출해야 포그라운드 완료가 됨
 let mockOnFrame: ((frame: { timestamp: number }) => void) | null = null;
+// `setActive(false)` 동안 프레임 콜백이 실행되지 않는 실제 동작 모의
+let mockFrameActive = false;
 
 // 예약과 도착 사이에 정지하는 틈을 만들려면 예약을 붙들 수 있어야 함. `null`이면 곧바로 실행
 let mockPending: (() => void)[] | null = null;
@@ -47,9 +49,16 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('react-native-reanimated', () => ({
   useSharedValue: (initial: unknown) => mockUseRef({ value: initial }).current,
   useFrameCallback: (callback: (frame: { timestamp: number }) => void) => {
-    mockOnFrame = callback;
+    mockOnFrame = (frame) => {
+      if (mockFrameActive) callback(frame);
+    };
 
-    return { setActive: () => {} };
+    // 렌더링마다 새 객체면 `setActive` 이펙트가 매번 다시 실행되어 의존성 누락이 드러나지 않음
+    return mockUseRef({
+      setActive: (active: boolean) => {
+        mockFrameActive = active;
+      },
+    }).current;
   },
 }));
 jest.mock('react-native-worklets', () => ({
@@ -131,6 +140,20 @@ const STORED_PAUSED = JSON.stringify({ phase: 'paused', mode: 'rest', startedAt:
 
 /** 저장값을 아직 읽지 못한 상태의 화면 */
 const renderBeforeRead = () => renderHook(() => useTimerSession({ settingMinutes: TIMER_DEFAULT }));
+
+/** 저장값 없이 읽기를 마친 뒤 집중 타이머가 진행 상태인 화면 */
+const renderRunning = async () => {
+  const { result } = await renderBeforeRead();
+
+  await act(async () => mockRelease(null));
+  await act(async () => result.current.play());
+
+  const { session } = result.current;
+
+  if (session.phase !== 'running') throw new Error('play() 호출 뒤 진행 상태가 아님');
+
+  return { result, endsAt: session.endsAt };
+};
 
 /** 완료를 만드는 저장값의 끝날 시각이 지금보다 앞선 정도 (밀리초) */
 const COMPLETED_BEFORE_MS = 1000;
@@ -218,6 +241,7 @@ beforeEach(() => {
   });
   // 남겨 두면 이번 화면이 등록에 실패했을 때 지난 화면의 콜백을 부름
   mockOnFrame = null;
+  mockFrameActive = false;
   mockRead = new Promise((resolve) => {
     mockRelease = resolve;
   });
@@ -228,7 +252,7 @@ afterEach(() => {
 });
 
 describe('저장값을 읽는 사이의 조작', () => {
-  it('읽기가 끝나기 전에 재생하면 재생 조작이 남는다', async () => {
+  it('읽기가 끝나기 전에 play()를 호출하면 진행 상태가 남는다', async () => {
     const { result } = await renderBeforeRead();
 
     await act(async () => result.current.play());
@@ -237,7 +261,7 @@ describe('저장값을 읽는 사이의 조작', () => {
     expect(result.current.session.phase).toBe('running');
   });
 
-  it('읽기가 끝나기 전에 재생하면 재생한 단계를 기기에 남긴다', async () => {
+  it('읽기가 끝나기 전에 play()를 호출하면 진행 상태를 기기에 남긴다', async () => {
     const { result } = await renderBeforeRead();
 
     await act(async () => result.current.play());
@@ -268,19 +292,6 @@ describe('저장값 읽은 뒤 맞추기', () => {
 
 describe('잠금화면 정지 버튼', () => {
   const storedRunning = (endsAt: number) => JSON.stringify({ phase: 'running', mode: 'focus', startedAt: endsAt - 25 * MINUTE_IN_MS, endsAt });
-
-  const renderRunning = async () => {
-    const { result } = await renderBeforeRead();
-
-    await act(async () => mockRelease(null));
-    await act(async () => result.current.play());
-
-    const { session } = result.current;
-
-    if (session.phase !== 'running') throw new Error('재생 뒤 진행이 아님');
-
-    return { result, endsAt: session.endsAt };
-  };
 
   const returnToForeground = async () => {
     await act(async () => {
@@ -357,7 +368,7 @@ describe('잠금화면 정지 버튼', () => {
     expect(mockStoppedEndsAt).toBeNull();
   });
 
-  it('저장값을 읽기 전에 재생하면 남은 정지 값이 재생한 진행을 되돌리지 않는다', async () => {
+  it('저장값을 읽기 전에 play()를 호출하면 남은 정지 값이 play()로 시작한 진행을 되돌리지 않는다', async () => {
     // 시각이 멈춘 테스트라 25분 뒤로 두면 새 진행의 끝날 시각과 같아짐
     mockStoppedEndsAt = Date.now() + 10 * MINUTE_IN_MS;
 
@@ -566,7 +577,7 @@ describe('완료 진동', () => {
     expect(mockPatterns).toEqual([COMPLETION_PATTERN.focus]);
   });
 
-  it('정지한 뒤 다시 재생해 끝나면 울린다', async () => {
+  it('정지한 뒤 다시 play()를 호출해 끝나면 울린다', async () => {
     const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 1, rest: 0 } }));
 
     await act(async () => mockRelease(null));
@@ -704,8 +715,8 @@ describe('카운트다운 중인 타이머', () => {
   });
 });
 
-describe('완료에서 재생', () => {
-  it('휴식 타이머가 0분이면 연출이 끝나기 전에 재생했을 때 집중 진행이 된다', async () => {
+describe('완료에서 play() 호출', () => {
+  it('휴식 타이머가 0분이면 연출이 끝나기 전에 play()를 호출했을 때 집중 진행이 된다', async () => {
     const result = await renderCompleted('focus', { focus: 25, rest: 0 });
 
     await act(async () => result.current.play());
@@ -716,6 +727,62 @@ describe('완료에서 재생', () => {
       startedAt: Date.now(),
       endsAt: Date.now() + TIMER_DEFAULT.focus * MINUTE_IN_MS,
     });
+  });
+});
+
+describe('일시정지와 재개', () => {
+  it('타이머가 진행 상태일 때 play()를 호출하면 경과한 시간을 제외한 남은 시간으로 일시정지된다', async () => {
+    const { result } = await renderRunning();
+
+    const startedAt = Date.now();
+
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+
+    expect(result.current.session).toEqual({ phase: 'paused', mode: 'focus', startedAt, pausedRemainingMs: 24 * MINUTE_IN_MS });
+    expect(result.current.remainingSeconds).toBe(1440);
+  });
+
+  it('일시정지하면 시간이 경과해도 남은 시간이 유지된다', async () => {
+    const { result } = await renderRunning();
+
+    const onFrame = requireFrameCallback();
+
+    await act(async () => {
+      onFrame({ timestamp: 0 });
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+      onFrame({ timestamp: MINUTE_IN_MS });
+    });
+    await act(async () => result.current.play());
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+      onFrame({ timestamp: 2 * MINUTE_IN_MS });
+    });
+
+    expect(result.current.remainingMinutes.value).toBe(24);
+  });
+
+  it('일시정지를 재개하면 일시정지한 시점의 남은 시간부터 진행된다', async () => {
+    const { result } = await renderRunning();
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+    await act(async () => {
+      jest.advanceTimersByTime(5 * MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+
+    const onFrame = requireFrameCallback();
+
+    await act(async () => {
+      onFrame({ timestamp: 0 });
+      onFrame({ timestamp: MINUTE_IN_MS });
+    });
+
+    expect(result.current.remainingSeconds).toBe(1380);
   });
 });
 
