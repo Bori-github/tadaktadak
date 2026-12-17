@@ -736,6 +736,28 @@ describe('일시정지와 재개', () => {
     expect(result.current.session).toEqual({ phase: 'paused', mode: 'focus', startedAt, pausedRemainingMs: 24 * MINUTE_IN_MS });
     expect(result.current.remainingSeconds).toBe(1440);
   });
+
+  it('일시정지하면 시간이 경과해도 남은 시간이 유지된다', async () => {
+    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
+
+    await act(async () => mockRelease(null));
+    await act(async () => result.current.play());
+
+    const onFrame = requireFrameCallback();
+
+    await act(async () => {
+      onFrame({ timestamp: 0 });
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+      onFrame({ timestamp: MINUTE_IN_MS });
+    });
+    await act(async () => result.current.play());
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+      onFrame({ timestamp: 2 * MINUTE_IN_MS });
+    });
+
+    expect(result.current.remainingMinutes.value).toBe(24);
+  });
 });
 
 describe('남은 분 공유 값', () => {
