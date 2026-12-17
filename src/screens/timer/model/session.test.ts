@@ -758,6 +758,30 @@ describe('일시정지와 재개', () => {
 
     expect(result.current.remainingMinutes.value).toBe(24);
   });
+
+  it('일시정지를 재개하면 일시정지한 시점의 남은 시간부터 진행된다', async () => {
+    const { result } = await renderHook(() => useTimerSession({ settingMinutes: { focus: 25, rest: 0 } }));
+
+    await act(async () => mockRelease(null));
+    await act(async () => result.current.play());
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+    await act(async () => {
+      jest.advanceTimersByTime(5 * MINUTE_IN_MS);
+    });
+    await act(async () => result.current.play());
+
+    const onFrame = requireFrameCallback();
+
+    await act(async () => {
+      onFrame({ timestamp: 0 });
+      onFrame({ timestamp: MINUTE_IN_MS });
+    });
+
+    expect(result.current.remainingSeconds).toBe(1380);
+  });
 });
 
 describe('남은 분 공유 값', () => {
