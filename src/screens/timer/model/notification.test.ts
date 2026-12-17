@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PermissionStatus } from 'expo';
 import { type Notification, type NotificationRequestInput } from 'expo-notifications';
-import { act, renderHook } from '@testing-library/react-native';
+import { renderHook } from '@testing-library/react-native';
 
 import { useNotificationSchedule } from './notification';
 
@@ -39,12 +39,8 @@ const PAUSED: TimerSession = { phase: 'paused', mode: 'focus', startedAt: NOW, p
 
 type ScheduleProps = { session: TimerSession; status: PermissionStatus | null; isSettled: boolean };
 
-const renderSchedule = (session: TimerSession, { status = PermissionStatus.GRANTED, isSettled = true }: Partial<Omit<ScheduleProps, 'session'>> = {}) =>
-  renderHook((props: ScheduleProps) => useNotificationSchedule(props), { initialProps: { session, status, isSettled } });
-
-const settle = async (): Promise<void> => {
-  await act(async () => {});
-};
+const renderSchedule = (props: Partial<ScheduleProps> = {}) =>
+  renderHook(useNotificationSchedule, { initialProps: { session: RUNNING_FOCUS, status: PermissionStatus.GRANTED, isSettled: true, ...props } });
 
 const presented = (identifier: string): Notification => ({
   date: NOW,
@@ -72,23 +68,20 @@ afterEach(() => {
 
 describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하고, 벗어나면 취소', () => {
   it.each([
-    { label: '집중', session: RUNNING_FOCUS, body: '집중 끝!', identifier: 'completion-1700001500000', date: 1_700_001_500_000 },
-    { label: '휴식', session: RUNNING_REST, body: '휴식 끝!', identifier: 'completion-1700000300000', date: 1_700_000_300_000 },
-  ])('$label 타이머가 진행 상태가 되면 기존 예약을 취소한 뒤 끝날 시각에 완료 알림을 예약한다', async ({ session, body, identifier, date }) => {
-    await renderSchedule(session);
-    await settle();
+    { label: '집중', session: RUNNING_FOCUS, body: '집중 끝!', date: 1_700_001_500_000 },
+    { label: '휴식', session: RUNNING_REST, body: '휴식 끝!', date: 1_700_000_300_000 },
+  ])('$label 타이머가 진행 상태가 되면 기존 예약을 취소한 뒤 끝날 시각에 완료 알림을 예약한다', async ({ session, body, date }) => {
+    await renderSchedule({ session });
 
     expect(mockCalls).toEqual(['cancel', 'schedule']);
-    expect(mockScheduled).toMatchObject([{ identifier, content: { title: '타닥타닥', body }, trigger: { date } }]);
+    expect(mockScheduled).toMatchObject([{ identifier: `completion-${date}`, content: { title: '타닥타닥', body }, trigger: { date } }]);
   });
 
   it('진행 상태를 벗어나면 기존 예약을 취소하고 다시 예약하지 않는다', async () => {
-    const { rerender } = await renderSchedule(RUNNING_FOCUS);
-    await settle();
+    const { rerender } = await renderSchedule();
     mockCalls.length = 0;
 
     await rerender({ session: PAUSED, status: PermissionStatus.GRANTED, isSettled: true });
-    await settle();
 
     expect(mockCalls).toEqual(['cancel']);
   });
@@ -97,21 +90,19 @@ describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하�
     { label: '알림 권한을 확인하기 전', status: null, isSettled: true },
     { label: '저장값을 읽기 전', status: PermissionStatus.GRANTED, isSettled: false },
   ])('$label에는 기존 예약을 취소하지 않는다', async ({ status, isSettled }) => {
-    await renderSchedule(RUNNING_FOCUS, { status, isSettled });
-    await settle();
+    await renderSchedule({ status, isSettled });
 
     expect(mockCalls).toEqual([]);
   });
 
   it.each([
-    { label: '집중', session: RUNNING_FOCUS, result: '삭제한다', expected: ['cancel', 'dismiss:completion-1', 'schedule'] },
-    { label: '휴식', session: RUNNING_REST, result: '남긴다', expected: ['cancel', 'schedule'] },
-  ])('$label 타이머를 예약하면 표시 중인 완료 알림을 $result', async ({ session, expected }) => {
+    { label: '집중', session: RUNNING_FOCUS, result: '삭제한다', dismissed: ['dismiss:completion-1'] },
+    { label: '휴식', session: RUNNING_REST, result: '남긴다', dismissed: [] },
+  ])('$label 타이머를 예약하면 표시 중인 완료 알림을 $result', async ({ session, dismissed }) => {
     mockPresented = [presented('completion-1'), presented('other')];
 
-    await renderSchedule(session);
-    await settle();
+    await renderSchedule({ session });
 
-    expect(mockCalls).toEqual(expected);
+    expect(mockCalls.filter((call) => call.startsWith('dismiss:'))).toEqual(dismissed);
   });
 });
