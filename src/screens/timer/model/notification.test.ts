@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PermissionStatus } from 'expo';
-import { type NotificationRequestInput } from 'expo-notifications';
+import { type Notification, type NotificationRequestInput } from 'expo-notifications';
 import { act, renderHook } from '@testing-library/react-native';
 
 import { useNotificationSchedule } from './notification';
@@ -10,6 +10,7 @@ import { MINUTE_IN_MS, NOW, type TimerSession } from '@/entities/timer';
 
 const mockCalls: string[] = [];
 const mockScheduled: NotificationRequestInput[] = [];
+let mockPresented: Notification[] = [];
 
 jest.mock('expo-localization', () => ({
   useLocales: () => [{ languageCode: 'ko' }],
@@ -21,7 +22,10 @@ jest.mock('expo-notifications', () => ({
   cancelAllScheduledNotificationsAsync: async () => {
     mockCalls.push('cancel');
   },
-  getPresentedNotificationsAsync: async () => [],
+  getPresentedNotificationsAsync: async () => mockPresented,
+  dismissNotificationAsync: async (identifier: string) => {
+    mockCalls.push(`dismiss:${identifier}`);
+  },
   scheduleNotificationAsync: async (request: NotificationRequestInput) => {
     mockCalls.push('schedule');
     mockScheduled.push(request);
@@ -30,6 +34,7 @@ jest.mock('expo-notifications', () => ({
 }));
 
 const RUNNING_FOCUS: TimerSession = { phase: 'running', mode: 'focus', startedAt: NOW, endsAt: NOW + 25 * MINUTE_IN_MS };
+const RUNNING_REST: TimerSession = { phase: 'running', mode: 'rest', startedAt: NOW, endsAt: NOW + 5 * MINUTE_IN_MS };
 const PAUSED: TimerSession = { phase: 'paused', mode: 'focus', startedAt: NOW, pausedRemainingMs: 25 * MINUTE_IN_MS };
 
 type ScheduleProps = { session: TimerSession; status: PermissionStatus | null; isSettled: boolean };
@@ -41,6 +46,15 @@ const settle = async (): Promise<void> => {
   await act(async () => {});
 };
 
+const presented = (identifier: string): Notification => ({
+  date: NOW,
+  request: {
+    identifier,
+    content: { title: null, subtitle: null, body: null, data: {}, sound: null, categoryIdentifier: null },
+    trigger: null,
+  },
+});
+
 beforeAll(() => {
   initLocalization();
 });
@@ -48,6 +62,7 @@ beforeAll(() => {
 beforeEach(() => {
   mockCalls.length = 0;
   mockScheduled.length = 0;
+  mockPresented = [];
   jest.spyOn(Date, 'now').mockReturnValue(NOW);
 });
 
@@ -89,5 +104,17 @@ describe('진행 상태이면 타이머가 끝날 시각에 알림을 예약하�
     await settle();
 
     expect(mockCalls).toEqual([]);
+  });
+
+  it.each([
+    { label: '집중', session: RUNNING_FOCUS, result: '삭제한다', expected: ['cancel', 'dismiss:completion-1', 'schedule'] },
+    { label: '휴식', session: RUNNING_REST, result: '남긴다', expected: ['cancel', 'schedule'] },
+  ])('$label 타이머를 예약하면 표시 중인 완료 알림을 $result', async ({ session, expected }) => {
+    mockPresented = [presented('completion-1'), presented('other')];
+
+    await renderSchedule(session);
+    await settle();
+
+    expect(mockCalls).toEqual(expected);
   });
 });
