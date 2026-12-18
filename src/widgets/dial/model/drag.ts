@@ -34,7 +34,7 @@ type DialDrag = {
 };
 
 /**
- * 손잡이를 끌어 타이머 시간을 바꾸는 제스처.
+ * 손잡이를 드래그해 타이머 시간을 변경하는 제스처.
  *
  * @param input.onChange - 스냅된 타이머 시간이 바뀔 때 호출
  * @param input.onChangeEnd - 손을 뗄 때 호출. 끌면서 시간이 한 번이라도 바뀐 경우만
