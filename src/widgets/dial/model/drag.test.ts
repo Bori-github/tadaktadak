@@ -7,7 +7,7 @@ import { pointOnDial } from '../lib/geometry';
 
 import { type TimerMode } from '@/entities/timer';
 
-// 제스처는 공유 값을 바뀌는 칸으로만 쓰고, 콜백은 UI 스레드를 거치지 않고 바로 부름
+// 공유 값은 `value`를 읽고 변경하는 객체로 대체하고, 콜백은 UI 스레드를 거치지 않고 바로 호출
 jest.mock('react-native-reanimated', () => ({
   // 리렌더링 간 같은 객체를 유지하도록 `useState`로 보관
   useSharedValue: (initial: unknown) => jest.requireActual<{ useState: typeof useState }>('react').useState(() => ({ value: initial }))[0],
@@ -87,14 +87,14 @@ const renderDrag = async () => {
     { initialProps: { minutes: START_MINUTES, mode: 'focus' as TimerMode } },
   );
 
-  // `fireGestureHandler`가 터치 이벤트를 내보내지 못해 제스처의 콜백을 직접 부름
+  // `fireGestureHandler`가 터치 이벤트를 내보내지 못해 제스처의 콜백을 직접 호출
   const handlers = result.current.gesture.handlers as unknown as TouchHandlers;
   const manager = { activate: jest.fn(), fail: jest.fn() };
 
   return { handlers, manager, result, rerender, unmount, onChange, onChangeEnd };
 };
 
-/** 한 번의 끌기를 끝까지 재생하고 두 콜백이 받은 것을 돌려줌 */
+/** 한 번의 드래그를 끝까지 재생하고 두 콜백이 받은 값을 반환 */
 const drag = async ({ grabAt, through }: DragInput) => {
   const { handlers, manager, onChange, onChangeEnd } = await renderDrag();
 
