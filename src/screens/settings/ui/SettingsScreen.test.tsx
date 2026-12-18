@@ -7,13 +7,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { SettingsScreen } from './SettingsScreen';
 
 import { initLocalization } from '@/entities/language';
+import { canVibrate, setVibrationEnabled } from '@/entities/vibration';
 import { type RootStackParamList } from '@/shared/lib';
-
-// reanimated가 jest 환경에서 초기화되지 않아 `DotToggle`을 `testID`만 전달하는 목으로 대체
-jest.mock('@/shared/ui/dot-toggle', () => {
-  const { View } = jest.requireActual<typeof ReactNative>('react-native');
-  return { DotToggle: ({ testID }: { testID?: string }) => <View testID={testID} /> };
-});
 
 jest.mock('expo-localization', () => ({
   useLocales: () => [{ languageCode: 'ko' }],
@@ -42,8 +37,9 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: { View },
     cancelAnimation: () => {},
-    Easing: { inOut: (easing: unknown) => easing, quad: (value: number) => value },
+    Easing: { bezierFn: () => (value: number) => value, inOut: (easing: unknown) => easing, linear: (value: number) => value, quad: (value: number) => value },
     useAnimatedStyle: (updater: () => object) => updater(),
+    useDerivedValue: (updater: () => unknown) => ({ value: updater() }),
     useSharedValue: (initial: unknown) => ({ value: initial }),
     withRepeat: (animation: unknown) => animation,
     withSequence: (...animations: unknown[]) => animations[0],
@@ -124,5 +120,14 @@ describe('설정 화면', () => {
     await renderSettingsScreen();
 
     expect(screen.queryByTestId('settings-vibration')).toBeNull();
+  });
+
+  it('진동 사용 중에 진동 토글을 터치하면 진동 사용 여부가 꺼진다', async () => {
+    setVibrationEnabled(true);
+    await renderSettingsScreen();
+
+    await fireEvent.press(screen.getByTestId('settings-vibration'));
+
+    expect(canVibrate()).toBe(false);
   });
 });
