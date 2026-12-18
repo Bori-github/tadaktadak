@@ -7,7 +7,7 @@ import { pointOnDial } from '../lib/geometry';
 
 import { type TimerMode } from '@/entities/timer';
 
-// 제스처는 공유 값을 바뀌는 칸으로만 쓰고, 콜백은 UI 스레드를 거치지 않고 바로 부름
+// 공유 값은 `value`를 읽고 변경하는 객체로 대체하고, 콜백은 UI 스레드를 거치지 않고 바로 호출
 jest.mock('react-native-reanimated', () => ({
   // 리렌더링 간 같은 객체를 유지하도록 `useState`로 보관
   useSharedValue: (initial: unknown) => jest.requireActual<{ useState: typeof useState }>('react').useState(() => ({ value: initial }))[0],
@@ -87,14 +87,14 @@ const renderDrag = async () => {
     { initialProps: { minutes: START_MINUTES, mode: 'focus' as TimerMode } },
   );
 
-  // `fireGestureHandler`가 터치 이벤트를 내보내지 못해 제스처의 콜백을 직접 부름
+  // `fireGestureHandler`가 터치 이벤트를 내보내지 못해 제스처의 콜백을 직접 호출
   const handlers = result.current.gesture.handlers as unknown as TouchHandlers;
   const manager = { activate: jest.fn(), fail: jest.fn() };
 
   return { handlers, manager, result, rerender, unmount, onChange, onChangeEnd };
 };
 
-/** 한 번의 끌기를 끝까지 재생하고 두 콜백이 받은 것을 돌려줌 */
+/** 한 번의 드래그를 끝까지 재생하고 두 콜백이 받은 값을 반환 */
 const drag = async ({ grabAt, through }: DragInput) => {
   const { handlers, manager, onChange, onChangeEnd } = await renderDrag();
 
@@ -116,34 +116,34 @@ beforeEach(() => {
   mockAutoShutdown.length = 0;
 });
 
-describe('손잡이를 끌어 타이머 시간을 바꾸는 제스처', () => {
-  it('눈금 세 개를 지나 끌면 세 번 바뀌고 저장은 마지막 값으로 한 번만 한다', async () => {
+describe('손잡이를 드래그해 타이머 시간을 변경하는 제스처', () => {
+  it('눈금 세 개를 지나도록 드래그하면 타이머 시간이 세 번 변경되고 마지막 값만 한 번 저장한다', async () => {
     const { onChange, onChangeEnd } = await drag({ grabAt: getDialPoint(START_MINUTES), through: [26, 27, 28] });
 
     expect(onChange.mock.calls.map(([minutes]) => minutes)).toEqual([26, 27, 28]);
     expect(onChangeEnd.mock.calls).toEqual([[28]]);
   });
 
-  it('손잡이를 잡았다가 움직이지 않고 떼면 저장하지 않는다', async () => {
+  it('손잡이를 터치한 후 드래그하지 않고 떼면 타이머 시간을 저장하지 않는다', async () => {
     const { onChange, onChangeEnd } = await drag({ grabAt: getDialPoint(START_MINUTES), through: [] });
 
     expect(onChange).not.toHaveBeenCalled();
     expect(onChangeEnd).not.toHaveBeenCalled();
   });
 
-  it('같은 눈금에 머무는 동안에는 진동하지 않고 눈금을 넘을 때마다 한 번씩 진동한다', async () => {
+  it('드래그로 타이머 시간이 변경될 때마다 한 번 진동하고 변경되지 않으면 진동하지 않는다', async () => {
     await drag({ grabAt: getDialPoint(START_MINUTES), through: [26, 26, 27] });
 
     expect(mockVibrations).toBe(2);
   });
 
-  it('손잡이를 잡으면 자동 종료를 막고 뗄 때 되돌린다', async () => {
+  it('손잡이를 터치하면 햅틱 엔진의 자동 종료를 막고 떼면 다시 허용한다', async () => {
     await drag({ grabAt: getDialPoint(START_MINUTES), through: [26] });
 
     expect(mockAutoShutdown).toEqual(['hold', 'release']);
   });
 
-  it('손잡이 밖을 잡으면 제스처를 넘기고 끌어도 타이머 시간이 바뀌지 않는다', async () => {
+  it('손잡이 밖을 터치하면 드래그가 시작되지 않아 타이머 시간이 변경되지 않는다', async () => {
     const { onChange, onChangeEnd, manager } = await drag({ grabAt: getDialPoint(START_MINUTES + 15), through: [26, 27, 28] });
 
     expect(manager.fail).toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('손잡이를 끌어 타이머 시간을 바꾸는 제스처', () => {
     expect(onChangeEnd).not.toHaveBeenCalled();
   });
 
-  it('끌기 도중 화면이 사라져도 자동 종료를 되돌린다', async () => {
+  it('드래그 도중 화면이 사라져도 햅틱 엔진의 자동 종료를 다시 허용한다', async () => {
     const { handlers, manager, unmount } = await renderDrag();
     const grab = buildTouch(getDialPoint(START_MINUTES));
 
@@ -164,7 +164,7 @@ describe('손잡이를 끌어 타이머 시간을 바꾸는 제스처', () => {
     expect(mockAutoShutdown).toEqual(['hold', 'release']);
   });
 
-  it('끌기 도중 손가락을 하나 더 대도 자동 종료를 거듭 막지 않는다', async () => {
+  it('드래그 도중 손가락을 하나 더 터치해도 햅틱 엔진의 자동 종료를 한 번만 막는다', async () => {
     const { handlers, manager } = await renderDrag();
     const grab = buildTouch(getDialPoint(START_MINUTES));
     const second = { id: POINTER_ID + 1, ...getDialPoint(START_MINUTES) };
@@ -178,17 +178,32 @@ describe('손잡이를 끌어 타이머 시간을 바꾸는 제스처', () => {
     expect(mockAutoShutdown).toEqual(['hold', 'release']);
   });
 
-  it('손잡이 밖을 잡으면 자동 종료를 건드리지 않는다', async () => {
+  it('손잡이 밖을 터치하면 햅틱 엔진의 자동 종료를 막지 않는다', async () => {
     await drag({ grabAt: getDialPoint(START_MINUTES + 15), through: [26, 27] });
 
     expect(mockAutoShutdown).toEqual([]);
   });
+
+  it('타이머 시간이 변경되면 이동한 손잡이 위치를 기준으로 드래그할 수 있다', async () => {
+    const { manager, rerender, onChange, result } = await renderDrag();
+    const grab = buildTouch(getDialPoint(40));
+    const next = buildTouch(getDialPoint(43));
+
+    await rerender({ minutes: 40, mode: 'focus' });
+
+    const rerendered = result.current.gesture.handlers as unknown as TouchHandlers;
+
+    rerendered.onTouchesDown({ changedTouches: [grab], allTouches: [grab] }, manager);
+    rerendered.onTouchesMove({ changedTouches: [next], allTouches: [next] }, manager);
+
+    expect(onChange).toHaveBeenLastCalledWith(43);
+  });
 });
 
-describe('useDialDrag의 draggedMinutes·isShowingDragged 상태', () => {
+describe('드래그 중 시계판 표시', () => {
   const grab = buildTouch(getDialPoint(START_MINUTES));
 
-  it('손잡이를 잡으면 isShowingDragged가 true가 되고 draggedMinutes가 터치 위치의 스냅된 시간으로 갱신된다', async () => {
+  it('손잡이를 터치해 드래그하면 시계판이 손가락 위치의 타이머 시간을 표시한다', async () => {
     const { handlers, manager, result } = await renderDrag();
     const moved = buildTouch(getDialPoint(28));
 
@@ -199,7 +214,7 @@ describe('useDialDrag의 draggedMinutes·isShowingDragged 상태', () => {
     expect(result.current.draggedMinutes.value).toBe(28);
   });
 
-  it('손잡이 밖을 잡으면 isShowingDragged가 false로 유지된다', async () => {
+  it('손잡이 밖을 터치하면 시계판이 저장된 타이머 시간을 그대로 표시한다', async () => {
     const { handlers, manager, result } = await renderDrag();
     const outside = buildTouch(getDialPoint(START_MINUTES + 15));
 
@@ -208,7 +223,7 @@ describe('useDialDrag의 draggedMinutes·isShowingDragged 상태', () => {
     expect(result.current.isShowingDragged.value).toBe(false);
   });
 
-  it('onFinalize 후 onChangeEnd 다음 settle이 커밋되면 isShowingDragged를 해제한다', async () => {
+  it('손을 떼면 타이머 시간 저장이 반영된 뒤에 손가락 위치 표시를 끝낸다', async () => {
     const { handlers, manager, result, onChangeEnd } = await renderDrag();
     const moved = buildTouch(getDialPoint(28));
     mockDeferred = [];
@@ -229,7 +244,7 @@ describe('useDialDrag의 draggedMinutes·isShowingDragged 상태', () => {
     expect(result.current.isShowingDragged.value).toBe(false);
   });
 
-  it('settle 커밋 전 다시 잡으면 draggedMinutes 좌표로 히트 테스트한다', async () => {
+  it('손을 뗀 뒤 저장이 반영되기 전에 다시 터치해도 시계판에 표시된 손잡이를 잡는다', async () => {
     const { handlers, manager, result } = await renderDrag();
     const regrab = buildTouch(getDialPoint(35));
     mockDeferred = [];
@@ -246,7 +261,7 @@ describe('useDialDrag의 draggedMinutes·isShowingDragged 상태', () => {
     expect(result.current.draggedMinutes.value).toBe(35);
   });
 
-  it('이전 드래그의 settle이 새 드래그 중 커밋되면 isShowingDragged를 유지한다', async () => {
+  it('이전 드래그의 저장이 새 드래그 도중 반영되어도 손가락 위치 표시를 유지한다', async () => {
     const { handlers, manager, result } = await renderDrag();
     const regrab = buildTouch(getDialPoint(28));
     mockDeferred = [];

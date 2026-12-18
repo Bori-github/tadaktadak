@@ -17,9 +17,9 @@ type DialDragInput = {
   dotSize: number;
   /** 손잡이가 가리키는 시간(분) */
   minutes: number;
-  /** 끌어서 설정할 타이머 */
+  /** 드래그로 설정할 타이머 */
   mode: TimerMode;
-  /** 손잡이를 끌 수 있는지 여부. `SPEC.md` 조작과 단계 전이 */
+  /** 손잡이를 드래그할 수 있는지 여부. `SPEC.md` 조작과 단계 전이 */
   enabled: boolean;
   onChange: (minutes: number) => void;
   onChangeEnd: (minutes: number) => void;
@@ -34,10 +34,10 @@ type DialDrag = {
 };
 
 /**
- * 손잡이를 끌어 타이머 시간을 바꾸는 제스처.
+ * 손잡이를 드래그해 타이머 시간을 변경하는 제스처.
  *
- * @param input.onChange - 스냅된 타이머 시간이 바뀔 때 호출
- * @param input.onChangeEnd - 손을 뗄 때 호출. 끌면서 시간이 한 번이라도 바뀐 경우만
+ * @param input.onChange - 스냅된 타이머 시간이 변경될 때 호출
+ * @param input.onChangeEnd - 손을 뗄 때 호출. 드래그하면서 타이머 시간이 한 번이라도 변경된 경우만
  * @returns 제스처와 드래그 공유 값
  */
 export const useDialDrag = ({ centerX, centerY, radius, dotSize, minutes, mode, enabled, onChange, onChangeEnd }: DialDragInput): DialDrag => {
@@ -48,13 +48,13 @@ export const useDialDrag = ({ centerX, centerY, radius, dotSize, minutes, mode, 
   const isShowingDragged = useSharedValue(false);
   // `minutes`의 UI 스레드 사본. 워클릿이 클로저 대신 읽어 `minutes` 변경 시 `Gesture` 재생성 방지
   const committed = useSharedValue(minutes);
-  // 드래그 종료 신호. `scheduleOnRN` 큐에서 `onChange`·`onChangeEnd` 뒤에 실행되어 그 커밋 이후 `isShowingDragged` 해제
+  // 드래그 종료 신호. `scheduleOnRN` 큐에서 `onChange`, `onChangeEnd` 뒤에 실행되어 그 커밋 이후 `isShowingDragged` 해제
   const [settledCount, setSettledCount] = useState(0);
   const settle = useCallback(() => {
     setSettledCount((count) => count + 1);
   }, []);
 
-  // 끌기 도중 제스처가 버려지면 `onFinalize`가 호출되지 않아, 언마운트 시 자동 종료를 되돌림
+  // 드래그 도중 제스처가 버려지면 `onFinalize`가 호출되지 않아, 언마운트 시 자동 종료를 되돌림
   useEffect(
     () => () => {
       releaseVibration();
@@ -68,7 +68,7 @@ export const useDialDrag = ({ centerX, centerY, radius, dotSize, minutes, mode, 
     return (
       Gesture.Pan()
         .enabled(enabled)
-        // 제스처가 활성화되면 같은 자리의 버튼·숫자 누름이 취소됨
+        // 제스처가 활성화되면 같은 자리의 버튼/숫자 누름이 취소됨
         .manualActivation(true)
         .onTouchesDown((event, manager) => {
           // 현재 드래그 중인 상태 외 추가되는 터치 이벤트를 막아 타이머 설정 시간이 튀는 것 방지
@@ -116,7 +116,7 @@ export const useDialDrag = ({ centerX, centerY, radius, dotSize, minutes, mode, 
           pointerId.value = -1;
         })
     );
-    // `useSharedValue`가 준 값은 고정 참조라 의존성 배열에서 제거. 넣으면 React Compiler 린트가 안에서 쓰는 것을 막음
+    // `useSharedValue`가 준 값은 고정 참조라 의존성 배열에서 제거. 추가하면 React Compiler 린트가 `useMemo` 안에서 사용하는 것을 막음
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centerX, centerY, radius, dotSize, mode, enabled, onChange, onChangeEnd, settle]);
 
