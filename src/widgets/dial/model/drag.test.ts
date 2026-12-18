@@ -183,6 +183,21 @@ describe('손잡이를 드래그해 타이머 시간을 변경하는 제스처',
 
     expect(mockAutoShutdown).toEqual([]);
   });
+
+  it('타이머 시간이 변경되면 이동한 손잡이 위치를 기준으로 드래그할 수 있다', async () => {
+    const { manager, rerender, onChange, result } = await renderDrag();
+    const grab = buildTouch(getDialPoint(40));
+    const next = buildTouch(getDialPoint(43));
+
+    await rerender({ minutes: 40, mode: 'focus' });
+
+    const rerendered = result.current.gesture.handlers as unknown as TouchHandlers;
+
+    rerendered.onTouchesDown({ changedTouches: [grab], allTouches: [grab] }, manager);
+    rerendered.onTouchesMove({ changedTouches: [next], allTouches: [next] }, manager);
+
+    expect(onChange).toHaveBeenLastCalledWith(43);
+  });
 });
 
 describe('드래그 중 시계판 표시', () => {
