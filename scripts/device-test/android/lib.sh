@@ -402,6 +402,35 @@ select_language() {
   changed_language=$([ "$1" = system ] || echo 1)
 }
 
+# 기기 시스템 언어를 $1 언어 태그(en-US, ko-KR)로 설정. adb 설정값 변경은 적용되지 않아 설정 앱 언어 화면에서 언어 항목과 적용 버튼을 터치
+set_device_language() {
+  [ "$(device shell getprop persist.sys.locale | tr -d '\r')" = "$1" ] && return
+  case "$1" in
+    en-US) label='English (United States)' ;;
+    ko-KR) label='한국어(대한민국)' ;;
+    *) echo "지원하지 않는 언어 태그: $1" >&2; exit 1 ;;
+  esac
+  device shell am start -a android.settings.LOCALE_SETTINGS > /dev/null
+  sleep 2
+  dump_ui
+  item=$(center_of "text=\"$label\"")
+  [ -n "$item" ] || { echo "언어 항목 없음: $label" >&2; exit 1; }
+  # shellcheck disable=SC2086
+  device shell input tap $item
+  sleep 1
+  dump_ui
+  # 적용 버튼 문구는 현재 시스템 언어를 따름
+  apply=$(center_of 'text="적용"')
+  [ -n "$apply" ] || apply=$(center_of 'text="Apply"')
+  [ -n "$apply" ] || { echo "언어 적용 버튼 없음" >&2; exit 1; }
+  # shellcheck disable=SC2086
+  device shell input tap $apply
+  sleep 3
+  [ "$(device shell getprop persist.sys.locale | tr -d '\r')" = "$1" ] || { echo "기기 언어를 $1(으)로 설정하지 못함" >&2; exit 1; }
+  changed_device_language=$([ "$1" = "$original_device_language" ] || echo 1)
+  device shell input keyevent KEYCODE_HOME
+}
+
 # 앱을 실행하고 타이머가 진행/일시정지 상태이면 정지
 start_idle() {
   launch
@@ -533,6 +562,7 @@ report() {
 }
 
 original_ringer=$(ringer)
+original_device_language=$(device shell getprop persist.sys.locale | tr -d '\r')
 original_stay_on=$(device shell settings get global stay_on_while_plugged_in | tr -d '\r')
 original_airplane=$(device shell settings get global airplane_mode_on | tr -d '\r')
 # `set_date`가 기록한 원래 자동 날짜와 시간 설정. 앞선 실행이 복원 전에 끊겨 파일이 남았으면 그 값 사용
@@ -549,6 +579,7 @@ restore() {
   [ -z "${changed_minutes:-}" ] || (start_idle && minutes=$(focus_minutes) && drag_minutes "$minutes" 1)
   [ -z "${changed_vibration:-}" ] || (start_idle && set_vibration 1)
   [ -z "${changed_language:-}" ] || (start_idle && select_language system)
+  [ -z "${changed_device_language:-}" ] || (set_device_language "$original_device_language")
   [ -z "${changed_ambient:-}" ] || (start_idle && set_ambient 0)
   (set_ringer "$original_ringer")
   device shell settings put global stay_on_while_plugged_in "$original_stay_on"

@@ -134,16 +134,16 @@ report TC-TIMER-002 $ok "완료 알림 $(count_completions)"
 
 ### Android 보조 함수
 
-| 분류                  | 함수                                                                                            |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| 앱 조작               | `launch`, `start_idle`, `tap`, `drag_minutes`, `relaunch`, `close_app`, `clear_app`, `go_home`  |
-| 화면 조회             | `wait_for`, `wait_until_gone`, `visible`, `is_idle`                                             |
-| 시각                  | `now_epoch`, `now_stamp`, `wait_until_epoch`                                                    |
-| 알림, 실시간 업데이트 | `count_notifications`, `count_completions`, `live_ends_at`, `live_action`, `notification_extra` |
-| 진동, 소리            | `vibrations_since`, `sounds_since`, `ambient_state`                                             |
-| 설정 변경             | `set_ringer`, `set_vibration`, `select_language`, `set_date`, `set_airplane`, `set_ambient`     |
-| 단축어                | `run_shortcut`, `shortcut_toast`                                                                |
-| 수동 확인             | `ask`, `prompt`                                                                                 |
+| 분류                  | 함수                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 앱 조작               | `launch`, `start_idle`, `tap`, `drag_minutes`, `relaunch`, `close_app`, `clear_app`, `go_home`                     |
+| 화면 조회             | `wait_for`, `wait_until_gone`, `visible`, `is_idle`                                                                |
+| 시각                  | `now_epoch`, `now_stamp`, `wait_until_epoch`                                                                       |
+| 알림, 실시간 업데이트 | `count_notifications`, `count_completions`, `live_ends_at`, `live_action`, `notification_extra`                    |
+| 진동, 소리            | `vibrations_since`, `sounds_since`, `ambient_state`                                                                |
+| 설정 변경             | `set_ringer`, `set_vibration`, `select_language`, `set_device_language`, `set_date`, `set_airplane`, `set_ambient` |
+| 단축어                | `run_shortcut`, `shortcut_toast`                                                                                   |
+| 수동 확인             | `ask`, `prompt`                                                                                                    |
 
 ### iOS 기본 구조
 
