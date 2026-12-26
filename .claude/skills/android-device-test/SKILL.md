@@ -1,6 +1,6 @@
 ---
 name: android-device-test
-description: Android 실기기 테스트 스크립트를 순서대로 실행하고 TC별 결과를 보고한다. 약 30분간 기기를 조작하면서 앱 데이터를 삭제하고 벨소리 모드, 비행기 모드, 알림 권한, 화면 켜짐 유지, 앱의 진동 토글/언어/타이머 시간을 바꾸므로 `/android-device-test`로만 실행한다. 바꾼 설정은 스크립트가 끝나거나 중단될 때 되돌린다.
+description: Android 실기기 테스트 스크립트를 순서대로 실행하고 TC별 결과를 보고한다. 기기를 조작하면서 앱 데이터를 삭제하고 기기 날짜, 기기 언어, 벨소리 모드, 비행기 모드, 알림 권한, 화면 켜짐 유지, 앱의 진동 토글/언어/타이머 시간을 바꾸므로 `/android-device-test`로만 실행한다. 바꾼 설정은 스크립트가 끝나거나 중단될 때 되돌린다.
 disable-model-invocation: true
 ---
 
@@ -41,7 +41,17 @@ disable-model-invocation: true
 
 ## 수동 확인이 필요한 스크립트
 
-`ringer.sh`는 TC-NOTIFICATION-006의 진동 체감을 사용자 입력으로 판정한다. 자동 실행보다 먼저 「실행 명령」 형식으로 Monitor(`timeout_ms` 1800000)에서 실행해 stdout을 줄 단위로 수신한다.
+대상 스크립트
+
+- `ringer.sh`: TC-NOTIFICATION-006의 진동 체감을 사용자 입력으로 판정
+
+실행 방법
+
+- 자동 실행보다 먼저 실행
+- 한 번에 한 개씩 「실행 명령」 형식으로 Monitor(`timeout_ms` 1800000)에서 실행
+- stdout을 줄 단위로 수신
+
+수신 처리
 
 - `수동 확인:` 줄을 수신하면 질문을 그대로 사용자에게 전달한다
 - 사용자 응답(`y`, `n`, Enter는 빈 문자열)은 줄 끝 답변 파일 경로에 `.tmp`를 붙인 파일에 쓴 뒤 `mv`로 교체한다. 스크립트가 쓰기 중인 파일을 읽지 않도록 원자적으로 교체한다
@@ -59,6 +69,8 @@ disable-model-invocation: true
 7. `language.sh`
 8. `ambient-sound.sh`
 9. `advertisement.sh`
+10. `theme.sh`
+11. `shortcut.sh`
 
 스크립트 소요 시간(각 머리 주석 참고)이 Bash 도구 기본 타임아웃 2분을 넘을 수 있으므로 `run_in_background`로 실행하고 완료 알림을 기다린다.
 

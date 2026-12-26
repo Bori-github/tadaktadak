@@ -1,7 +1,7 @@
 #!/bin/sh
 # Test Cases: TC-TIMER-021, TC-TIMER-022, TC-TIMER-023, TC-TIMER-025, TC-TIMER-029, TC-TIMER-030
 # 주의사항:
-# - TC-TIMER-021 영어 문구는 런처가 앱별 언어가 아닌 시스템 언어를 따라 기기 언어를 직접 변경
+# - TC-TIMER-021 영어 문구는 런처가 앱별 언어가 아닌 시스템 언어를 따라 기기 언어를 English로 변경하고 끝나거나 중단되면 원래 언어로 복원
 # - TC-TIMER-030은 알림 권한을 거부로 설정하고 끝나면 허용으로 복원
 . "$(dirname "$0")/lib.sh"
 
@@ -87,11 +87,11 @@ report TC-TIMER-030 $ok "알림 권한 거부 상태에서 실행 후 $state, �
 grant
 start_idle
 
-prompt "TC-TIMER-021: 기기 언어를 English로 변경"
+set_device_language en-US
 open_shortcut_menu "Tadak Tadak"
 en_label=$(shortcut_label)
 go_home
-prompt "TC-TIMER-021: 기기 언어를 한국어로 복원"
+set_device_language ko-KR
 ok=0
 [ "$ko_label" = "타닥타닥 시작" ] || ok=1
 [ "$en_label" = "Start Tadak Tadak" ] || ok=1
