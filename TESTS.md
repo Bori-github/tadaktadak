@@ -18,6 +18,14 @@
 
 - E2E, 실기기 자동 테스트: 흐름 중 실행되는 규칙은 실행만 하고 별도로 검증하지 않음
 
+### 계층별 작성 가이드
+
+- Jest: `jest-test-guide` 스킬
+  - 작성 절차는 `test-driven-development` 스킬
+- E2E: `e2e-test-guide` 스킬
+- 실기기 자동: `device-test-guide` 스킬
+- 실기기 수동: Notion [Test Cases](https://app.notion.com/p/qhflrnfl4324/Test-Cases-3ee426a38e86808099d2cdf9b1a39f0f)
+
 ### Jest로 확인할 수 없는 항목
 
 - Skia 그림: Skia 목에 CanvasKit이 포함되지 않아 Canvas 내부의 그림을 렌더링하지 않음
