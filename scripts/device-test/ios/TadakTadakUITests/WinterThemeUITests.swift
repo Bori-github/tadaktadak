@@ -8,7 +8,7 @@ private let BACKGROUND_POINTS: [(screen: CGSize, points: [CGPoint])] = [
     (CGSize(width: 834, height: 1194), [CGPoint(x: 417, y: 180), CGPoint(x: 794, y: 300), CGPoint(x: 774, y: 560), CGPoint(x: 714, y: 950)]),
 ]
 
-/// 날짜와 무관한 테마 선택 케이스. 날짜 조건 케이스는 iOS 기기 날짜를 변경할 수 없어 Jest와 Android `theme.sh`가 확인
+/// 날짜와 무관한 테마 선택 케이스
 /// 메서드마다 사전조건(새로 설치 상태)을 직접 만들어 하나만 실행해도 판정 가능
 final class WinterThemeUITests: DeviceUITestCase {
     // `run.sh`가 `colorTokens.json`에서 읽어 전달. 「#」을 뺀 `canvas` 토큰 값

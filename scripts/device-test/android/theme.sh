@@ -1,41 +1,17 @@
 #!/bin/sh
-# Test Cases: TC-SETTINGS-011, TC-SETTINGS-012, TC-SETTINGS-013, TC-SETTINGS-017, TC-SETTINGS-023, TC-SETTINGS-014, TC-SETTINGS-018, TC-SETTINGS-021, TC-SETTINGS-015, TC-SETTINGS-016, TC-SETTINGS-020, TC-SETTINGS-019, TC-LOCK-SCREEN-007
+# Test Cases: TC-SETTINGS-012, TC-SETTINGS-013, TC-LOCK-SCREEN-007
 # 소요 시간: 10분
 # 주의사항:
-# - 기기 날짜를 변경하고 끝나거나 중단되면 Mac 시각과 원래 자동 날짜와 시간 설정으로 복원
 # - 앱 데이터를 삭제해 새로 설치한 상태로 초기화하고 끝나면 타이머 시간(분)을 1분으로 복원
 . "$(dirname "$0")/lib.sh"
 
-# 2027년은 윤년이 아니어서 2월 28일이 겨울 테마 기간 종료 전날
-OUTSIDE=2026-11-30
-START=2026-12-01
-LAST=2027-02-28
-AFTER=2027-03-01
-NEXT_START=2027-12-01
-
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-# 타이머 화면 배경색(모닥불/겨울 `canvas`)과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색(`focus/arc`). 「#」을 뺀 토큰 값
+# 타이머 화면 배경색(겨울 `canvas`)과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색(`focus/arc`). 「#」을 뺀 토큰 값
 # shellcheck disable=SC2046
-set -- $(node -p "const t = require('$ROOT/src/shared/config/colorTokens.json'); [t.campfire.canvas, t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
-CAMPFIRE_CANVAS=$1
-WINTER_CANVAS=$2
-WINTER_FOCUS=$3
-CAMPFIRE="모닥불(기본)/campfire/$CAMPFIRE_CANVAS"
+set -- $(node -p "const t = require('$ROOT/src/shared/config/colorTokens.json'); [t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
+WINTER_CANVAS=$1
+WINTER_FOCUS=$2
 WINTER="겨울/winter/$WINTER_CANVAS"
-
-# $1 날짜, [$2] 시각
-reinstall() {
-  clear_app
-  set_date "$1" "${2:-}"
-  launch
-  close_tooltip
-}
-
-# 기기 날짜를 $1로 설정하고 앱 종료 후 다시 진입. 테마는 앱 시작 시 기기 날짜로 결정
-relaunch_on() {
-  set_date "$1"
-  relaunch
-}
 
 open_theme_list() {
   tap settings
@@ -94,74 +70,17 @@ check_theme() {
 
 set_ringer 2
 
-reinstall $OUTSIDE
-open_theme_list
-ko="$(label_of theme-campfire)/$(label_of theme-winter)/$(checked_theme)"
-tap modal-close
-select_language en-US
-open_theme_list
-en="$(label_of theme-campfire)/$(label_of theme-winter)"
-tap modal-close
-select_language system
-ok=0
-[ "$ko" = "모닥불(기본)/겨울/campfire" ] || ok=1
-[ "$en" = "Campfire (default)/Winter" ] || ok=1
-report TC-SETTINGS-011 $ok "$OUTSIDE 새로 설치, 테마 선택 화면 $ko, 영어 $en"
-
-select_theme winter
-check_theme TC-SETTINGS-012 "$WINTER" "$OUTSIDE 겨울 선택 후"
-
-relaunch
-check_theme TC-SETTINGS-013 "$WINTER" "$OUTSIDE 겨울 선택 후 앱 종료, 다시 진입 시"
-
-# 자정 전에 앱 실행을 마치고 모닥불이 표시됐는지 사전조건도 함께 판정
-reinstall $OUTSIDE 23:59
-before=$(background_color)
-before_date=$(device shell date +%F | tr -d '\r')
-wait_until_epoch "$(device shell date -d "'$START 00:00'" +%s | tr -d '\r')"
-go_home
+clear_app
 launch
-state=$(theme_state)
-ok=0
-[ "$before_date" = $OUTSIDE ] || ok=1
-[ "$before" = "$CAMPFIRE_CANVAS" ] || ok=1
-[ "$state" = "$CAMPFIRE" ] || ok=1
-report TC-SETTINGS-017 $ok "$OUTSIDE 23:59 실행 후 $before_date 배경색 $before, $START 이후 백그라운드에서 다시 전환 시 테마 $state"
+close_tooltip
 
-reinstall $OUTSIDE
+# 모닥불 선택으로 사전조건 「모닥불 테마 표시 중」을 날짜와 무관하게 만든 뒤 겨울 선택
 select_theme campfire
-relaunch_on $START
-check_theme TC-SETTINGS-023 "$WINTER" "$OUTSIDE 모닥불 선택 후 $START 다시 진입 시"
-
-reinstall $START
-check_theme TC-SETTINGS-014 "$WINTER" "$START 새로 설치 후 진입 시"
-
-select_theme campfire
-relaunch
-check_theme TC-SETTINGS-018 "$CAMPFIRE" "$START 자동 적용 중 모닥불 선택 후 앱 종료, 다시 진입 시"
-
-relaunch_on $NEXT_START
-check_theme TC-SETTINGS-021 "$CAMPFIRE" "$START 자동 적용 중 모닥불 선택 후 $NEXT_START 다시 진입 시"
-
-reinstall $LAST
-check_theme TC-SETTINGS-015 "$WINTER" "$LAST 새로 설치 후 진입 시"
-
-relaunch_on $AFTER
-after=$(theme_state)
-ok=0
-[ "$after" = "$CAMPFIRE" ] || ok=1
-report TC-SETTINGS-016 $ok "$LAST 자동 적용 후 $AFTER 다시 진입 시 테마 $after"
-relaunch_on $NEXT_START
-state=$(theme_state)
-ok=0
-[ "$after" = "$CAMPFIRE" ] || ok=1
-[ "$state" = "$WINTER" ] || ok=1
-report TC-SETTINGS-020 $ok "$LAST 자동 적용 후 $AFTER 테마 $after, $NEXT_START 다시 진입 시 테마 $state"
-
-reinstall $LAST
 select_theme winter
-relaunch_on $AFTER
-check_theme TC-SETTINGS-019 "$WINTER" "$LAST 자동 적용 중 겨울 선택 후 $AFTER 다시 진입 시"
+check_theme TC-SETTINGS-012 "$WINTER" "모닥불 선택 후 겨울 선택 시"
+
+relaunch
+check_theme TC-SETTINGS-013 "$WINTER" "겨울 선택 후 앱 종료, 다시 진입 시"
 
 tap controls-play
 live=$(posted_live_color)
