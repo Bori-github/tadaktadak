@@ -14,10 +14,6 @@ import { type useDialDrag } from '@/widgets/dial';
 import { initLocalization } from '@/entities/language';
 import { type RootStackParamList } from '@/shared/lib';
 
-jest.mock('expo-localization', () => ({
-  useLocales: () => [{ languageCode: 'ko' }],
-}));
-
 // import 시 react-native-worklets 초기화에서 `loadUnpackers` 미정의 예외가 발생해 패키지가 제공하는 목으로 대체
 jest.mock('react-native-worklets', () => jest.requireActual('react-native-worklets/src/mock'));
 

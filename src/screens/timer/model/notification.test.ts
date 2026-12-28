@@ -12,10 +12,6 @@ const mockCalls: string[] = [];
 const mockScheduled: NotificationRequestInput[] = [];
 let mockPresented: Notification[] = [];
 
-jest.mock('expo-localization', () => ({
-  useLocales: () => [{ languageCode: 'ko' }],
-}));
-
 // expo-notifications는 import 시점에 Expo Go 원격 알림 경고를 출력해 enum 정의 파일만 로드
 jest.mock('expo-notifications', () => ({
   ...jest.requireActual<object>('expo-notifications/build/Notifications.types'),
