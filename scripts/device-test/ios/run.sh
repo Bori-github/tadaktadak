@@ -9,7 +9,6 @@
 # - `REINSTALL=1`: 앱 삭제 후 릴리즈 빌드 재설치, 첫 실행 전에 사용. 저장값 변경 없이 TC-TIMER-018만 실행
 #   재설치 후 첫 실행에 알림 권한 요청이 표시되어 TC-TIMER-020은 제외
 # - `TESTS`로 실행할 테스트 클래스나 메서드를 공백으로 구분해 지정. 예: `TESTS="ShortcutUITests/test2StartFromBackground WinterThemeUITests/test2LiveActivity"`
-# - 겨울 테마 날짜 조건 케이스는 iOS 기기 날짜를 변경할 수 없어 제외. Jest `themeSelection.test.ts`와 Android `theme.sh`가 확인
 set -eu
 
 DIR=$(cd "$(dirname "$0")" && pwd)

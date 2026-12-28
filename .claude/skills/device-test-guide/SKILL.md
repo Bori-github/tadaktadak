@@ -94,6 +94,8 @@ pnpm test-case:coverage
 - 텍스트와 좌표는 런처, 최근 앱, 설정 앱 같은 시스템 화면에서만 사용
 - 타이머 시간과 남은 시간은 알림이나 Live Activity에서 조회
   - 시계판은 Skia로 렌더링되어 접근성 트리에 없음
+- 기기 날짜는 변경하지 않음
+  - 날짜 조건 테스트 케이스는 Jest에서 검증
 
 ### Android 기본 구조
 
@@ -134,16 +136,16 @@ report TC-TIMER-002 $ok "완료 알림 $(count_completions)"
 
 ### Android 보조 함수
 
-| 분류                  | 함수                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 앱 조작               | `launch`, `start_idle`, `tap`, `drag_minutes`, `relaunch`, `close_app`, `clear_app`, `go_home`                     |
-| 화면 조회             | `wait_for`, `wait_until_gone`, `visible`, `is_idle`                                                                |
-| 시각                  | `now_epoch`, `now_stamp`, `wait_until_epoch`                                                                       |
-| 알림, 실시간 업데이트 | `count_notifications`, `count_completions`, `live_ends_at`, `live_action`, `notification_extra`                    |
-| 진동, 소리            | `vibrations_since`, `sounds_since`, `ambient_state`                                                                |
-| 설정 변경             | `set_ringer`, `set_vibration`, `select_language`, `set_device_language`, `set_date`, `set_airplane`, `set_ambient` |
-| 단축어                | `run_shortcut`, `shortcut_toast`                                                                                   |
-| 수동 확인             | `ask`, `prompt`                                                                                                    |
+| 분류                  | 함수                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| 앱 조작               | `launch`, `start_idle`, `tap`, `drag_minutes`, `relaunch`, `close_app`, `clear_app`, `go_home`         |
+| 화면 조회             | `wait_for`, `wait_until_gone`, `visible`, `is_idle`                                                    |
+| 시각                  | `now_epoch`, `now_stamp`, `wait_until_epoch`                                                           |
+| 알림, 실시간 업데이트 | `count_notifications`, `count_completions`, `live_ends_at`, `live_action`, `notification_extra`        |
+| 진동, 소리            | `vibrations_since`, `sounds_since`, `ambient_state`                                                    |
+| 설정 변경             | `set_ringer`, `set_vibration`, `select_language`, `set_device_language`, `set_airplane`, `set_ambient` |
+| 단축어                | `run_shortcut`, `shortcut_toast`                                                                       |
+| 수동 확인             | `ask`, `prompt`                                                                                        |
 
 ### iOS 기본 구조
 
@@ -184,5 +186,3 @@ final class ExampleUITests: DeviceUITestCase {
 - `testID` 이름을 변경하면 `scripts/device-test/` 및 `.maestro/`의 사용처를 함께 수정
 - 좌표, 손잡이 반지름 같은 값은 측정 기기 기준
   - 다른 기기는 `TESTS.md`의 「다른 기기 사용」을 따름
-- iOS에서는 기기 날짜를 변경하지 않음
-  - 날짜 조건 테스트 케이스는 Jest와 Android에서 검증 (`TESTS.md` 「기기 날짜를 변경하지 않는 이유」)

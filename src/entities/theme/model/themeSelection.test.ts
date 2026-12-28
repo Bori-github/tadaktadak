@@ -8,6 +8,8 @@ const DECEMBER = new Date(2026, 11, 15);
 const NEXT_MARCH = new Date(2027, 2, 15);
 const NEXT_JUNE = new Date(2027, 5, 15);
 const NEXT_DECEMBER = new Date(2027, 11, 15);
+const NOVEMBER_LAST = new Date(2026, 10, 30, 23, 59);
+const DECEMBER_FIRST = new Date(2026, 11, 1);
 
 /** 기기 날짜를 `date`로 설정 후 앱 재시작 */
 const startApp = async (date: Date): Promise<void> => {
@@ -70,6 +72,16 @@ describe('표시 중인 테마', () => {
 
     await startApp(NEXT_DECEMBER);
     expect(result.current).toBe('winter');
+  });
+
+  it('앱 사용 중에 겨울 테마 기간이 시작되면 모닥불 테마를 그대로 표시한다', async () => {
+    const { result, rerender } = await renderHook(() => useDisplayedTheme());
+
+    await startApp(NOVEMBER_LAST);
+    jest.setSystemTime(DECEMBER_FIRST);
+    await rerender({});
+
+    expect(result.current).toBe('campfire');
   });
 
   it.each([
