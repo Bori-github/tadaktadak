@@ -71,6 +71,7 @@ disable-model-invocation: true
 9. `advertisement.sh`
 10. `theme.sh`
 11. `shortcut.sh`
+12. `app-icon.sh`
 
 스크립트 소요 시간(각 머리 주석 참고)이 Bash 도구 기본 타임아웃 2분을 넘을 수 있으므로 `run_in_background`로 실행하고 완료 알림을 기다린다.
 
