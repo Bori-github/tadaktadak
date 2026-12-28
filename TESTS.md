@@ -103,6 +103,7 @@ adb connect <IP:포트>
 | 진동                 | `adb shell dumpsys vibrator_manager`        | 완료 시각의 `startTime` 기록. `status`가 `cancelled*`·`ignored*`이면 재생되지 않은 진동으로 제외. 아래 표의 `opPkg`·`Usage`로 경로 구분 |
 | 알림 소리            | `adb shell dumpsys notification`            | `mSoundNotificationKey`가 `null`이면 알림음 재생 없음. 진동을 낸 알림은 `mVibrateNotificationKey`에 키 기록                             |
 | 소리 재생            | `adb shell dumpsys audio`                   | `playback activity as reported through PlayerBase` 로그에 완료 시각의 `new player`·`state:started` 없으면 재생 없음                     |
+| 앱 아이콘            | `adb shell cmd package query-activities`    | `MainActivityDefault` 모닥불, `MainActivityWinter` 겨울. 조회 옵션은 `app-icon.sh`의 `app_icons`                                        |
 
 | 경로                  | `opPkg`                   | `Usage`        |
 | --------------------- | ------------------------- | -------------- |

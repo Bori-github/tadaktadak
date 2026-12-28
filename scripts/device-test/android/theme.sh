@@ -56,27 +56,6 @@ label_of() {
   grep -o "resource-id=\"$1\"[^>]*content-desc=\"[^\"]*\"" "$OUT/ui.xml" | sed -E 's/.*content-desc="([^"]*)"$/\1/'
 }
 
-# 타이머 화면 빈 곳 4점 중 3점 이상이 같은 색이면 그 색. 눈송이가 지나가는 점 1개를 제외하려고 다수결
-# 좌표는 Galaxy S20+(1080x2400) 기준. `screencap` 원본은 머리글 16바이트(너비, 높이 포함) 뒤 화소마다 RGBA 4바이트
-# 화면 원본(약 10MB)을 옮기지 않도록 기기에서 화소만 읽고, 3점 이상 일치하지 않으면 3회까지 다시 캡처
-background_color() {
-  offsets=$(for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
-    # shellcheck disable=SC2086
-    set -- $point
-    echo $((16 + ($2 * 1080 + $1) * 4))
-  done | tr '\n' ' ')
-  for _ in 1 2 3; do
-    sleep 1
-    pixels=$(device shell "screencap /sdcard/device-test-screen.raw && od -An -tu4 -N8 /sdcard/device-test-screen.raw && for offset in $offsets; do od -An -tx1 -j \$offset -N3 /sdcard/device-test-screen.raw; done; rm -f /sdcard/device-test-screen.raw" | tr -d '\r')
-    size=$(printf '%s\n' "$pixels" | head -1 | awk '{ print $1 "x" $2 }')
-    [ "$size" = 1080x2400 ] || { echo "화면 크기 $size. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
-    # shellcheck disable=SC2046
-    set -- $(printf '%s\n' "$pixels" | tail -n +2 | tr -d ' ' | sort | uniq -c | sort -rn | head -1)
-    [ "${1:-0}" -ge 3 ] && { echo "$2"; return; }
-  done
-  echo 불명
-}
-
 # 타이머 시작 후 게시된 실시간 업데이트 알림의 강조색. 최대 10초 대기
 posted_live_color() {
   for _ in 1 2 3 4 5 6 7 8 9 10; do

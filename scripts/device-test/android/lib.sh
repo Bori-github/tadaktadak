@@ -311,6 +311,28 @@ live_color() {
     on && /color=0xff[0-9a-f]+/ { match($0, /color=0xff[0-9a-f]+/); print substr($0, RSTART + 10, RLENGTH - 10); exit }'
 }
 
+# 타이머 화면의 배경색. 「#」을 뺀 RGB 값
+# 빈 곳 4군데의 색 중 3군데 이상 같은 색을 사용. 겨울 테마의 눈송이가 한 군데를 가려도 배경색을 얻기 위함
+# 좌표는 Galaxy S20+ 화면(1080x2400) 기준
+# 캡처 파일(약 10MB)을 Mac으로 옮기지 않고 기기에서 4군데의 색만 읽음. 파일은 앞 16바이트(너비, 높이 등) 뒤로 화소마다 4바이트(RGBA)
+background_color() {
+  offsets=$(for point in "60 700" "540 1300" "1000 1500" "100 2000"; do
+    # shellcheck disable=SC2086
+    set -- $point
+    echo $((16 + ($2 * 1080 + $1) * 4))
+  done | tr '\n' ' ')
+  for _ in 1 2 3; do
+    sleep 1
+    pixels=$(device shell "screencap /sdcard/device-test-screen.raw && od -An -tu4 -N8 /sdcard/device-test-screen.raw && for offset in $offsets; do od -An -tx1 -j \$offset -N3 /sdcard/device-test-screen.raw; done; rm -f /sdcard/device-test-screen.raw" | tr -d '\r')
+    size=$(printf '%s\n' "$pixels" | head -1 | awk '{ print $1 "x" $2 }')
+    [ "$size" = 1080x2400 ] || { echo "화면 크기 $size. 배경색 좌표는 1080x2400 기준" >&2; exit 1; }
+    # shellcheck disable=SC2046
+    set -- $(printf '%s\n' "$pixels" | tail -n +2 | tr -d ' ' | sort | uniq -c | sort -rn | head -1)
+    [ "${1:-0}" -ge 3 ] && { echo "$2"; return; }
+  done
+  echo 불명
+}
+
 # `since` 이후 이 앱의 소리 재생 수. 앱 직접 재생은 오디오 로그의 앱 uid, 알림음은 `mSoundNotificationKey`로 확인
 sounds_since() {
   uid=$(device shell dumpsys package "$PACKAGE" | grep -m1 -o 'userId=[0-9]*' | sed 's/userId=//')
