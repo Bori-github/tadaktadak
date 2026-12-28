@@ -16,6 +16,25 @@ jest.mock('expo-alternate-app-icons', () => ({
   setAlternateAppIcon: async (name) => name,
 }));
 
+// React Native 기본 AppState 목은 리스너를 저장하지 않고 `currentState`가 함수이므로, 테스트에 필요한 동작을 지원하도록 교체
+jest.mock('react-native/Libraries/AppState/AppState', () => {
+  const listeners = new Set();
+  const AppState = {
+    currentState: 'active',
+    addEventListener: jest.fn((_type, listener) => {
+      listeners.add(listener);
+      return { remove: () => listeners.delete(listener) };
+    }),
+  };
+  // 테스트에서 앱 상태 변경을 발생시키는 함수
+  const emitAppState = (state) => {
+    AppState.currentState = state;
+    listeners.forEach((listener) => listener(state));
+  };
+
+  return { __esModule: true, default: AppState, emitAppState };
+});
+
 // Skia의 jest 목에서 MakeFromString이 DOMParser를 참조해 ReferenceError. null 반환 스텁으로 교체
 const skipSvgParsing = () => null;
 require('@shopify/react-native-skia').Skia.SVG.MakeFromString = skipSvgParsing;

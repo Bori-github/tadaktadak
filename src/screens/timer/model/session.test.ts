@@ -24,13 +24,7 @@ let mockFrameActive = false;
 // 예약과 도착 사이에 정지하는 틈을 만들려면 예약을 붙들 수 있어야 함. `null`이면 곧바로 실행
 let mockPending: (() => void)[] | null = null;
 
-// 포그라운드 복귀를 테스트에서 직접 생성해야 함
-const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
-
-// jest-expo가 `currentState`를 함수로 모의함. 실제 React Native는 문자열이라 문자열을 주도록 되돌림
-let mockAppState = 'active';
-
-Object.defineProperty(AppState, 'currentState', { configurable: true, get: () => mockAppState });
+const { emitAppState } = jest.requireMock<{ emitAppState: (state: AppStateStatus) => void }>('react-native/Libraries/AppState/AppState');
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -223,21 +217,9 @@ beforeEach(() => {
   mockStartRequestedListeners.length = 0;
   mockFallbackCount = 0;
   mockPending = null;
-  mockAppState = 'active';
+  AppState.currentState = 'active';
   jest.mocked(Vibration.vibrate).mockImplementation(() => {
     mockFallbackCount += 1;
-  });
-  mockAppStateListeners.length = 0;
-  jest.mocked(AppState.addEventListener).mockImplementation((_type, listener) => {
-    mockAppStateListeners.push(listener);
-
-    return {
-      remove: () => {
-        const index = mockAppStateListeners.indexOf(listener);
-
-        if (index !== -1) mockAppStateListeners.splice(index, 1);
-      },
-    };
   });
   // 남겨 두면 이번 화면이 등록에 실패했을 때 지난 화면의 콜백을 부름
   mockOnFrame = null;
@@ -295,7 +277,7 @@ describe('잠금화면 정지 버튼', () => {
 
   const returnToForeground = async () => {
     await act(async () => {
-      for (const listener of mockAppStateListeners) listener('active');
+      emitAppState('active');
     });
   };
 
@@ -342,7 +324,7 @@ describe('잠금화면 정지 버튼', () => {
     // 한쪽이 정지 값을 먼저 읽고 지우면 다른 쪽은 `null`을 읽는다. 나중 호출이 낡은 세션으로 진행을 되돌리면 안 됨
     await act(async () => {
       for (const listener of mockStoppedListeners) listener();
-      for (const listener of mockAppStateListeners) listener('active');
+      emitAppState('active');
     });
 
     expect(result.current.session).toEqual(READY_SESSION);
@@ -570,7 +552,7 @@ describe('완료 진동', () => {
   });
 
   it('제어센터가 덮은 상태에서 끝나면 울린다', async () => {
-    mockAppState = 'inactive';
+    AppState.currentState = 'inactive';
 
     await renderCompletedInForeground(1);
 
@@ -622,7 +604,7 @@ describe('완료 진동', () => {
     await act(async () => onFrame({ timestamp: 0 }));
 
     // 돌아오는 첫 프레임은 활성 전환보다 먼저 도착함
-    mockAppState = 'background';
+    AppState.currentState = 'background';
 
     await act(async () => onFrame({ timestamp: MINUTE_IN_MS }));
 
@@ -688,7 +670,7 @@ describe('백그라운드 복귀', () => {
     jest.setSystemTime(Date.now() + 2 * MINUTE_IN_MS);
 
     await act(async () => {
-      for (const listener of mockAppStateListeners) listener('active');
+      emitAppState('active');
     });
 
     const settled = result.current.remainingMinutes.value;

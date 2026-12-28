@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
+import { type AppStateStatus } from 'react-native';
 
 import { setAmbientSoundEnabled } from './enabled';
 import { useAmbientSoundPlayback } from './playback';
@@ -36,33 +36,14 @@ jest.mock('expo-audio', () => ({
   },
 }));
 
-const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
-
-// jest-expo가 `currentState`를 함수로 모의함. 실제 React Native는 문자열이라 문자열을 주도록 되돌림
-let mockAppState: AppStateStatus = 'active';
-
-Object.defineProperty(AppState, 'currentState', { configurable: true, get: () => mockAppState });
-
-const changeAppState = (state: AppStateStatus): void => {
-  mockAppState = state;
-  for (const listener of mockAppStateListeners) listener(state);
-};
+const { emitAppState: changeAppState } = jest.requireMock<{ emitAppState: (state: AppStateStatus) => void }>('react-native/Libraries/AppState/AppState');
 
 beforeEach(() => {
   jest.useFakeTimers();
   mockPlayers.length = 0;
   mockPlayError = null;
   mockCreateError = null;
-  mockAppState = 'active';
-  mockAppStateListeners.length = 0;
-  jest.mocked(AppState.addEventListener).mockImplementation((_type, listener) => {
-    mockAppStateListeners.push(listener);
-    return {
-      remove: () => {
-        mockAppStateListeners.splice(mockAppStateListeners.indexOf(listener), 1);
-      },
-    };
-  });
+  changeAppState('active');
   setAmbientSoundEnabled(false);
 });
 

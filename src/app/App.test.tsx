@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
-import * as ReactNative from 'react-native';
+import type * as ReactNative from 'react-native';
 // 렌더링 시 네이티브 모듈의 `install` 호출에서 TypeError가 발생해 패키지가 제공하는 jest 설정으로 네이티브 모듈 대체
 import 'react-native-gesture-handler/jestSetup';
 
@@ -85,9 +85,6 @@ jest.mock('@/screens/settings', () => ({ SettingsScreen: () => null }));
 
 // import 시 `AsyncExpiringMap`이 `setInterval`을 시작해 Jest 종료를 막아, `@sentry/react-native`가 다시 내보내는 `@sentry/react`의 `ErrorBoundary`로 대체
 jest.mock('@sentry/react-native', () => ({ ErrorBoundary: jest.requireActual<{ ErrorBoundary: unknown }>('@sentry/react').ErrorBoundary }));
-
-// jest-expo가 `currentState`를 함수로 모의함. 실제 React Native는 문자열이라 문자열을 주도록 되돌림
-Object.defineProperty(ReactNative.AppState, 'currentState', { configurable: true, get: (): ReactNative.AppStateStatus => 'active' });
 
 beforeEach(() => {
   mockPlayers.length = 0;

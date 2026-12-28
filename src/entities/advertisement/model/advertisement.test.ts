@@ -12,7 +12,7 @@ let mockInitialize: () => Promise<unknown>;
 let mockGetConsentInfo: () => Promise<unknown>;
 let mockPrivacyOptionsRequirementStatus = 'NOT_REQUIRED';
 let mockShowPrivacyOptionsForm: () => Promise<unknown>;
-let mockAppStateListener: ((state: ReactNative.AppStateStatus) => void) | undefined;
+let emitAppState: ((state: ReactNative.AppStateStatus) => void) | undefined;
 
 const buildConsentInfo = (): Record<string, unknown> => ({
   status: 'NOT_REQUIRED',
@@ -56,16 +56,8 @@ const loadAdvertisementModule = (): typeof advertisementModule => {
   jest.isolateModules(() => {
     // 새로 불러온 모듈이 `renderHook`과 다른 React를 쓰면 `Invalid hook call`로 실패해 같은 React를 쓰도록 지정
     jest.doMock('react', () => React);
-    // `AppState` 변경 이벤트를 테스트에서 발생시키도록 `AppState.addEventListener` 리스너를 캡처하는 목으로 대체
-    const { AppState } = jest.requireActual<typeof ReactNative>('react-native');
-    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
-      mockAppStateListener = listener;
-      return {
-        remove: () => {
-          mockAppStateListener = undefined;
-        },
-      };
-    });
+    // 다시 로드한 모듈은 새 `AppState` 목을 사용해 같은 모듈 레지스트리에서 상태 변경 함수를 가져옴
+    ({ emitAppState } = jest.requireMock<{ emitAppState: (state: ReactNative.AppStateStatus) => void }>('react-native/Libraries/AppState/AppState'));
     loaded = jest.requireActual<typeof advertisementModule>('./advertisement');
   });
   if (loaded === undefined) throw new Error('advertisement 모듈을 불러오지 못함');
@@ -81,7 +73,7 @@ beforeEach(() => {
   mockGetConsentInfo = async () => buildConsentInfo();
   mockPrivacyOptionsRequirementStatus = 'NOT_REQUIRED';
   mockShowPrivacyOptionsForm = async () => buildConsentInfo();
-  mockAppStateListener = undefined;
+  emitAppState = undefined;
 });
 
 describe('광고 동의를 확인하고, 광고를 요청할 수 있으면 광고 SDK를 초기화', () => {
@@ -157,7 +149,7 @@ describe('`canStart`가 true가 되면 광고 SDK 초기화를 시작하고, `Ap
     mockCalls.length = 0;
 
     await act(async () => {
-      mockAppStateListener?.('active');
+      emitAppState?.('active');
     });
 
     expect(mockCalls).toEqual(['gatherConsent', 'getConsentInfo']);
