@@ -1,6 +1,6 @@
 #!/bin/sh
 # Test Cases: TC-SETTINGS-012, TC-SETTINGS-013, TC-LOCK-SCREEN-007
-# 소요 시간: 10분
+# 소요 시간: 2분
 # 주의사항:
 # - 앱 데이터를 삭제해 새로 설치한 상태로 초기화하고 끝나면 타이머 시간(분)을 1분으로 복원
 . "$(dirname "$0")/lib.sh"
