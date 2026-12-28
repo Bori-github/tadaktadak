@@ -302,6 +302,12 @@ live_color() {
     on && /color=0xff[0-9a-f]+/ { match($0, /color=0xff[0-9a-f]+/); print substr($0, RSTART + 10, RLENGTH - 10); exit }'
 }
 
+# `src/shared/config/colorTokens.json`의 $1 테마 $2 색 토큰. 「#」을 뺀 RGB 값
+color_token() {
+  root=$(cd "$(dirname "$0")/../../.." && pwd)
+  node -p "require('$root/src/shared/config/colorTokens.json')['$1']['$2'].slice(1)"
+}
+
 # 타이머 화면의 배경색. 「#」을 뺀 RGB 값
 # 빈 곳 4군데의 색 중 3군데 이상 같은 색을 사용. 겨울 테마의 눈송이가 한 군데를 가려도 배경색을 얻기 위함
 # 좌표는 Galaxy S20+ 화면(1080x2400) 기준

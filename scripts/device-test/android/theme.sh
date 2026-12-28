@@ -5,12 +5,9 @@
 # - 앱 데이터를 삭제해 새로 설치한 상태로 초기화하고 끝나면 타이머 시간(분)을 1분으로 복원
 . "$(dirname "$0")/lib.sh"
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-# 타이머 화면 배경색(겨울 `canvas`)과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색(`focus/arc`). 「#」을 뺀 토큰 값
-# shellcheck disable=SC2046
-set -- $(node -p "const t = require('$ROOT/src/shared/config/colorTokens.json'); [t.winter.canvas, t.winter['focus/arc']].map((color) => color.slice(1)).join(' ')")
-WINTER_CANVAS=$1
-WINTER_FOCUS=$2
+# 타이머 화면 배경색과 겨울 테마 집중 타이머의 실시간 업데이트 알림 강조색
+WINTER_CANVAS=$(color_token winter canvas)
+WINTER_FOCUS=$(color_token winter focus/arc)
 WINTER="겨울/winter/$WINTER_CANVAS"
 
 open_theme_list() {

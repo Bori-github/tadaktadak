@@ -6,9 +6,7 @@
 # - 앱 아이콘은 복원하지 않음. 복원 단계에서 앱이 다시 실행되며 표시 테마의 앱 아이콘이 켜짐
 . "$(dirname "$0")/lib.sh"
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-# 타이머 화면 배경색(겨울 `canvas`). 「#」을 뺀 토큰 값
-WINTER_CANVAS=$(node -p "require('$ROOT/src/shared/config/colorTokens.json').winter.canvas.slice(1)")
+WINTER_CANVAS=$(color_token winter canvas)
 
 # 앱 서랍에 표시되는 앱 아이콘의 activity-alias 이름. 이름순으로 공백 구분. 예: `MainActivityDefault MainActivityWinter`
 app_icons() {
