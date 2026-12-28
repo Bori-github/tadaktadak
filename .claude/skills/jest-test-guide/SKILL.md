@@ -23,9 +23,11 @@ pnpm test <테스트 파일 경로>  # 파일 하나 실행
 ## 실행 방식
 
 - `jest.setup.js`의 전역 목
-  - `@react-native-async-storage/async-storage`: 패키지가 제공하는 테스트용 구현
-  - `react-native-bootsplash`, `expo-alternate-app-icons`: import 시점의 네이티브 모듈 예외 방지
-  - `Skia.SVG.MakeFromString`: `DOMParser`가 없어 `null` 반환으로 대체
+  - `@react-native-async-storage/async-storage`: 패키지에서 제공하는 테스트용 구현 사용
+  - `react-native-bootsplash`, `expo-alternate-app-icons`: import 시 네이티브 모듈 예외가 발생하지 않도록 목 처리
+  - `expo-localization`: 시스템 언어를 한국어로 고정
+  - `AppState`: 리스너를 저장하고, `currentState`는 `'active'`로 초기화하며, `emitAppState`로 상태 변경 발생
+  - `Skia.SVG.MakeFromString`: `DOMParser`가 없는 환경에서 `null`을 반환하도록 대체
 
 ## 작성법
 
@@ -35,6 +37,12 @@ pnpm test <테스트 파일 경로>  # 파일 하나 실행
   - `jest.mock`이 파일 맨 위로 끌어올려져, 다른 이름의 변수는 팩토리에서 참조할 수 없음
   - `mock` 변수는 팩토리가 반환하는 함수 안에서 참조. 팩토리에서 바로 반환하면 초기화 전 접근으로 `ReferenceError`
 - 상태를 변경하는 호출(타이머 진행, 리스너 호출, 응답 도착)은 `act` 안에서 실행
+
+### 모듈별 목
+
+- 모든 테스트에서 동일한 값을 사용하는 목은 `jest.setup.js`에 작성
+- 테스트별로 값이나 호출 시점을 제어해야 하는 목은 해당 테스트 파일에서 `jest.mock`으로 재정의
+  - 예: 시스템 언어 변경, 프레임 콜백 저장, `scheduleOnRN` 실행 지연
 
 ### 훅 기본 구조
 
@@ -67,12 +75,10 @@ describe('<대상 JSDoc 첫 문장>', () => {
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { beforeAll, expect, it, jest } from '@jest/globals';
+import { beforeAll, expect, it } from '@jest/globals';
 
 import { initLocalization } from '@/entities/language';
 import { type RootStackParamList } from '@/shared/lib';
-
-jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'ko' }] }));
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -98,18 +104,20 @@ it('<검증하는 동작>', async () => {
 ### 패턴
 
 - 시간 제어
-  - `jest.useFakeTimers()`와 `jest.advanceTimersByTime()`을 `act` 안에서 호출
-  - 날짜 고정은 `jest.setSystemTime()`
+  - `jest.useFakeTimers()`와 `jest.advanceTimersByTime()`은 `act` 안에서 호출
+  - 날짜는 `jest.setSystemTime()`으로 고정
 - 프레임 제어
   - `useFrameCallback`을 목으로 대체해 콜백을 저장하고, 테스트에서 시각을 인자로 전달해 직접 호출
 - 응답 시점 제어
-  - `Promise.withResolvers()`로 만든 Promise를 목의 응답으로 반환하고, 테스트에서 `resolve` 시점을 결정
+  - `Promise.withResolvers()`로 생성한 Promise를 목의 반환값으로 사용하고, 테스트에서 `resolve` 호출 시점을 제어
 - 앱 상태 변화
-  - `AppState.addEventListener`를 목으로 대체해 리스너를 저장하고, `act` 안에서 `'active'` 등으로 직접 호출
+  - `jest.requireMock('react-native/Libraries/AppState/AppState')`에서 가져온 `emitAppState`를 `act` 안에서 호출
+  - 리스너 호출 없이 상태만 변경하려면 `AppState.currentState`에 직접 대입
+  - `jest.isolateModules()`로 다시 로드한 모듈은 같은 `isolateModules()` 블록 안에서 `emitAppState`를 가져옴
 - 저장값 초기화
-  - 전역 AsyncStorage 목을 사용하면 `beforeEach`에서 `AsyncStorage.clear()` 호출
+  - 전역 AsyncStorage 목을 사용하는 경우 `beforeEach`에서 `AsyncStorage.clear()` 호출
 - 모듈 로드 시점 상태
-  - `jest.isolateModules()` 안에서 `jest.requireActual()`로 대상 모듈을 다시 로드
+  - `jest.isolateModules()` 안에서 `jest.requireActual()`을 사용해 대상 모듈을 다시 로드
 
 ## 주의사항
 
