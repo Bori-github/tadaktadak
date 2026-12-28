@@ -11,7 +11,8 @@ import { RootErrorScreen } from './RootErrorScreen';
 import { initLocalization } from '@/entities/language';
 import { THEME_IDS, useDisplayedTheme } from '@/entities/theme';
 
-jest.mock('expo', () => ({ reloadAppAsync: jest.fn(() => Promise.resolve()) }));
+// `@/entities/theme`가 불러오는 `@modules/app-icon`이 import 시점에 `requireOptionalNativeModule`을 호출해 함께 대체
+jest.mock('expo', () => ({ reloadAppAsync: jest.fn(() => Promise.resolve()), requireOptionalNativeModule: () => null }));
 
 jest.mock('@/entities/theme', () => ({
   ...jest.requireActual<object>('@/entities/theme'),
