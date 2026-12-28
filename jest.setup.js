@@ -23,19 +23,27 @@ jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'ko' 
 jest.mock('react-native/Libraries/AppState/AppState', () => {
   const listeners = new Set();
   const AppState = {
+    isAvailable: true,
     currentState: 'active',
-    addEventListener: jest.fn((_type, listener) => {
-      listeners.add(listener);
+    addEventListener: jest.fn((type, listener) => {
+      // `emitAppState`는 상태 문자열을 전달하므로 `change` 리스너만 저장
+      if (type === 'change') listeners.add(listener);
       return { remove: () => listeners.delete(listener) };
     }),
+    removeEventListener: jest.fn(),
   };
   // 테스트에서 앱 상태 변경을 발생시키는 함수
   const emitAppState = (state) => {
     AppState.currentState = state;
     listeners.forEach((listener) => listener(state));
   };
+  // 각 테스트 시작 전 `jest.setupAfterEnv.js`에서 호출
+  const resetAppState = () => {
+    listeners.clear();
+    AppState.currentState = 'active';
+  };
 
-  return { __esModule: true, default: AppState, emitAppState };
+  return { __esModule: true, default: AppState, emitAppState, resetAppState };
 });
 
 // Skia의 jest 목에서 MakeFromString이 DOMParser를 참조해 ReferenceError. null 반환 스텁으로 교체

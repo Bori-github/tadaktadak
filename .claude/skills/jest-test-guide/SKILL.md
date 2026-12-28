@@ -10,6 +10,7 @@ description: Jest 테스트를 작성하거나 수정할 때 사용한다. `src/
 ```text
 jest.config.js              # jest-expo 프리셋, Skia 변환 허용, setupFiles 순서
 jest.setup.js               # 모든 테스트에 적용되는 전역 목
+jest.setupAfterEnv.js       # 각 테스트 실행 전 전역 목 초기화
 src/**/<대상>.test.ts(x)    # 테스트 파일. 대상 파일과 같은 폴더에 작성
 ```
 
@@ -26,7 +27,7 @@ pnpm test <테스트 파일 경로>  # 파일 하나 실행
   - `@react-native-async-storage/async-storage`: 패키지에서 제공하는 테스트용 구현 사용
   - `react-native-bootsplash`, `expo-alternate-app-icons`: import 시 네이티브 모듈 예외가 발생하지 않도록 목 처리
   - `expo-localization`: 시스템 언어를 한국어로 고정
-  - `AppState`: 리스너를 저장하고, `currentState`는 `'active'`로 초기화하며, `emitAppState`로 상태 변경 발생
+  - `AppState`: `change` 리스너를 저장하고 `emitAppState`로 상태 변경 발생. 테스트마다 리스너를 초기화하고 `currentState`를 `'active'`로 재설정
   - `Skia.SVG.MakeFromString`: `DOMParser`가 없는 환경에서 `null`을 반환하도록 대체
 
 ## 작성법

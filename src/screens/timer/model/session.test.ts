@@ -217,7 +217,6 @@ beforeEach(() => {
   mockStartRequestedListeners.length = 0;
   mockFallbackCount = 0;
   mockPending = null;
-  AppState.currentState = 'active';
   jest.mocked(Vibration.vibrate).mockImplementation(() => {
     mockFallbackCount += 1;
   });

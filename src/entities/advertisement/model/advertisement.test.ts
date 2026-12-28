@@ -149,7 +149,8 @@ describe('`canStart`가 true가 되면 광고 SDK 초기화를 시작하고, `Ap
     mockCalls.length = 0;
 
     await act(async () => {
-      emitAppState?.('active');
+      if (!emitAppState) throw new Error('advertisement 모듈을 먼저 로드해야 함');
+      emitAppState('active');
     });
 
     expect(mockCalls).toEqual(['gatherConsent', 'getConsentInfo']);

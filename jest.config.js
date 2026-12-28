@@ -17,4 +17,5 @@ module.exports = {
   ...preset,
   transformIgnorePatterns: [allowSkia, ...transformRest],
   setupFiles: [...preset.setupFiles, '<rootDir>/node_modules/@shopify/react-native-skia/jestSetup.js', '<rootDir>/jest.setup.js'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setupAfterEnv.js'],
 };

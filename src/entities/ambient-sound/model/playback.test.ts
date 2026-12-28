@@ -36,14 +36,13 @@ jest.mock('expo-audio', () => ({
   },
 }));
 
-const { emitAppState: changeAppState } = jest.requireMock<{ emitAppState: (state: AppStateStatus) => void }>('react-native/Libraries/AppState/AppState');
+const { emitAppState } = jest.requireMock<{ emitAppState: (state: AppStateStatus) => void }>('react-native/Libraries/AppState/AppState');
 
 beforeEach(() => {
   jest.useFakeTimers();
   mockPlayers.length = 0;
   mockPlayError = null;
   mockCreateError = null;
-  changeAppState('active');
   setAmbientSoundEnabled(false);
 });
 
@@ -83,10 +82,10 @@ describe('배경음 재생', () => {
     await renderHook(() => useAmbientSoundPlayback({ canPlay: true }));
     await act(async () => setAmbientSoundEnabled(true));
 
-    await act(async () => changeAppState('background'));
+    await act(async () => emitAppState('background'));
     expect(mockPlayers[0]).toMatchObject({ isPlaying: false, isRemoved: true });
 
-    await act(async () => changeAppState('active'));
+    await act(async () => emitAppState('active'));
     expect(mockPlayers[1]).toMatchObject({ volume: 0, isPlaying: true });
   });
 
@@ -94,7 +93,7 @@ describe('배경음 재생', () => {
     await renderHook(() => useAmbientSoundPlayback({ canPlay: true }));
     await act(async () => setAmbientSoundEnabled(true));
 
-    await act(async () => changeAppState('inactive'));
+    await act(async () => emitAppState('inactive'));
 
     expect(mockPlayers).toHaveLength(1);
     expect(mockPlayers[0]).toMatchObject({ isPlaying: true, isRemoved: false });
