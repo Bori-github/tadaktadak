@@ -16,6 +16,36 @@ jest.mock('expo-alternate-app-icons', () => ({
   setAlternateAppIcon: async (name) => name,
 }));
 
+// 시스템 언어를 한국어로 고정. 언어 변경이 필요한 테스트에서는 파일 내에서 별도로 목을 재정의
+jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'ko' }] }));
+
+// React Native 기본 AppState 목은 리스너를 저장하지 않고 `currentState`가 함수이므로, 테스트에 필요한 동작을 지원하도록 교체
+jest.mock('react-native/Libraries/AppState/AppState', () => {
+  const listeners = new Set();
+  const AppState = {
+    isAvailable: true,
+    currentState: 'active',
+    addEventListener: jest.fn((type, listener) => {
+      // `emitAppState`는 상태 문자열을 전달하므로 `change` 리스너만 저장
+      if (type === 'change') listeners.add(listener);
+      return { remove: () => listeners.delete(listener) };
+    }),
+    removeEventListener: jest.fn(),
+  };
+  // 테스트에서 앱 상태 변경을 발생시키는 함수
+  const emitAppState = (state) => {
+    AppState.currentState = state;
+    listeners.forEach((listener) => listener(state));
+  };
+  // 각 테스트 시작 전 `jest.setupAfterEnv.js`에서 호출
+  const resetAppState = () => {
+    listeners.clear();
+    AppState.currentState = 'active';
+  };
+
+  return { __esModule: true, default: AppState, emitAppState, resetAppState };
+});
+
 // Skia의 jest 목에서 MakeFromString이 DOMParser를 참조해 ReferenceError. null 반환 스텁으로 교체
 const skipSvgParsing = () => null;
 require('@shopify/react-native-skia').Skia.SVG.MakeFromString = skipSvgParsing;

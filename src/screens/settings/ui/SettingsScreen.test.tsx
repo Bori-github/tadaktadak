@@ -10,10 +10,6 @@ import { initLocalization } from '@/entities/language';
 import { canVibrate, setVibrationEnabled } from '@/entities/vibration';
 import { type RootStackParamList } from '@/shared/lib';
 
-jest.mock('expo-localization', () => ({
-  useLocales: () => [{ languageCode: 'ko' }],
-}));
-
 let mockSupportsHaptics = true;
 
 // getter가 접근 시점의 `mockSupportsHaptics`를 반환하므로 테스트마다 햅틱 지원 여부 변경 가능

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { type PermissionResponse, PermissionStatus } from 'expo';
 import { act, renderHook } from '@testing-library/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
+import { type AppStateStatus } from 'react-native';
 
 import { useNotificationPermission } from './permission';
 
@@ -15,12 +15,11 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: () => mockRequestPermissions(),
 }));
 
-// 포그라운드 복귀 이벤트를 테스트가 직접 발생시킴
-const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
+const { emitAppState } = jest.requireMock<{ emitAppState: (state: AppStateStatus) => void }>('react-native/Libraries/AppState/AppState');
 
 const returnToForeground = async () => {
   await act(async () => {
-    for (const listener of mockAppStateListeners) listener('active');
+    emitAppState('active');
   });
 };
 
@@ -42,16 +41,6 @@ const deferResponse = () => {
 beforeEach(() => {
   mockGetPermissions = async () => permissionResponse(PermissionStatus.UNDETERMINED);
   mockRequestPermissions = async () => permissionResponse(PermissionStatus.UNDETERMINED);
-  mockAppStateListeners.length = 0;
-  jest.mocked(AppState.addEventListener).mockImplementation((_type, listener) => {
-    mockAppStateListeners.push(listener);
-
-    return {
-      remove: () => {
-        mockAppStateListeners.splice(mockAppStateListeners.indexOf(listener), 1);
-      },
-    };
-  });
 });
 
 describe('알림 권한 상태', () => {
