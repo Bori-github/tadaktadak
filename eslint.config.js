@@ -79,6 +79,7 @@ module.exports = [
       ...typescriptRules,
 
       'react/jsx-no-leaked-render': 'error',
+      'react-hooks/no-deriving-state-in-effects': 'error',
     },
   },
   {
