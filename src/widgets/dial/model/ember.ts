@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { completedEffectRemainingMs, completedEffectStartedAt, type TimerSession } from '@/entities/timer';
@@ -13,7 +13,8 @@ const NOT_STARTED = -1;
  * @returns 경과 시간 공유 값. 백그라운드 경과 시간 포함
  */
 export const useCompletedEffectElapsed = (effectStartedAt: number | null): SharedValue<number> => {
-  const elapsed = useSharedValue(0);
+  // 연출 도중 다시 마운트돼도 첫 프레임이 경과 0으로 그려지지 않도록 지금 경과 시간으로 시작
+  const elapsed = useSharedValue(() => (effectStartedAt === null ? 0 : Date.now() - effectStartedAt));
   const frameStartedAt = useSharedValue(NOT_STARTED);
 
   const clock = useFrameCallback((frame) => {
@@ -40,23 +41,32 @@ export const useCompletedEffectElapsed = (effectStartedAt: number | null): Share
  * @returns 연출이 진행되는 동안 시작 시각, 끝났거나 없으면 `null`
  */
 export const useCompletedEffectStartedAt = (session: TimerSession): number | null => {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const start = completedEffectStartedAt(session);
 
-  useEffect(() => {
-    const start = completedEffectStartedAt(session);
-    // 재개해도 시작 시각은 그대로라 지금 시각으로 다시 판정
-    const remaining = start === null ? 0 : completedEffectRemainingMs({ startedAt: start, now: Date.now() });
+  const subscribeEffectEnd = useCallback(
+    (onChange: () => void) => {
+      if (start === null) return () => {};
 
-    // 흐른 시간이 아니라 시작 시각을 담아, 완료에서 휴식 타이머 진행으로 넘어가도 받는 쪽이 연출을 다시 시작하지 않음
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStartedAt(remaining === 0 ? null : start);
+      const remainingNow = (): number => completedEffectRemainingMs({ startedAt: start, now: Date.now() });
 
-    if (remaining === 0) return;
+      // 타이머 시계와 기기 시각이 어긋나 일찍 실행되면 남은 시간만큼 다시 대기
+      const waitForEnd = (): void => {
+        const remaining = remainingNow();
 
-    const hiding = setTimeout(() => setStartedAt(null), remaining);
+        if (remaining === 0) onChange();
+        else hiding = setTimeout(waitForEnd, remaining);
+      };
 
-    return () => clearTimeout(hiding);
-  }, [session]);
+      let hiding = setTimeout(waitForEnd, remainingNow());
 
-  return startedAt;
+      return () => clearTimeout(hiding);
+    },
+    [start],
+  );
+
+  const getIsEffectOver = (): boolean => start === null || completedEffectRemainingMs({ startedAt: start, now: Date.now() }) === 0;
+
+  const isEffectOver = useSyncExternalStore(subscribeEffectEnd, getIsEffectOver);
+
+  return isEffectOver ? null : start;
 };

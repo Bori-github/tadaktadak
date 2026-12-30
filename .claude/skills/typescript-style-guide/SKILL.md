@@ -38,7 +38,7 @@ React Native 프로젝트에서 타입스크립트 코드를 작성할 때 적�
 
 1. **네이밍 규칙을 적용한다.** 표대로 이름을 붙인다(1장).
 2. **타입을 설계한다.** 판별 유니온, 유틸리티 타입 파생, 제네릭 제약(2장).
-3. **컴포넌트와 스타일 규칙을 적용한다.** Props, StyleSheet, 이벤트, ref(3장).
+3. **컴포넌트와 스타일 규칙을 적용한다.** Props, StyleSheet, 이벤트, ref, useEffect(3장).
 4. **화면 간 이동이나 플랫폼 분기가 있으면 그 규칙도 본다.** 라우트 파일, `Platform.select`, 네이티브 경계(4장).
 5. **모듈과 오류 규칙을 적용한다.** export 형태, 화살표 표현식, 던지는 값(5장).
 6. **마지막에 `pnpm check`를 돌리고, 도구가 못 잡는 항목만 장 순서로 다시 본다.**
@@ -188,7 +188,9 @@ worklet이 읽어야 하는 값은 `useRef`가 아니라 `useSharedValue`로 둔
 
 **커스텀 훅 반환**은 객체가 기본. 호출부에서 이름을 자유롭게 지어야 할 때만 튜플 + `as const`.
 
-제네릭 컴포넌트, Context, `useImperativeHandle`, children 타입 선택, 판별 유니온 Props, Reanimated는 `references/components-and-styles.md`.
+**`useEffect`**는 외부 시스템과 동기화할 때 사용한다.
+
+제네릭 컴포넌트, Context, `useImperativeHandle`, children 타입 선택, 판별 유니온 Props, Reanimated, useEffect 사용 기준은 `references/components-and-styles.md`.
 
 ---
 

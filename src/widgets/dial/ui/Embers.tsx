@@ -1,5 +1,5 @@
 import { Atlas, Skia, TileMode, useColorBuffer, useRSXformBuffer, useRectBuffer, type SkImage } from '@shopify/react-native-skia';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useDerivedValue } from 'react-native-reanimated';
 
 import { getBloomGradient } from '../lib/bloom';
@@ -49,17 +49,14 @@ const drawEmbers = (palette: Palette): SkImage | null => {
   return surface.makeImageSnapshot();
 };
 
-export const Embers = memo(({ centerX, centerY, radius, dotSize, effectStartedAt, palette }: EmbersProps) => {
+const EmberAtlas = ({ centerX, centerY, radius, dotSize, effectStartedAt, palette }: EmbersProps) => {
   const image = useMemo(() => drawEmbers(palette), [palette]);
   const glowSprites = useMemo(() => Array.from({ length: EMBER_COUNT }, () => GLOW_SPRITE), []);
-  const [embers, setEmbers] = useState<Ember[]>([]);
+  const [embers] = useState<Ember[]>(() =>
+    spawnEmbers({ centerX: centerX / dotSize, centerY: centerY / dotSize, radius: radius / dotSize, elapsedMs: Date.now() - effectStartedAt }),
+  );
 
   const elapsed = useCompletedEffectElapsed(effectStartedAt);
-
-  useEffect(() => {
-    // 연출이 끝나면 `CompletedEffect`가 언마운트하므로 정리 예약 없음
-    setEmbers(spawnEmbers({ centerX: centerX / dotSize, centerY: centerY / dotSize, radius: radius / dotSize, elapsedMs: Date.now() - effectStartedAt }));
-  }, [effectStartedAt, centerX, centerY, radius, dotSize]);
 
   const states = useDerivedValue(() => embers.map((ember) => emberAt(ember, elapsed.value)));
 
@@ -111,6 +108,13 @@ export const Embers = memo(({ centerX, centerY, radius, dotSize, effectStartedAt
       <Atlas image={image} sprites={dotSprites} transforms={dotTransforms} sampling={DOT_SAMPLING} antiAlias={false} />
     </>
   );
+};
+
+export const Embers = memo((props: EmbersProps) => {
+  const { centerX, centerY, radius, dotSize, effectStartedAt } = props;
+  const spawnKey = `${effectStartedAt}:${centerX}:${centerY}:${radius}:${dotSize}`;
+
+  return <EmberAtlas key={spawnKey} {...props} />;
 });
 
 Embers.displayName = 'Embers';
