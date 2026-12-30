@@ -13,7 +13,8 @@ const NOT_STARTED = -1;
  * @returns 경과 시간 공유 값. 백그라운드 경과 시간 포함
  */
 export const useCompletedEffectElapsed = (effectStartedAt: number | null): SharedValue<number> => {
-  const elapsed = useSharedValue(0);
+  // 연출 도중 다시 마운트돼도 첫 프레임이 경과 0으로 그려지지 않도록 지금 경과 시간으로 시작
+  const elapsed = useSharedValue(() => (effectStartedAt === null ? 0 : Date.now() - effectStartedAt));
   const frameStartedAt = useSharedValue(NOT_STARTED);
 
   const clock = useFrameCallback((frame) => {
