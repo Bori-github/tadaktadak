@@ -46,7 +46,17 @@ export const useCompletedEffectStartedAt = (session: TimerSession): number | nul
     (onChange: () => void) => {
       if (start === null) return () => {};
 
-      const hiding = setTimeout(onChange, completedEffectRemainingMs({ startedAt: start, now: Date.now() }));
+      const remainingNow = (): number => completedEffectRemainingMs({ startedAt: start, now: Date.now() });
+
+      // 타이머 시계와 기기 시각이 어긋나 일찍 실행되면 남은 시간만큼 다시 대기
+      const waitForEnd = (): void => {
+        const remaining = remainingNow();
+
+        if (remaining === 0) onChange();
+        else hiding = setTimeout(waitForEnd, remaining);
+      };
+
+      let hiding = setTimeout(waitForEnd, remainingNow());
 
       return () => clearTimeout(hiding);
     },

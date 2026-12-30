@@ -43,6 +43,24 @@ describe('완료 연출이 시작된 시각 (밀리초)', () => {
     expect(result.current).toBeNull();
   });
 
+  it('기기 시각이 뒤로 조정되어도 완료 연출 길이가 지나면 `null`을 반환한다', async () => {
+    const { result } = await renderHook(() => useCompletedEffectStartedAt(FOCUS_COMPLETED));
+
+    jest.setSystemTime(NOW - 100);
+
+    await act(async () => {
+      jest.advanceTimersByTime(3500);
+    });
+
+    expect(result.current).toBe(NOW);
+
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+
+    expect(result.current).toBeNull();
+  });
+
   it('완료 연출 길이가 지난 완료 상태로 시작하면 한 번도 완료 시각을 반환하지 않는다', async () => {
     jest.setSystemTime(NOW + 3500);
     const rendered: (number | null)[] = [];
