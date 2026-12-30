@@ -1,5 +1,5 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
@@ -206,15 +206,8 @@ export const useTimerSession = ({
   const restMs = settingMinutes.rest * MINUTE_IN_MS;
   const focusMs = settingMinutes.focus * MINUTE_IN_MS;
 
-  // 집중 타이머 시간 변경이 저장값 읽기 이펙트를 재실행하지 않도록 ref로 읽음
-  const focusMsRef = useRef(focusMs);
-
-  useEffect(() => {
-    focusMsRef.current = focusMs;
-  }, [focusMs]);
-
   // 단축어 시작 요청이 있으면 읽어 삭제. 대기/완료 상태는 집중 타이머 진행으로 전환하고, 진행/일시정지 상태는 거절을 알리고 유지
-  const consumeStartRequest = useCallback((current: TimerSession, now: number): TimerSession => {
+  const consumeStartRequest = useEffectEvent((current: TimerSession, now: number): TimerSession => {
     // 네이티브 모듈이 없는 빌드에서 `null`. 단축어도 없으므로 요청 없음으로 처리
     if (!(liveActivity?.consumeStartRequested() ?? false)) return current;
 
@@ -223,8 +216,8 @@ export const useTimerSession = ({
       return current;
     }
 
-    return startTimer({ session: READY_SESSION, now, settingMs: focusMsRef.current });
-  }, []);
+    return startTimer({ session: READY_SESSION, now, settingMs: focusMs });
+  });
 
   const applySession = useCallback(
     (next: TimerSession, now: number) => {
@@ -289,7 +282,7 @@ export const useTimerSession = ({
     // 복원한 세션에서 단축어 요청의 진행으로 바뀌며 리렌더링이 1회 늘어남
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (next !== session) applySession(next, now);
-  }, [isSettled, isMinutesSettled, session, applySession, consumeStartRequest]);
+  }, [isSettled, isMinutesSettled, session, applySession]);
 
   useEffect(() => {
     // 앱 실행 중 단축어 실행은 `AppState` 전환 없이 `StartFocusTimerIntent`의 저장만 발생
@@ -304,7 +297,7 @@ export const useTimerSession = ({
     });
 
     return () => subscription?.remove();
-  }, [session, isMinutesSettled, applySession, consumeStartRequest]);
+  }, [session, isMinutesSettled, applySession]);
 
   useEffect(() => {
     if (!settled.current) return;
