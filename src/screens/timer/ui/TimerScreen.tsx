@@ -10,7 +10,6 @@ import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 import { isNotificationBlocked } from '../lib/notification';
 
 import { useLiveActivity } from '../model/liveActivity';
-import { useStoredMinutes } from '../model/minutes';
 import { useNotificationSchedule } from '../model/notification';
 import { useNotificationPermission } from '../model/permission';
 import { useTimerSession } from '../model/session';
@@ -36,12 +35,12 @@ import {
   DialUnderlay,
   useDialDrag,
 } from '@/widgets/dial';
-import { AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY, setAmbientSoundEnabled, useAmbientSoundEnabled } from '@/entities/ambient-sound';
+import { dismissAmbientSoundTooltip, setAmbientSoundEnabled, useAmbientSoundEnabled, useIsAmbientSoundTooltipVisible } from '@/entities/ambient-sound';
 import { translate, useLanguage } from '@/entities/language';
-import { isReadyPhase, type TimerMode } from '@/entities/timer';
+import { changeMinutes, isReadyPhase, storeMinutes, useIsMinutesRestored, useMinutes, type TimerMode } from '@/entities/timer';
 import { playVibration } from '@/entities/vibration';
 import { BUTTON_SIZE_IN_DOTS, ROUND_BUTTON_DIAMETER_IN_DOTS } from '@/shared/config';
-import { resolveLayout, getFormFactor, useDismissibleNotice, useIsScreenVisible, usePalette, type RootStackParamList } from '@/shared/lib';
+import { resolveLayout, getFormFactor, useIsScreenVisible, usePalette, type RootStackParamList } from '@/shared/lib';
 import { RoundDotButton } from '@/shared/ui/dot-button';
 import { NOTIFICATION_OFF_ICON, SETTINGS_ICON, SOUND_ICON, SOUND_OFF_ICON, WARNING_ICON } from '@/shared/ui/dot-icon';
 import { DotToast } from '@/shared/ui/dot-toast';
@@ -60,11 +59,12 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
   // Skia `Canvas` 안에는 React context가 전달되지 않아 밖에서 읽어 props로 전달
   const palette = usePalette();
   const [editTarget, setEditTarget] = useState<TimerMode>('focus');
-  const { minutes, isSettled: isMinutesSettled, changeMinutes, storeMinutes } = useStoredMinutes();
+  const minutes = useMinutes();
+  const isMinutesRestored = useIsMinutesRestored();
   const { speed, setSpeed, realSettingMinutes, toSeconds, toMinutes } = useTimerSpeed(minutes);
   const { session, isSettled, remainingSeconds, remainingMinutes, countingMode, isStartRequestRejected, dismissStartRequestRejection, play, stop } = useTimerSession({
     settingMinutes: realSettingMinutes,
-    isMinutesSettled,
+    isMinutesSettled: isMinutesRestored,
     toSeconds,
     toMinutes,
   });
@@ -76,7 +76,7 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
 
   const notificationSettingsShown = isNotificationBlocked(permission);
   const isAmbientSoundEnabled = useAmbientSoundEnabled();
-  const ambientSoundTooltip = useDismissibleNotice(AMBIENT_SOUND_TOOLTIP_DISMISSED_KEY);
+  const canShowAmbientSoundTooltip = useIsAmbientSoundTooltipVisible();
   const isScreenVisible = useIsScreenVisible();
   const language = useLanguage();
 
@@ -92,7 +92,7 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
   const centerX = layout.dialCenterX;
   const centerY = layout.dialCenterY;
   const editing = isReadyPhase(session.phase);
-  const isAmbientSoundTooltipVisible = editing && ambientSoundTooltip.isVisible;
+  const isAmbientSoundTooltipVisible = editing && canShowAmbientSoundTooltip;
   const shownMode = editing ? editTarget : session.mode;
   const paintedMode = colorMode({ editing, editTarget });
   const selected = minutes[shownMode];
@@ -133,8 +133,8 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
     play();
   }, [play]);
 
-  const handleChange = useCallback((value: number) => changeMinutes(editTarget, value), [changeMinutes, editTarget]);
-  const handleChangeEnd = useCallback((value: number) => storeMinutes(editTarget, value), [storeMinutes, editTarget]);
+  const handleChange = useCallback((value: number) => changeMinutes(editTarget, value), [editTarget]);
+  const handleChangeEnd = useCallback((value: number) => storeMinutes(editTarget, value), [editTarget]);
 
   const roundButtonTop = insets.top + layout.edgeMargin;
   const roundButtonLeft = Math.max(insets.left, windowControlsLeftInset) + layout.edgeMargin;
@@ -252,7 +252,7 @@ export const TimerScreen = ({ navigation }: TimerScreenProps): JSX.Element => {
             arrowDirection="up"
             arrowAlign="start"
             isVisible={isAmbientSoundTooltipVisible}
-            onClose={ambientSoundTooltip.dismiss}
+            onClose={dismissAmbientSoundTooltip}
             style={ambientSoundStyle}
           >
             <RoundDotButton

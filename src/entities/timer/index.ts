@@ -1,4 +1,4 @@
-export { loadMinutes, loadSession, saveMinutes, saveSession } from './api/timerStorage';
+export { loadSession, saveSession } from './api/timerStorage';
 export { COMPLETED_EFFECT_MS } from './config/effect';
 export { completedEffectRemainingMs, completedEffectStartedAt } from './lib/effect';
 export { MINUTE_IN_MS, TIMER_DEFAULT, TIMER_RANGE } from './config/minutes';
@@ -6,6 +6,7 @@ export { COMPLETION_PATTERN } from './config/vibration';
 export { NOW } from './lib/fixtures';
 export { ignitionProgress } from './lib/ignition';
 export { notRunningRemainingMs, remainingMs, sessionRemainingMs } from './lib/remaining';
+export { changeMinutes, restoreMinutes, storeMinutes, useIsMinutesRestored, useMinutes } from './model/minutes';
 export { TIMER_MODES, type TimerMode } from './model/mode';
 export { restoreSession } from './model/restore';
 export { isReadyPhase, READY_SESSION, type NotRunningSession, type RunningSession, type TimerPhase, type TimerSession } from './model/session';
