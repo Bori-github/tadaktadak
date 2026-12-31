@@ -17,6 +17,7 @@ import { useAdvertisementInitialization } from '@/entities/advertisement';
 import { restoreAmbientSoundEnabled, useAmbientSoundPlayback } from '@/entities/ambient-sound';
 import { initLocalization, restoreLanguage } from '@/entities/language';
 import { applyThemeAppIcon, restoreTheme, THEMES, useDisplayedTheme } from '@/entities/theme';
+import { restoreMinutes } from '@/entities/timer';
 import { canVibrate, prepareVibration, restoreVibrationEnabled, TAP_PATTERN } from '@/entities/vibration';
 import { PaletteContext, type RootStackParamList, SplashVisibleContext } from '@/shared/lib';
 
@@ -25,6 +26,7 @@ initLocalization();
 restoreLanguage();
 restoreVibrationEnabled();
 restoreAmbientSoundEnabled();
+restoreMinutes();
 const themeRestoring = restoreTheme();
 
 Notifications.setNotificationHandler({

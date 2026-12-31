@@ -6,6 +6,7 @@ export { COMPLETION_PATTERN } from './config/vibration';
 export { NOW } from './lib/fixtures';
 export { ignitionProgress } from './lib/ignition';
 export { notRunningRemainingMs, remainingMs, sessionRemainingMs } from './lib/remaining';
+export { changeMinutes, restoreMinutes, storeMinutes, useIsMinutesRestored, useMinutes } from './model/minutes';
 export { TIMER_MODES, type TimerMode } from './model/mode';
 export { restoreSession } from './model/restore';
 export { isReadyPhase, READY_SESSION, type NotRunningSession, type RunningSession, type TimerPhase, type TimerSession } from './model/session';
