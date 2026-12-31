@@ -16,7 +16,7 @@ import { completionNotificationBehavior, TimerScreen } from '@/screens/timer';
 import { useAdvertisementInitialization } from '@/entities/advertisement';
 import { restoreAmbientSoundEnabled, useAmbientSoundPlayback } from '@/entities/ambient-sound';
 import { initLocalization, restoreLanguage } from '@/entities/language';
-import { applyThemeAppIcon, restoreTheme, THEMES, useDisplayedTheme } from '@/entities/theme';
+import { applyThemeAppIcon, restoreTheme, THEMES, useDisplayedTheme, useIsThemeRestored } from '@/entities/theme';
 import { restoreMinutes } from '@/entities/timer';
 import { canVibrate, prepareVibration, restoreVibrationEnabled, TAP_PATTERN } from '@/entities/vibration';
 import { PaletteContext, type RootStackParamList, SplashVisibleContext } from '@/shared/lib';
@@ -27,7 +27,7 @@ restoreLanguage();
 restoreVibrationEnabled();
 restoreAmbientSoundEnabled();
 restoreMinutes();
-const themeRestoring = restoreTheme();
+restoreTheme();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => completionNotificationBehavior({ canVibrate: canVibrate(), platform: Platform.OS }),
@@ -38,14 +38,9 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export const App = (): JSX.Element => {
   const [isSplashVisible, setIsSplashVisible] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const [isThemeRestored, setIsThemeRestored] = useState(false);
+  const isThemeRestored = useIsThemeRestored();
   const displayedTheme = useDisplayedTheme();
   const { palette } = THEMES[displayedTheme];
-
-  useEffect(() => {
-    // reject 시 초기값으로 마운트
-    themeRestoring.finally(() => setIsThemeRestored(true));
-  }, []);
 
   // 아이콘 변경 시스템 알림이 스플래시 위에 표시되지 않도록 스플래시 종료 후 변경
   useEffect(() => {

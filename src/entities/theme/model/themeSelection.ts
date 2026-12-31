@@ -52,3 +52,10 @@ export const selectTheme = (id: ThemeId): void => {
  * @returns 표시 중인 테마
  */
 export const useDisplayedTheme = (): ThemeId => useSyncExternalStore(selectionSetting.subscribe, getDisplayedTheme);
+
+/**
+ * 테마 선택 기록 복원 완료 시 리렌더링
+ *
+ * @returns 복원이 끝났으면 true. 읽기 실패 시 선택 기록 없음으로 확정되어 true
+ */
+export const useIsThemeRestored = (): boolean => useSyncExternalStore(selectionSetting.subscribe, selectionSetting.getIsRestored);

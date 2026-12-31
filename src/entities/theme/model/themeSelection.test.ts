@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { restoreTheme, selectTheme, useDisplayedTheme } from './themeSelection';
+import { restoreTheme, selectTheme, useDisplayedTheme, useIsThemeRestored } from './themeSelection';
 
 const DECEMBER = new Date(2026, 11, 15);
 const NEXT_MARCH = new Date(2027, 2, 15);
@@ -18,6 +18,21 @@ const startApp = async (date: Date): Promise<void> => {
     await restoreTheme();
   });
 };
+
+describe('테마 선택 기록 복원 완료 시 리렌더링', () => {
+  // 복원 완료 여부는 모듈 상태라 되돌릴 수 없어 복원 전 상태는 파일의 첫 테스트에서만 검사
+  it('테마 선택 기록 읽기가 끝나면 복원이 완료된다', async () => {
+    const { result } = await renderHook(() => useIsThemeRestored());
+
+    expect(result.current).toBe(false);
+
+    await act(async () => {
+      await restoreTheme();
+    });
+
+    expect(result.current).toBe(true);
+  });
+});
 
 describe('표시 중인 테마', () => {
   // AsyncStorage와 모듈 상태 초기화로 앱 최초 실행 상태 재현
