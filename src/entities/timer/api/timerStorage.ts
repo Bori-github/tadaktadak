@@ -29,12 +29,10 @@ export const saveSession = async (session: TimerSession): Promise<void> => {
 /**
  * 기기에 저장된 마지막 타이머 시간(분) 읽기
  *
- * @returns 집중/휴식 타이머(분). 기기에 저장된 값이 없으면 기본값 반환
+ * @param mode - 타이머 모드(집중/휴식)
+ * @returns 타이머 시간(분). 기기에 저장된 값이 없으면 기본값 반환
  */
-export const loadMinutes = async (): Promise<Record<TimerMode, number>> => {
-  const [focus, rest] = await Promise.all([AsyncStorage.getItem(MINUTES_KEY.focus), AsyncStorage.getItem(MINUTES_KEY.rest)]);
-  return { focus: parseMinutes(focus, 'focus'), rest: parseMinutes(rest, 'rest') };
-};
+export const loadMinutes = async (mode: TimerMode): Promise<number> => parseMinutes(await AsyncStorage.getItem(MINUTES_KEY[mode]), mode);
 
 /**
  * 마지막 타이머 시간(분)을 기기에 저장

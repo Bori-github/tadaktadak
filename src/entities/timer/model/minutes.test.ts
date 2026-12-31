@@ -82,13 +82,22 @@ describe('타이머 시간(분) 외부 store', () => {
     expect(mockWritten).toEqual([]);
   });
 
-  it('변경한 타이머 시간을 기기에 남긴다', async () => {
+  it('변경한 타이머 시간만 기기에 남기고 다른 모드는 저장하지 않는다', async () => {
     const { result } = await renderHook(() => useMinutes());
 
     await act(async () => storeMinutes('rest', 7));
 
     expect(result.current.rest).toBe(7);
-    expect(mockWritten).toContainEqual(['timer.minutes.rest', '7']);
+    expect(mockWritten).toEqual([['timer.minutes.rest', '7']]);
+  });
+
+  it('타이머 시간이 그대로면 다시 렌더링해도 화면 값이 그대로다', async () => {
+    const { result, rerender } = await renderHook(() => useMinutes());
+    const before = result.current;
+
+    await rerender({});
+
+    expect(result.current).toBe(before);
   });
 
   it('같은 타이머 시간을 기기에 남기면 화면 값이 그대로다', async () => {

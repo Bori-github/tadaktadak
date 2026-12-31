@@ -1,36 +1,44 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { loadMinutes, saveMinutes } from '../api/timerStorage';
 import { TIMER_DEFAULT } from '../config/minutes';
 
 import { TIMER_MODES, type TimerMode } from './mode';
 
-import { createStoredSetting } from '@/shared/lib';
+import { createStoredSetting, type StoredSetting } from '@/shared/lib';
 
-const minutesSetting = createStoredSetting<Record<TimerMode, number>>({
-  initialValue: TIMER_DEFAULT,
-  load: loadMinutes,
-  save: async (minutes) => {
-    await Promise.all(TIMER_MODES.map((mode) => saveMinutes(mode, minutes[mode])));
-  },
-});
+const createMinutesSetting = (mode: TimerMode): StoredSetting<number> =>
+  createStoredSetting({
+    initialValue: TIMER_DEFAULT[mode],
+    load: () => loadMinutes(mode),
+    save: (minutes) => saveMinutes(mode, minutes),
+  });
 
-/**
- * `mode`의 타이머 시간(분)만 `value`로 변경한 객체
- *
- * @returns 값이 같으면 현재 객체. `useSyncExternalStore` 스냅숏 참조가 유지되어 리렌더링 없음
- */
-const withMinutes = (mode: TimerMode, value: number): Record<TimerMode, number> => {
-  const current = minutesSetting.get();
-  return current[mode] === value ? current : { ...current, [mode]: value };
+/** 모드별 store. 저장이 자기 키에만 일어나 다른 모드의 저장값을 덮어쓰지 않음 */
+const minutesSettings: Record<TimerMode, StoredSetting<number>> = {
+  focus: createMinutesSetting('focus'),
+  rest: createMinutesSetting('rest'),
 };
+
+const subscribeAll = (listener: () => void): (() => void) => {
+  const unsubscribes = TIMER_MODES.map((mode) => minutesSettings[mode].subscribe(listener));
+  return () => {
+    unsubscribes.forEach((unsubscribe) => {
+      unsubscribe();
+    });
+  };
+};
+
+const getIsAllRestored = (): boolean => TIMER_MODES.every((mode) => minutesSettings[mode].getIsRestored());
 
 /**
  * 기기에 저장된 타이머 시간(분)을 읽어 적용. 앱 시작 시 1회 호출
  *
- * @returns 읽기가 끝나면 이행하는 프로미스
+ * @returns 두 모드의 읽기가 끝나면 이행하는 프로미스
  */
-export const restoreMinutes = (): Promise<void> => minutesSetting.restore();
+export const restoreMinutes = async (): Promise<void> => {
+  await Promise.all(TIMER_MODES.map((mode) => minutesSettings[mode].restore()));
+};
 
 /**
  * 타이머 시간(분)을 화면에만 반영. 드래그 중 스냅마다 호출
@@ -38,7 +46,7 @@ export const restoreMinutes = (): Promise<void> => minutesSetting.restore();
  * @returns 없음
  */
 export const changeMinutes = (mode: TimerMode, value: number): void => {
-  minutesSetting.apply(withMinutes(mode, value));
+  minutesSettings[mode].apply(value);
 };
 
 /**
@@ -47,7 +55,7 @@ export const changeMinutes = (mode: TimerMode, value: number): void => {
  * @returns 없음
  */
 export const storeMinutes = (mode: TimerMode, value: number): void => {
-  minutesSetting.set(withMinutes(mode, value));
+  minutesSettings[mode].set(value);
 };
 
 /**
@@ -55,11 +63,17 @@ export const storeMinutes = (mode: TimerMode, value: number): void => {
  *
  * @returns 집중과 휴식의 타이머 시간(분)
  */
-export const useMinutes = (): Record<TimerMode, number> => useSyncExternalStore(minutesSetting.subscribe, minutesSetting.get);
+export const useMinutes = (): Record<TimerMode, number> => {
+  const focus = useSyncExternalStore(minutesSettings.focus.subscribe, minutesSettings.focus.get);
+  const rest = useSyncExternalStore(minutesSettings.rest.subscribe, minutesSettings.rest.get);
+
+  // 호출부의 useMemo와 effect 의존성이 객체 참조를 비교하므로 값이 같으면 같은 객체 유지
+  return useMemo(() => ({ focus, rest }), [focus, rest]);
+};
 
 /**
  * 타이머 시간(분) 저장값 읽기 완료 시 리렌더링됨
  *
- * @returns 읽기가 끝났으면 true. 읽기 실패 시 기본값으로 확정되어 true
+ * @returns 두 모드의 읽기가 끝났으면 true. 읽기 실패 시 기본값으로 확정되어 true
  */
-export const useIsMinutesRestored = (): boolean => useSyncExternalStore(minutesSetting.subscribe, minutesSetting.getIsRestored);
+export const useIsMinutesRestored = (): boolean => useSyncExternalStore(subscribeAll, getIsAllRestored);

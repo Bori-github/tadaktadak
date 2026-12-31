@@ -8,5 +8,5 @@ export { DEFAULT_PALETTE, PaletteContext, createPalette, usePalette, type Palett
 export { useIsScreenVisible } from './screen';
 export { SplashVisibleContext } from './splash';
 export { createDismissibleNotice } from './notice';
-export { createStoredSetting } from './storedSetting';
+export { createStoredSetting, type StoredSetting } from './storedSetting';
 export { figmaDesign } from './figma';

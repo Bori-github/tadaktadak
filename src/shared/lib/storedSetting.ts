@@ -5,7 +5,7 @@ interface StoredSettingOptions<TValue> {
   save: (value: TValue) => Promise<void>;
 }
 
-interface StoredSetting<TValue> {
+export interface StoredSetting<TValue> {
   get: () => TValue;
   /** `restore` 완료 여부. `load` 실패 시에도 true */
   getIsRestored: () => boolean;
