@@ -7,6 +7,6 @@ export { resolveLayout, getFormFactor } from './responsive';
 export { DEFAULT_PALETTE, PaletteContext, createPalette, usePalette, type Palette } from './palette';
 export { useIsScreenVisible } from './screen';
 export { SplashVisibleContext } from './splash';
-export { useDismissibleNotice } from './notice';
+export { createDismissibleNotice } from './notice';
 export { createStoredSetting } from './storedSetting';
 export { figmaDesign } from './figma';

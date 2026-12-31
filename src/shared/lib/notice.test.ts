@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useDismissibleNotice } from './notice';
+import { createDismissibleNotice } from './notice';
 
 const STORAGE_KEY = 'exampleDismissed';
 
@@ -22,53 +22,72 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
+/** 앱을 시작해 닫기 기록을 복원한 안내 */
+const startNotice = async () => {
+  const notice = createDismissibleNotice(STORAGE_KEY);
+  await act(async () => {
+    await notice.restore();
+  });
+
+  return notice;
+};
+
 beforeEach(() => {
   delete mockStored[STORAGE_KEY];
   mockFailure.get = false;
   mockFailure.set = false;
 });
 
-describe('`storageKey`에 닫기 기록이 없을 때만 표시하는 안내의 표시 여부', () => {
-  it('닫기 기록이 없으면 안내를 표시한다', async () => {
-    const { result } = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
+describe('`storageKey`에 닫기 기록이 없을 때만 표시하는 안내', () => {
+  it('닫기 기록을 읽기 전에는 안내를 표시하지 않는다', async () => {
+    const notice = createDismissibleNotice(STORAGE_KEY);
 
-    await waitFor(() => expect(result.current.isVisible).toBe(true));
+    const { result } = await renderHook(() => notice.useIsVisible());
+
+    expect(result.current).toBe(false);
   });
 
-  it('dismiss 호출 시 안내를 숨기고 다시 mount해도 표시하지 않는다', async () => {
-    const first = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
-    await waitFor(() => expect(first.result.current.isVisible).toBe(true));
+  it('닫기 기록이 없으면 안내를 표시한다', async () => {
+    const notice = await startNotice();
+
+    const { result } = await renderHook(() => notice.useIsVisible());
+
+    expect(result.current).toBe(true);
+  });
+
+  it('`dismiss` 호출 시 안내를 숨기고 다시 시작해도 표시하지 않는다', async () => {
+    const first = await startNotice();
+    const { result } = await renderHook(() => first.useIsVisible());
 
     await act(async () => {
-      first.result.current.dismiss();
+      first.dismiss();
     });
-    expect(first.result.current.isVisible).toBe(false);
+    expect(result.current).toBe(false);
 
-    const next = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
-    await act(async () => {});
-    expect(next.result.current.isVisible).toBe(false);
+    const next = await startNotice();
+    const { result: nextResult } = await renderHook(() => next.useIsVisible());
+    expect(nextResult.current).toBe(false);
   });
 
   it('닫기 기록 읽기에 실패하면 안내를 표시하지 않는다', async () => {
     mockFailure.get = true;
+    const notice = await startNotice();
 
-    const { result } = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
-    await act(async () => {});
+    const { result } = await renderHook(() => notice.useIsVisible());
 
-    expect(result.current.isVisible).toBe(false);
+    expect(result.current).toBe(false);
   });
 
-  it('닫기 기록 저장에 실패하면 다시 mount 시 안내를 표시한다', async () => {
-    const first = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
-    await waitFor(() => expect(first.result.current.isVisible).toBe(true));
-
+  it('닫기 기록 저장에 실패하면 다시 시작할 때 안내를 표시한다', async () => {
+    const first = await startNotice();
     mockFailure.set = true;
     await act(async () => {
-      first.result.current.dismiss();
+      first.dismiss();
     });
-    expect(first.result.current.isVisible).toBe(false);
 
-    const next = await renderHook(() => useDismissibleNotice(STORAGE_KEY));
-    await waitFor(() => expect(next.result.current.isVisible).toBe(true));
+    const next = await startNotice();
+    const { result } = await renderHook(() => next.useIsVisible());
+
+    expect(result.current).toBe(true);
   });
 });

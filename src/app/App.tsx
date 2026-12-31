@@ -14,7 +14,7 @@ import { Splash } from './ui/splash/Splash';
 import { SettingsScreen } from '@/screens/settings';
 import { completionNotificationBehavior, TimerScreen } from '@/screens/timer';
 import { useAdvertisementInitialization } from '@/entities/advertisement';
-import { restoreAmbientSoundEnabled, useAmbientSoundPlayback } from '@/entities/ambient-sound';
+import { restoreAmbientSoundEnabled, restoreAmbientSoundTooltip, useAmbientSoundPlayback } from '@/entities/ambient-sound';
 import { initLocalization, restoreLanguage } from '@/entities/language';
 import { applyThemeAppIcon, restoreTheme, THEMES, useDisplayedTheme, useIsThemeRestored } from '@/entities/theme';
 import { restoreMinutes } from '@/entities/timer';
@@ -26,6 +26,7 @@ initLocalization();
 restoreLanguage();
 restoreVibrationEnabled();
 restoreAmbientSoundEnabled();
+restoreAmbientSoundTooltip();
 restoreMinutes();
 restoreTheme();
 

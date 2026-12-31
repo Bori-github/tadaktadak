@@ -1,41 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-type DismissibleNotice = {
-  isVisible: boolean;
+import { createStoredSetting } from './storedSetting';
+
+interface DismissibleNotice {
+  /** 닫기 기록 복원. 앱 시작 시 1회 호출 */
+  restore: () => Promise<void>;
+  /** 안내를 숨기고 닫기 기록 저장 */
   dismiss: () => void;
-};
+  /** 표시 여부 변경 시 리렌더링됨 */
+  useIsVisible: () => boolean;
+}
 
 /**
- * `storageKey`에 닫기 기록이 없을 때만 표시하는 안내의 표시 여부. `dismiss` 시 기록 저장
+ * `storageKey`에 닫기 기록이 없을 때만 표시하는 안내
  *
  * @param storageKey - 닫기 기록의 AsyncStorage 키
- * @returns 표시 여부와 닫기 함수
+ * @returns `restore`/`dismiss`/`useIsVisible`
  */
-export const useDismissibleNotice = (storageKey: string): DismissibleNotice => {
-  const [isVisible, setIsVisible] = useState(false);
+export const createDismissibleNotice = (storageKey: string): DismissibleNotice => {
+  const dismissedSetting = createStoredSetting({
+    // 닫기 기록을 읽기 전과 읽기 실패 시 표시하지 않도록 닫힘으로 시작
+    initialValue: true,
+    load: async () => (await AsyncStorage.getItem(storageKey)) === 'true',
+    save: async (dismissed: boolean) => AsyncStorage.setItem(storageKey, String(dismissed)),
+  });
 
-  useEffect(() => {
-    let isUnmounted = false;
-
-    // AsyncStorage 읽기 실패 시 표시하지 않음
-    AsyncStorage.getItem(storageKey)
-      .then((dismissed) => {
-        if (!isUnmounted && dismissed !== 'true') setIsVisible(true);
-      })
-      .catch(() => {});
-
-    return () => {
-      isUnmounted = true;
-    };
-  }, [storageKey]);
-
-  const dismiss = useCallback(() => {
-    setIsVisible(false);
-
-    // AsyncStorage 저장 실패 시 다음 mount에 다시 표시
-    AsyncStorage.setItem(storageKey, 'true').catch(() => {});
-  }, [storageKey]);
-
-  return { isVisible, dismiss };
+  return {
+    restore: dismissedSetting.restore,
+    dismiss: () => {
+      dismissedSetting.set(true);
+    },
+    useIsVisible: () => !useSyncExternalStore(dismissedSetting.subscribe, dismissedSetting.get),
+  };
 };
