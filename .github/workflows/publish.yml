@@ -92,7 +92,7 @@ jobs:
           base=$(cut -d. -f1-3 <<< "$version")
           if [ "$version" = "$base" ]; then echo "range=<$base"; else echo "range=<=$base"; fi >> "$GITHUB_OUTPUT"
 
-      - uses: release-drafter/release-drafter@v7
+      - uses: release-drafter/release-drafter@v8
         with:
           filter-by-range: ${{ steps.range.outputs.range }}
           publish: true
